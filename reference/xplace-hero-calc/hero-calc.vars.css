@@ -1,0 +1,24 @@
+:root {
+  --currency-arrow-background: #ffffff1a;
+  --currency-gap: 10px;
+  --currency-gap: 8px;
+  --currency-icon: 32px;
+  --currency-icon: 40px;
+  --currency-item-width: 112px;
+  --currency-item-width: 96px;
+  --currency-size: 44px;
+  --currency-size: 56px;
+  --global-font-family: 'Noto Sans Bengali', 'Geist Global', sans-serif
+  --global-hero-local-width: 6em
+  --global-hero-local-width: 7em
+  --global-hero-local-width: 9.5em
+  --hero-banner-min-height: 100vh;
+  --hero-calc-card-reserve: 666px;
+  --hero-calc-card-reserve: 687px
+  --hero-calc-desktop-height: 669px;
+  --hero-calc-desktop-height: 683px
+  --hero-calc-placeholder: #d4d4d4;
+  --hero-calc-slider-height: 104px
+  --hero-calc-slider-height: 110px
+  --hero-calc-slider-height: 144px
+}

@@ -1,0 +1,109 @@
+.global-money {
+            color: #1b1b1b;
+            width: min(1130px, 100% - 80px);
+            margin: 120px auto 0;
+            font-family: var(--global-font-family, "Geist Global", sans-serif)
+        }
+
+.global-money__intro {
+            text-align: center;
+            max-width: 643px;
+            margin: 0 auto
+        }
+
+.global-money__title {
+            letter-spacing: -.04em;
+            margin: 0;
+            font-size: 80px;
+            font-weight: 600;
+            line-height: 1
+        }
+
+.global-money__description {
+            letter-spacing: -.02em;
+            margin: 30px 0 0;
+            font-size: 20px;
+            line-height: 1.4
+        }
+
+@media (max-width:1300px) {
+.global-money {
+                width: min(930px, 100% - 80px);
+                margin-top: 100px
+            }
+
+.global-money__intro {
+                max-width: 555px
+            }
+
+.global-money__title {
+                font-size: 68px
+            }
+
+.global-money__description {
+                font-size: 18px
+            }
+}
+
+@media (max-width:900px) {
+.global-money {
+                width: calc(100% - 80px)
+            }
+
+.global-money__intro {
+                max-width: 502px
+            }
+
+.global-money__title {
+                font-size: 58px
+            }
+
+.global-money__description {
+                margin-top: 24px;
+                font-size: 16px;
+                line-height: 1.3
+            }
+}
+
+@media (max-width:600px) {
+.global-money {
+                width: calc(100% - 30px);
+                margin-top: 64px
+            }
+
+.global-money__intro {
+                max-width: 360px
+            }
+
+.global-money__title {
+                font-size: 44px
+            }
+
+.global-money__description {
+                margin-top: 20px;
+                font-size: 16px
+            }
+}
+
+@media (min-width:1800px) {
+.global-money {
+                width: 1530px;
+                margin-top: 140px
+            }
+
+.global-money__intro {
+                max-width: 904px
+            }
+
+.global-money__title {
+                font-size: 110px
+            }
+
+.global-money__description {
+                width: 517px;
+                max-width: 517px;
+                min-height: 62px;
+                margin: 40px auto 0;
+                font-size: 22px
+            }
+}

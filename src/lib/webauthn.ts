@@ -1,0 +1,123 @@
+// Browser WebAuthn client for HieBackend's webauthn-rs endpoints.
+// webauthn-rs speaks base64url (no padding) JSON; the browser API speaks
+// ArrayBuffers — these helpers translate both directions.
+
+function toBuffer(base64url: string): ArrayBuffer {
+  const base64 = base64url.replace(/-/g, '+').replace(/_/g, '/');
+  const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+  const binary = atob(padded);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return bytes.buffer;
+}
+
+function toBase64Url(buffer: ArrayBuffer): string {
+  let binary = '';
+  for (const byte of new Uint8Array(buffer)) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+async function post(path: string, body?: unknown): Promise<Response> {
+  return fetch(path, {
+    method: 'POST',
+    headers: body === undefined ? undefined : { 'content-type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+
+export class WebauthnError extends Error {
+  constructor(
+    message: string,
+    public cancelled = false,
+  ) {
+    super(message);
+  }
+}
+
+function asWebauthnError(error: unknown): WebauthnError {
+  if (error instanceof Error && error.name === 'NotAllowedError') {
+    return new WebauthnError('Passkey prompt was cancelled.', true);
+  }
+  return new WebauthnError('Passkey ceremony failed.');
+}
+
+/** Registers a passkey for the signed-in user (requires a Google session). */
+export async function createPasskey(): Promise<void> {
+  const start = await post('/auth/passkeys/register/start');
+  if (!start.ok) throw new WebauthnError('Could not start passkey setup.');
+  const { registration_id, publicKey } = await start.json();
+
+  let credential: PublicKeyCredential | null;
+  try {
+    credential = (await navigator.credentials.create({
+      publicKey: {
+        ...publicKey,
+        challenge: toBuffer(publicKey.challenge),
+        user: { ...publicKey.user, id: toBuffer(publicKey.user.id) },
+        excludeCredentials: publicKey.excludeCredentials?.map(
+          (entry: { id: string }) => ({ ...entry, id: toBuffer(entry.id) }),
+        ),
+      },
+    })) as PublicKeyCredential | null;
+  } catch (error) {
+    throw asWebauthnError(error);
+  }
+  if (!credential) throw new WebauthnError('No passkey was created.');
+
+  const response = credential.response as AuthenticatorAttestationResponse;
+  const finish = await post('/auth/passkeys/register/finish', {
+    registration_id,
+    credential: {
+      id: credential.id,
+      rawId: toBase64Url(credential.rawId),
+      type: 'public-key',
+      extensions: {},
+      response: {
+        attestationObject: toBase64Url(response.attestationObject),
+        clientDataJSON: toBase64Url(response.clientDataJSON),
+      },
+    },
+  });
+  if (!finish.ok) throw new WebauthnError('Passkey setup was not accepted.');
+}
+
+/** Signs in with an existing passkey; the email identifies the account. */
+export async function signInWithPasskey(email: string): Promise<void> {
+  const start = await post('/auth/passkeys/login/start', { email });
+  if (!start.ok) throw new WebauthnError('No passkey found for that email.');
+  const { challenge_id, publicKey } = await start.json();
+
+  let credential: PublicKeyCredential | null;
+  try {
+    credential = (await navigator.credentials.get({
+      publicKey: {
+        ...publicKey,
+        challenge: toBuffer(publicKey.challenge),
+        allowCredentials: publicKey.allowCredentials?.map(
+          (entry: { id: string }) => ({ ...entry, id: toBuffer(entry.id) }),
+        ),
+      },
+    })) as PublicKeyCredential | null;
+  } catch (error) {
+    throw asWebauthnError(error);
+  }
+  if (!credential) throw new WebauthnError('No passkey was provided.');
+
+  const response = credential.response as AuthenticatorAssertionResponse;
+  const finish = await post('/auth/passkeys/login/finish', {
+    challenge_id,
+    credential: {
+      id: credential.id,
+      rawId: toBase64Url(credential.rawId),
+      type: 'public-key',
+      extensions: {},
+      response: {
+        authenticatorData: toBase64Url(response.authenticatorData),
+        clientDataJSON: toBase64Url(response.clientDataJSON),
+        signature: toBase64Url(response.signature),
+        userHandle: response.userHandle ? toBase64Url(response.userHandle) : null,
+      },
+    },
+  });
+  if (!finish.ok) throw new WebauthnError('Passkey sign-in failed.');
+}

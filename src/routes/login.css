@@ -1,0 +1,196 @@
+/* Layout extracted from prediction-ui/src/routes/auth.css,
+   restyled to Hie's white-and-black system. */
+
+/* The marketing nav doesn't belong on the sign-in screen */
+:root:has(.auth-page) .site-nav {
+  display: none;
+}
+
+.auth-page {
+  --auth-hero-gap: clamp(24px, 4.5dvh, 46px);
+  color: #1b1b1b;
+  background: #fff;
+  font-family: 'Geist', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  row-gap: 32px;
+  min-block-size: 100dvh;
+  padding-inline: 16px;
+  padding-block: max(env(safe-area-inset-top), 24px)
+    max(env(safe-area-inset-bottom), 28px);
+  box-sizing: border-box;
+}
+
+.auth-page *,
+.auth-page :after,
+.auth-page :before {
+  box-sizing: border-box;
+}
+
+.auth-page__intro {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  align-self: stretch;
+  row-gap: var(--auth-hero-gap);
+  inline-size: 100%;
+}
+
+.auth-page__mark img {
+  display: block;
+  border-radius: 20px;
+}
+
+.auth-page__brand {
+  display: grid;
+  justify-items: center;
+  row-gap: 8px;
+  inline-size: 100%;
+}
+
+.auth-page__wordmark {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.auth-page__tagline {
+  inline-size: min(320px, 100%);
+  margin: 0;
+  text-align: center;
+  font-size: min(33px, 7.4667vw);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.auth-page__actions {
+  display: grid;
+  row-gap: 10px;
+  inline-size: min(408px, 100%);
+}
+
+.auth-page__sign-in-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  block-size: 52px;
+  padding-inline: 16px;
+  border: 0;
+  border-radius: 100px;
+  background: linear-gradient(135deg, #0f0f0f, #393939);
+  color: #fff;
+  font-family: inherit;
+  font-size: min(17px, 4.2667vw);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.auth-page__sign-in-button--outline {
+  border: 2px solid #101014;
+  background: transparent;
+  color: #101014;
+}
+
+.auth-page__sign-in-button > svg {
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+.auth-page__sign-in-button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.auth-page__status {
+  margin: 4px 0;
+  color: #1b1b1b;
+  text-align: center;
+  font-size: 14px;
+}
+
+.auth-page__agreement {
+  margin: 8px 0 0;
+  color: #737373;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.auth-page__agreement strong {
+  font-weight: 600;
+  color: #1b1b1b;
+}
+
+.auth-page__signed-in {
+  margin: 0 0 6px;
+  color: #1b1b1b;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+a.auth-page__sign-in-button {
+  text-decoration: none;
+}
+
+.auth-page__email-form {
+  display: grid;
+  row-gap: 10px;
+}
+
+.auth-page__input {
+  block-size: 52px;
+  padding-inline: 20px;
+  border: 2px solid #e6e6e6;
+  border-radius: 100px;
+  background: #fff;
+  color: #1b1b1b;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.auth-page__input:focus {
+  border-color: #101014;
+}
+
+.auth-page__input::placeholder {
+  color: #a3a3a3;
+}
+
+.auth-page__link-button {
+  justify-self: center;
+  margin-top: 2px;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: #737373;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.auth-page__link-button:hover {
+  color: #1b1b1b;
+}
+
+.auth-page__hint {
+  margin: 0;
+  color: #737373;
+  text-align: center;
+  font-size: 14px;
+}

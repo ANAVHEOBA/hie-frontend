@@ -1,0 +1,115 @@
+<svg viewBox="0 0 1431 955" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#14163a" />
+      <stop offset="45%" stop-color="#2c4597" />
+      <stop offset="75%" stop-color="#5f7fd6" />
+      <stop offset="100%" stop-color="#f3c892" />
+    </linearGradient>
+    <radialGradient id="glowBlue" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#7da2ff" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#7da2ff" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glowPeach" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffd9a8" stop-opacity="0.5" />
+      <stop offset="100%" stop-color="#ffd9a8" stop-opacity="0" />
+    </radialGradient>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="40" />
+    </filter>
+    <linearGradient id="phoneShine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#eef1fb" />
+    </linearGradient>
+    <linearGradient id="stellarG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffd76a" />
+      <stop offset="100%" stop-color="#f5a623" />
+    </linearGradient>
+    <linearGradient id="baseG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6fa8ff" />
+      <stop offset="100%" stop-color="#0a4fff" />
+    </linearGradient>
+    <linearGradient id="solanaG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d98fff" />
+      <stop offset="100%" stop-color="#8b5cf6" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1431" height="955" fill="url(#bg)" />
+
+  <circle cx="220" cy="180" r="260" fill="url(#glowBlue)" filter="url(#soft)" />
+  <circle cx="1220" cy="760" r="320" fill="url(#glowPeach)" filter="url(#soft)" />
+
+  <g opacity="0.18" stroke="#ffffff" stroke-width="1">
+    <line x1="120" y1="120" x2="1311" y2="120" />
+    <line x1="120" y1="310" x2="1311" y2="310" />
+    <line x1="120" y1="500" x2="1311" y2="500" />
+    <line x1="120" y1="690" x2="1311" y2="690" />
+    <line x1="120" y1="880" x2="1311" y2="880" />
+  </g>
+
+  <g opacity="0.5">
+    <circle cx="300" cy="650" r="3" fill="#fff" />
+    <circle cx="360" cy="230" r="3" fill="#fff" />
+    <circle cx="980" cy="160" r="3" fill="#fff" />
+    <circle cx="1120" cy="480" r="3" fill="#fff" />
+    <circle cx="430" cy="820" r="3" fill="#fff" />
+    <circle cx="1240" cy="300" r="3" fill="#fff" />
+  </g>
+
+  <!-- connecting lines from chain badges to phone -->
+  <g stroke="#ffffff" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round">
+    <path d="M 420 300 C 540 330, 600 400, 660 470" fill="none" />
+    <path d="M 1060 260 C 940 330, 870 400, 790 460" fill="none" />
+    <path d="M 440 740 C 560 700, 630 620, 700 540" fill="none" />
+  </g>
+
+  <!-- phone -->
+  <g transform="translate(560 220) rotate(-6)">
+    <rect x="0" y="0" width="300" height="560" rx="46" fill="#0d0d16" opacity="0.25" />
+    <rect x="-8" y="-10" width="300" height="560" rx="46" fill="url(#phoneShine)" />
+    <rect x="18" y="26" width="264" height="508" rx="28" fill="#f4f6ff" />
+
+    <!-- mini claim card -->
+    <rect x="34" y="60" width="232" height="300" rx="26" fill="#ffffff" />
+    <circle cx="66" cy="96" r="14" fill="#dfe6ff" />
+    <rect x="90" y="88" width="80" height="10" rx="5" fill="#d7ddf5" />
+    <rect x="90" y="104" width="50" height="8" rx="4" fill="#e7ebfb" />
+    <rect x="200" y="86" width="50" height="16" rx="8" fill="#eef1ff" />
+
+    <rect x="56" y="150" width="90" height="36" rx="18" fill="#eef0ff" />
+    <rect x="56" y="196" width="154" height="22" rx="11" fill="#111827" />
+
+    <rect x="56" y="240" width="154" height="50" rx="16" fill="#f3f5fb" />
+    <rect x="68" y="252" width="40" height="8" rx="4" fill="#c7cde8" />
+    <rect x="68" y="266" width="60" height="10" rx="5" fill="#111827" />
+
+    <rect x="34" y="384" width="232" height="56" rx="28" fill="#111827" />
+    <rect x="58" y="406" width="150" height="12" rx="6" fill="#ffffff" />
+  </g>
+
+  <!-- chain badge: Stellar -->
+  <g transform="translate(300 230)">
+    <circle r="54" fill="url(#stellarG)" />
+    <path d="M -22 8 L 0 -20 L 22 8 L 6 8 L 6 22 L -6 22 L -6 8 Z" fill="#ffffff" opacity="0.92" />
+  </g>
+  <text x="300" y="312" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-size="22" font-weight="600" opacity="0.9">Stellar</text>
+
+  <!-- chain badge: Base -->
+  <g transform="translate(1140 200)">
+    <circle r="54" fill="url(#baseG)" />
+    <circle r="22" fill="none" stroke="#ffffff" stroke-width="6" opacity="0.92" />
+  </g>
+  <text x="1140" y="282" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-size="22" font-weight="600" opacity="0.9">Base</text>
+
+  <!-- chain badge: Solana -->
+  <g transform="translate(360 700)">
+    <circle r="54" fill="url(#solanaG)" />
+    <g fill="#ffffff" opacity="0.92">
+      <rect x="-24" y="-16" width="48" height="9" rx="4.5" />
+      <rect x="-24" y="-4" width="48" height="9" rx="4.5" />
+      <rect x="-24" y="8" width="48" height="9" rx="4.5" />
+    </g>
+  </g>
+  <text x="360" y="782" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-size="22" font-weight="600" opacity="0.9">Solana</text>
+</svg>
