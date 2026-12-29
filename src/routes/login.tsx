@@ -70,7 +70,9 @@ export default function LoginPage() {
       try {
         const response = await fetch('/auth/me');
         if (response.ok) {
-          setStep(stepAfterSignIn(await response.json()));
+          const next = stepAfterSignIn(await response.json());
+          setStep(next);
+          if (next === 'done') goToApp();
           return;
         }
       } catch {
@@ -78,6 +80,12 @@ export default function LoginPage() {
       }
       setStep('signed-out');
     })();
+  }
+
+  // Straight into the app; the lock screen there takes over. The 'done'
+  // step only flashes "Opening…" while the navigation happens.
+  function goToApp() {
+    window.location.assign(import.meta.env.DEV ? 'http://localhost:3006/' : '/app/');
   }
 
   function signInWithGoogle() {
@@ -97,7 +105,9 @@ export default function LoginPage() {
     try {
       await signInWithDiscoverablePasskey();
       const me = await fetch('/auth/me');
-      setStep(me.ok ? stepAfterSignIn(await me.json()) : 'signed-out');
+      const next = me.ok ? stepAfterSignIn(await me.json()) : 'signed-out';
+      setStep(next);
+      if (next === 'done') goToApp();
     } catch (error) {
       if (error instanceof WebauthnError && error.cancelled) {
         setMessage('Passkey prompt was cancelled. Try again.');
@@ -119,7 +129,9 @@ export default function LoginPage() {
       localStorage.setItem(EMAIL_KEY, email);
       setRememberedEmail(email);
       const me = await fetch('/auth/me');
-      setStep(me.ok ? stepAfterSignIn(await me.json()) : 'signed-out');
+      const next = me.ok ? stepAfterSignIn(await me.json()) : 'signed-out';
+      setStep(next);
+      if (next === 'done') goToApp();
     } catch (error) {
       setMessage(
         error instanceof WebauthnError && error.cancelled
@@ -182,6 +194,7 @@ export default function LoginPage() {
         }
         localStorage.setItem(USERNAME_KEY, username);
         setStep('done');
+        goToApp();
         return;
       }
       setMessage(
@@ -435,48 +448,19 @@ export default function LoginPage() {
               class="auth-page__link-button"
               type="button"
               disabled={busy()}
-              onClick={() => setStep('done')}
+              onClick={() => {
+                setStep('done');
+                goToApp();
+              }}
             >
               Skip for now
             </button>
           </Match>
 
           <Match when={step() === 'done'}>
-            <p class="auth-page__signed-in">You’re signed in and your wallet is ready.</p>
-            <Show
-              when={walletAddress()}
-              fallback={
-                <p class="auth-page__hint">
-                  Your wallet is going live on Stellar in the background — Hie
-                  covers the fee.
-                </p>
-              }
-            >
-              <p class="auth-page__hint">
-                Wallet {walletAddress().slice(0, 6)}…{walletAddress().slice(-6)} · live on Stellar
-              </p>
-            </Show>
-            {/* The app (hie-ui) sits on its own port in dev (the session
-                carries over: localhost cookies ignore the port) and under
-                /app/ on this domain in production. */}
-            {/* rel="external": the app is a separate SPA under /app/, so the
-                landing router must NOT intercept this click — a real page
-                load lets the Vercel rewrite serve the app's own bundle. */}
-            <a
-              class="auth-page__sign-in-button"
-              href={import.meta.env.DEV ? 'http://localhost:3006/' : '/app/'}
-              rel="external"
-            >
-              Continue to Hie
-            </a>
-            <button
-              class="auth-page__sign-in-button auth-page__sign-in-button--outline"
-              type="button"
-              disabled={busy()}
-              onClick={() => void signOut()}
-            >
-              {busy() ? 'Signing out…' : 'Sign out'}
-            </button>
+            {/* No "continue?" page — OPay and Spenda go straight in.
+                goToApp() is already navigating; this just covers the beat. */}
+            <p class="auth-page__status">Opening Hie…</p>
           </Match>
         </Switch>
 

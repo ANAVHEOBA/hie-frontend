@@ -6,6 +6,24 @@ import CtaSection from '../components/CtaSection/CtaSection';
 import Footer from '../components/Footer/Footer';
 
 export default function Home() {
+  // Opening Hie behaves like opening OPay or Spenda: a live session goes
+  // straight into the app (the lock screen takes it from there), anyone
+  // else lands on sign-in. The marketing page never stands in the way.
+  if (typeof window !== 'undefined') {
+    void (async () => {
+      try {
+        const response = await fetch('/auth/me');
+        if (response.ok) {
+          window.location.replace(import.meta.env.DEV ? 'http://localhost:3006/' : '/app/');
+          return;
+        }
+      } catch {
+        // Backend unreachable — still default to the sign-in page.
+      }
+      window.location.replace('/login');
+    })();
+  }
+
   return (
     <main>
       <Title>Hie</Title>
