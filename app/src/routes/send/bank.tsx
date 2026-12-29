@@ -118,6 +118,10 @@ export default function TransferToBank() {
 
   const usdc = () => Number(usdcInput()) || 0;
   const overBalance = () => usdc() > usdcAmount() + 1e-9;
+  // Nigerian NIP payouts floor at ₦100 (OPay's own band starts there) and
+  // the backend now rejects below it — catch it here with a clear message.
+  const MIN_NGN = 100;
+  const belowMin = () => usdc() > 0 && quote() !== undefined && quote()!.ngn < MIN_NGN;
   const candidates = () => likelyBanks(acct(), banks());
 
   if (typeof window !== 'undefined') {
@@ -563,13 +567,19 @@ export default function TransferToBank() {
                 Reduce the amount to {usdcAmount().toFixed(2)} USDC — that's your balance.
               </p>
             </Show>
+            <Show when={belowMin()}>
+              <p class="ob__tips">
+                The minimum withdrawal is ₦100 — about{' '}
+                {(MIN_NGN / (quote()?.rate || 1)).toFixed(2)} USDC right now.
+              </p>
+            </Show>
             <Show when={message()}>
               <p class="ob__error">{message()}</p>
             </Show>
             <button
               class="ob__confirm"
               type="button"
-              disabled={!(usdc() > 0) || overBalance() || busy()}
+              disabled={!(usdc() > 0) || overBalance() || belowMin() || busy()}
               onClick={() => setCashierOpen(true)}
             >
               Confirm
