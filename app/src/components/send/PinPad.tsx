@@ -1,4 +1,4 @@
-import { For, Show, createSignal } from 'solid-js';
+import { For, Show, createSignal, onSettled } from 'solid-js';
 import './pin.css';
 
 // Spenda's PIN pad core: CreatePinScreen -> ConfirmPinScreen for setup
@@ -19,6 +19,9 @@ export default function PinPad(props: {
   /** When given, the bottom-left key becomes the passkey key (Spenda's
       biometric slot). */
   onPasskey?: () => void;
+  /** Accept a physical keyboard. Lock screen only: a payment pad open
+      behind the lock must never receive the login PIN. */
+  keyboard?: boolean;
 }) {
   const [digits, setDigits] = createSignal('');
   const [firstPass, setFirstPass] = createSignal('');
@@ -69,6 +72,16 @@ export default function PinPad(props: {
     setLocalError('');
     setDigits(digits().slice(0, -1));
   }
+
+  onSettled(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!props.keyboard || event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+      if (/^[0-9]$/.test(event.key)) press(event.key);
+      else if (event.key === 'Backspace' && !props.busy) erase();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
 
   return (
     <div class="pinpad">

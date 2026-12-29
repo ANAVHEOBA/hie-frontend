@@ -1,4 +1,4 @@
-import { Match, Switch, createEffect, createSignal } from 'solid-js';
+import { Match, Switch, createEffect, createSignal, onSettled } from 'solid-js';
 import { me, refreshMe, signedIn } from '../lib/me';
 import {
   pinStatus,
@@ -8,13 +8,14 @@ import {
   verifyPin,
 } from '../lib/pin';
 import { hasLocalPasskey } from '../lib/passkeyDevice';
-import { PasskeyCancelled, addDevicePasskey, unlockWithPasskey } from '../lib/webauthn';
+import { PasskeyCancelled, addDevicePasskey, promptOpen, unlockWithPasskey } from '../lib/webauthn';
 import PinPad from './send/PinPad';
 import './SecurityGate.css';
 
 // Spenda's lock screen. The passkey is the default on every device: it
 // opens by itself, and the PIN pad underneath is the fallback. A device
 // with no passkey yet sets one up straight after the first correct PIN.
+// Leaving the tab or the browser app locks it again at once.
 
 const UNLOCK_KEY = 'hie-unlocked';
 
@@ -24,6 +25,24 @@ function alreadyUnlocked(): boolean {
   } catch {
     return true; // storage unavailable — don't brick the app
   }
+}
+
+// Browsers refuse a passkey prompt until the page has focus, which lands
+// slightly after a tab becomes visible.
+function whenFocused(): Promise<void> {
+  return new Promise((resolve) => {
+    if (document.hasFocus()) {
+      resolve();
+      return;
+    }
+    const timer = setTimeout(done, 600);
+    function done() {
+      clearTimeout(timer);
+      window.removeEventListener('focus', done);
+      resolve();
+    }
+    window.addEventListener('focus', done);
+  });
 }
 
 export default function SecurityGate() {
@@ -50,14 +69,46 @@ export default function SecurityGate() {
   // the PIN status is still loading.
   const locked = () => signedIn() === true && pinStatus()?.set !== false && !unlocked();
 
-  // One automatic prompt per page load, so a cancel never loops.
+  const [hidden, setHidden] = createSignal(typeof document !== 'undefined' && document.hidden);
+  onSettled(() => {
+    const sync = () => setHidden(document.hidden);
+    document.addEventListener('visibilitychange', sync);
+    return () => document.removeEventListener('visibilitychange', sync);
+  });
+
+  // One automatic prompt per lock, so a cancel never loops.
   let autoTried = false;
+
   createEffect(
-    () => locked() && hasLocalPasskey(),
+    () => hidden() && !promptOpen(),
+    (left) => {
+      if (left) lock();
+    },
+  );
+
+  function lock() {
+    autoTried = false;
+    setPasskeyStep(false);
+    setError('');
+    setUnlocked(false);
+    // Otherwise a field behind the lock keeps receiving keystrokes.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    try {
+      sessionStorage.removeItem(UNLOCK_KEY);
+    } catch {
+      /* private browsing */
+    }
+  }
+
+  createEffect(
+    () => locked() && hasLocalPasskey() && !hidden(),
     (ready) => {
       if (ready && !autoTried) {
         autoTried = true;
-        queueMicrotask(() => void unlock());
+        void whenFocused().then(() => {
+          if (!document.hidden) void unlock();
+          else autoTried = false;
+        });
       }
     },
   );
@@ -65,6 +116,7 @@ export default function SecurityGate() {
   function pass() {
     setError('');
     setPasskeyStep(false);
+    if (document.hidden) return; // left while the check was running
     setUnlocked(true);
     try {
       sessionStorage.setItem(UNLOCK_KEY, '1');
@@ -182,6 +234,7 @@ export default function SecurityGate() {
             <span class="gate__brand">Hie</span>
             <PinPad
               mode="setup"
+              keyboard
               busy={busy()}
               error={error()}
               title="Set your payment PIN"
@@ -223,6 +276,7 @@ export default function SecurityGate() {
             </span>
             <PinPad
               mode="enter"
+              keyboard
               busy={busy()}
               error={error()}
               title="Welcome back"

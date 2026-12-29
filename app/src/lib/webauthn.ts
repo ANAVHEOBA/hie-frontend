@@ -1,3 +1,4 @@
+import { createSignal } from 'solid-js';
 // Minimal WebAuthn assertion helper for in-app money authorization (the
 // backend's offramp authorize/create pair). Same base64url<->buffer
 // conventions as the login page's lib.
@@ -17,6 +18,20 @@ function toBase64Url(buffer: ArrayBuffer): string {
   let binary = '';
   for (const byte of new Uint8Array(buffer)) binary += String.fromCharCode(byte);
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+// True while a system passkey prompt is up. Some platforms hide the page
+// behind it, which must not count as the user leaving the app.
+const [promptOpen, setPromptOpen] = createSignal(false);
+export { promptOpen };
+
+async function withPrompt<T>(ask: () => Promise<T>): Promise<T> {
+  setPromptOpen(true);
+  try {
+    return await ask();
+  } finally {
+    setPromptOpen(false);
+  }
 }
 
 export class PasskeyCancelled extends Error {}
@@ -39,7 +54,7 @@ export async function signChallenge(publicKey: {
 }): Promise<Record<string, unknown>> {
   let credential: PublicKeyCredential | null;
   try {
-    credential = (await navigator.credentials.get({
+    credential = (await withPrompt(() => navigator.credentials.get({
       publicKey: {
         ...publicKey,
         challenge: toBuffer(publicKey.challenge),
@@ -49,7 +64,7 @@ export async function signChallenge(publicKey: {
           id: toBuffer(entry.id),
         })),
       } as PublicKeyCredentialRequestOptions,
-    })) as PublicKeyCredential | null;
+    }))) as PublicKeyCredential | null;
   } catch (error) {
     if (error instanceof Error && error.name === 'NotAllowedError') {
       throw new PasskeyCancelled('Passkey prompt was cancelled.');
@@ -96,7 +111,7 @@ export async function addDevicePasskey(): Promise<void> {
   let credential: PublicKeyCredential | null;
   const askedAt = performance.now();
   try {
-    credential = (await navigator.credentials.create({
+    credential = (await withPrompt(() => navigator.credentials.create({
       publicKey: {
         ...publicKey,
         challenge: toBuffer(publicKey.challenge),
@@ -115,7 +130,7 @@ export async function addDevicePasskey(): Promise<void> {
           userVerification: 'required',
         },
       } as PublicKeyCredentialCreationOptions,
-    })) as PublicKeyCredential | null;
+    }))) as PublicKeyCredential | null;
   } catch (error) {
     // The server excludes the account's existing passkeys, so this error
     // means the device already holds one: nothing left to set up.
@@ -173,7 +188,7 @@ export async function unlockWithPasskey(): Promise<void> {
 
   let credential: PublicKeyCredential | null;
   try {
-    credential = (await navigator.credentials.get({
+    credential = (await withPrompt(() => navigator.credentials.get({
       publicKey: {
         ...publicKey,
         challenge: toBuffer(publicKey.challenge),
@@ -183,7 +198,7 @@ export async function unlockWithPasskey(): Promise<void> {
           id: toBuffer(entry.id),
         })),
       },
-    })) as PublicKeyCredential | null;
+    }))) as PublicKeyCredential | null;
   } catch (error) {
     if (error instanceof DOMException && (error.name === 'NotAllowedError' || error.name === 'AbortError')) {
       throw new PasskeyCancelled();
