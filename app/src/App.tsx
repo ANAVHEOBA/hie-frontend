@@ -2,6 +2,7 @@ import { Title } from '@solidjs/meta';
 import { Loading } from 'solid-js';
 import { Router } from './router';
 import TabBar from './components/TabBar';
+import SecurityGate from './components/SecurityGate';
 import './App.css';
 
 export default function App() {
@@ -15,6 +16,8 @@ export default function App() {
           </div>
           {/* Mobile footer navigation; hidden on desktop. */}
           <TabBar />
+          {/* Security wall: PIN then device passkey, before the app opens. */}
+          <SecurityGate />
         </>
       )}
     </Router>
