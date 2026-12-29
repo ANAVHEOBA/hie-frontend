@@ -849,6 +849,23 @@
   color: var(--text-2);
 }
 
+.ob__addkey {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  font: 550 13px/18px var(--ob-font);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.ob__addkey:disabled {
+  opacity: 0.5;
+}
+
 /* ---- success (IMG_1174) ---- */
 .ob__success {
   display: flex;

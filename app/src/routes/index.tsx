@@ -3,6 +3,7 @@ import HomeHeader from '../components/home/HomeHeader';
 import BalanceCard from '../components/home/BalanceCard';
 import QuickActions from '../components/home/QuickActions';
 import SetupNudge from '../components/home/SetupNudge';
+import PasskeyNudge from '../components/home/PasskeyNudge';
 import KycSheet from '../components/kyc/KycSheet';
 import AssetsSection from '../components/home/AssetsSection';
 import InvestWidget from '../components/home/InvestWidget';
@@ -25,6 +26,7 @@ export default function Home() {
           <BalanceCard />
           <QuickActions />
           <SetupNudge />
+          <PasskeyNudge />
           <InvestWidget />
         </div>
         <aside class="home__side">

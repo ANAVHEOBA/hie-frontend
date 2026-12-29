@@ -78,3 +78,24 @@
     margin: 24px 0 0;
   }
 }
+
+/* Passkey-on-this-device nudge (Ult's new-device step). */
+.nudge--passkey {
+  align-items: flex-start;
+}
+.nudge--passkey .nudge__text strong {
+  color: var(--text);
+}
+.nudge__btn {
+  flex: none;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 650 13px/18px 'Satoshi', system-ui, sans-serif;
+  cursor: pointer;
+}
+.nudge__btn:disabled {
+  opacity: 0.5;
+}

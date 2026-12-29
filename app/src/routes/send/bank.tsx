@@ -7,7 +7,8 @@ import { PhIcon, type IconName } from '../../components/home/icons';
 import { kyc, setKycSheetOpen } from '../../lib/kyc';
 import { refreshBalance, usdcAmount } from '../../lib/balance';
 import { refreshActivity } from '../../lib/activity';
-import { PasskeyCancelled } from '../../lib/webauthn';
+import { PasskeyCancelled, addDevicePasskey } from '../../lib/webauthn';
+import { hasLocalPasskey } from '../../lib/passkeyDevice';
 import {
   createBeneficiary,
   createOfframpOrder,
@@ -217,6 +218,27 @@ export default function TransferToBank() {
     setBank(banks().find((b) => b.bank_code === beneficiary.bank_code));
     setMessage('');
     setStep('amount');
+  }
+
+  const [enrolling, setEnrolling] = createSignal(false);
+
+  /** Enroll a passkey on this device so Face ID fires locally. */
+  async function enrollThisDevice() {
+    if (enrolling()) return;
+    setEnrolling(true);
+    setMessage('');
+    try {
+      await addDevicePasskey();
+      setMessage('This phone is set up — tap Pay and scan your face.');
+    } catch (error) {
+      if (error instanceof PasskeyCancelled) {
+        setMessage('Setup cancelled — nothing changed.');
+      } else {
+        setMessage(error instanceof Error ? error.message : 'Passkey setup failed.');
+      }
+    } finally {
+      setEnrolling(false);
+    }
   }
 
   async function pay() {
@@ -797,6 +819,18 @@ export default function TransferToBank() {
             >
               {busy() ? 'Waiting for passkey…' : 'Pay'}
             </button>
+            {/* Ult's new-device step, in the cashier: only while this
+                device holds no passkey (otherwise Face ID already fires). */}
+            <Show when={!hasLocalPasskey()}>
+              <button
+                class="ob__addkey"
+                type="button"
+                disabled={busy() || enrolling()}
+                onClick={() => void enrollThisDevice()}
+              >
+                {enrolling() ? 'Waiting for Face ID…' : 'Pay with Face ID — add a passkey to this phone'}
+              </button>
+            </Show>
           </div>
         </Sheet>
       </div>

@@ -2,6 +2,8 @@
 // backend's offramp authorize/create pair). Same base64url<->buffer
 // conventions as the login page's lib.
 
+import { markLocalPasskey } from './passkeyDevice';
+
 function toBuffer(base64url: string): ArrayBuffer {
   const base64 = base64url.replace(/-/g, '+').replace(/_/g, '/');
   const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
@@ -49,6 +51,7 @@ export async function signChallenge(publicKey: {
     throw new Error('Passkey ceremony failed.');
   }
   if (!credential) throw new Error('No passkey was provided.');
+  if (credential.authenticatorAttachment === 'platform') markLocalPasskey();
 
   const response = credential.response as AuthenticatorAssertionResponse;
   return {
@@ -63,4 +66,67 @@ export async function signChallenge(publicKey: {
       userHandle: response.userHandle ? toBase64Url(response.userHandle) : null,
     },
   };
+}
+
+/**
+ * Enrolls a passkey on THIS device for the signed-in user — the fix for
+ * "my passkey lives on my laptop, so my phone offers a QR code instead of
+ * Face ID". The backend excludes existing credentials, so the OS creates
+ * a fresh local key; from then on sign-in and payments use it directly.
+ */
+export async function addDevicePasskey(): Promise<void> {
+  const start = await fetch('/auth/passkeys/add/start', { method: 'POST' });
+  if (!start.ok) throw new Error('Could not start passkey setup.');
+  const { registration_id, publicKey } = (await start.json()) as {
+    registration_id: string;
+    publicKey: {
+      challenge: string;
+      user: { id: string; [key: string]: unknown };
+      excludeCredentials?: { id: string }[];
+      [key: string]: unknown;
+    };
+  };
+
+  let credential: PublicKeyCredential | null;
+  try {
+    credential = (await navigator.credentials.create({
+      publicKey: {
+        ...publicKey,
+        challenge: toBuffer(publicKey.challenge),
+        user: { ...publicKey.user, id: toBuffer(publicKey.user.id) },
+        excludeCredentials: publicKey.excludeCredentials?.map((entry) => ({
+          ...entry,
+          type: 'public-key' as const,
+          id: toBuffer(entry.id),
+        })),
+      } as PublicKeyCredentialCreationOptions,
+    })) as PublicKeyCredential | null;
+  } catch (error) {
+    if (error instanceof Error && error.name === 'NotAllowedError') {
+      throw new PasskeyCancelled('Passkey setup was cancelled.');
+    }
+    throw new Error('Passkey setup failed.');
+  }
+  if (!credential) throw new Error('No passkey was created.');
+  if (credential.authenticatorAttachment === 'platform') markLocalPasskey();
+
+  const response = credential.response as AuthenticatorAttestationResponse;
+  const finish = await fetch('/auth/passkeys/add/finish', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      registration_id,
+      credential: {
+        id: credential.id,
+        rawId: toBase64Url(credential.rawId),
+        type: 'public-key',
+        extensions: {},
+        response: {
+          attestationObject: toBase64Url(response.attestationObject),
+          clientDataJSON: toBase64Url(response.clientDataJSON),
+        },
+      },
+    }),
+  });
+  if (!finish.ok) throw new Error('Passkey setup was not accepted.');
 }

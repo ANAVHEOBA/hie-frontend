@@ -63,6 +63,16 @@ export async function createPasskey(): Promise<void> {
     throw asWebauthnError(error);
   }
   if (!credential) throw new WebauthnError('No passkey was created.');
+  // A platform-attached ceremony proves this device holds the passkey —
+  // remember it so the app stops routing toward device enrollment.
+  if (credential.authenticatorAttachment === 'platform') {
+    try {
+      localStorage.setItem('hie-device-passkey', '1');
+    } catch {
+      /* private browsing */
+    }
+  }
+
 
   const response = credential.response as AuthenticatorAttestationResponse;
   const finish = await post('/auth/passkeys/register/finish', {
@@ -109,6 +119,16 @@ export async function signInWithDiscoverablePasskey(): Promise<void> {
     throw asWebauthnError(error);
   }
   if (!credential) throw new WebauthnError('No passkey was provided.');
+  // A platform-attached ceremony proves this device holds the passkey —
+  // remember it so the app stops routing toward device enrollment.
+  if (credential.authenticatorAttachment === 'platform') {
+    try {
+      localStorage.setItem('hie-device-passkey', '1');
+    } catch {
+      /* private browsing */
+    }
+  }
+
 
   const response = credential.response as AuthenticatorAssertionResponse;
   const finish = await post('/auth/passkeys/login/finish-discoverable', {
@@ -150,6 +170,16 @@ export async function signInWithPasskey(email: string): Promise<void> {
     throw asWebauthnError(error);
   }
   if (!credential) throw new WebauthnError('No passkey was provided.');
+  // A platform-attached ceremony proves this device holds the passkey —
+  // remember it so the app stops routing toward device enrollment.
+  if (credential.authenticatorAttachment === 'platform') {
+    try {
+      localStorage.setItem('hie-device-passkey', '1');
+    } catch {
+      /* private browsing */
+    }
+  }
+
 
   const response = credential.response as AuthenticatorAssertionResponse;
   const finish = await post('/auth/passkeys/login/finish', {
