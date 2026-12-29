@@ -32,6 +32,9 @@ type Recipient =
 
 type Step = 'type' | 'user' | 'to' | 'bank' | 'address' | 'amount' | 'confirm' | 'done';
 
+/** Which door the sheet opened through: the chooser, or straight into a rail. */
+export type SendScope = 'all' | 'bank' | 'user' | 'address';
+
 const ngn = (value: number) =>
   `₦${value.toLocaleString('en-NG', { maximumFractionDigits: 0 })}`;
 
@@ -47,8 +50,7 @@ const shortAddress = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 
 export default function SendSheet(props: {
   open: boolean;
-  /** "all": chooser first (Send). "bank": straight into the bank rail (Withdraw). */
-  scope: 'all' | 'bank';
+  scope: SendScope;
   onClose: () => void;
 }) {
   const [step, setStep] = createSignal<Step>('type');
@@ -89,7 +91,9 @@ export default function SendSheet(props: {
     () => (props.open ? props.scope : ''),
     (scope) => {
       if (!scope) return;
-      setStep(scope === 'bank' ? 'to' : 'type');
+      setStep(
+        scope === 'bank' ? 'to' : scope === 'user' ? 'user' : scope === 'address' ? 'address' : 'type',
+      );
       setMessage('');
       setPayee(undefined);
       setTagInput('');
@@ -194,6 +198,19 @@ export default function SendSheet(props: {
     setPayee(recipient);
     setMessage('');
     setStep('amount');
+  }
+
+  /** Back out of a rail: to the chooser if we came through it, else close. */
+  function exitRail() {
+    setMessage('');
+    if (props.scope === 'all') setStep('type');
+    else props.onClose();
+  }
+
+  /** "Change" on the amount screen returns to the payee's own rail step. */
+  function changePayee() {
+    const p = payee();
+    setStep(p?.kind === 'user' ? 'user' : p?.kind === 'address' ? 'address' : 'to');
   }
 
   const payeeName = () => {
@@ -370,7 +387,7 @@ export default function SendSheet(props: {
             <Show when={!tagSearching() && !tagHit() && tagInput().trim().length >= 3}>
               <p class="co__hint">Nobody has that tag yet.</p>
             </Show>
-            <button class="co__secondary" type="button" onClick={() => setStep('type')}>
+            <button class="co__secondary" type="button" onClick={() => exitRail()}>
               Back
             </button>
           </Match>
@@ -411,8 +428,8 @@ export default function SendSheet(props: {
             <button class="co__secondary" type="button" onClick={() => setStep('bank')}>
               <PhIcon name="plus" size={16} /> New bank account
             </button>
-            <Show when={props.scope !== 'bank'}>
-              <button class="co__secondary" type="button" onClick={() => setStep('type')}>
+            <Show when={props.scope === 'all'}>
+              <button class="co__secondary" type="button" onClick={() => exitRail()}>
                 Back
               </button>
             </Show>
@@ -498,7 +515,7 @@ export default function SendSheet(props: {
             >
               Continue
             </button>
-            <button class="co__secondary" type="button" onClick={() => setStep('type')}>
+            <button class="co__secondary" type="button" onClick={() => exitRail()}>
               Back
             </button>
           </Match>
@@ -507,11 +524,7 @@ export default function SendSheet(props: {
                 (Spenda). ---- */}
           <Match when={step() === 'amount'}>
             <h2 class="co__title">{bankRail() ? 'Withdraw' : 'Send'}</h2>
-            <button
-              class="co__payee"
-              type="button"
-              onClick={() => setStep(props.scope === 'bank' ? 'to' : 'type')}
-            >
+            <button class="co__payee" type="button" onClick={() => changePayee()}>
               <span class="co__avatar">{payeeAvatar()}</span>
               <span class="co__names">
                 <span class="co__name">{payeeName()}</span>

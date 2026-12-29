@@ -1,4 +1,5 @@
 import { createSignal } from 'solid-js';
+import { useNavigate } from '@solidjs/router';
 import Sheet from '../Sheet';
 import TopUpSheet from './TopUpSheet';
 import BankTransferSheet from '../deposit/BankTransferSheet';
@@ -40,18 +41,16 @@ export default function QuickActions() {
   const [topUpOpen, setTopUpOpen] = createSignal(false);
   const [bankOpen, setBankOpen] = createSignal(false);
   // One Send flow, two doors (OPay's dispatch shell): "send" opens the rail
-  // chooser, "withdraw" deep-links into the bank rail of the same sheet.
-  const [sendScope, setSendScope] = createSignal<'all' | 'bank'>('all');
+  // chooser page (Spenda's Transfer screen), "withdraw" deep-links into the
+  // bank rail sheet directly.
+  const navigate = useNavigate();
   const [sendOpen, setSendOpen] = createSignal(false);
   const close = () => setSheetOpen(false);
 
   const handlers: Record<string, (() => void) | undefined> = {
     more: () => setSheetOpen(true),
     add: () => setAddOpen(true),
-    send: () => {
-      setSendScope('all');
-      setSendOpen(true);
-    },
+    send: () => navigate(withBase('/send')),
   };
 
   // OPay's before-checker, mirrored client-side: money moves below the
@@ -61,10 +60,7 @@ export default function QuickActions() {
     withdraw: () => {
       close();
       if (kyc() && !kyc()?.verified) setKycSheetOpen(true);
-      else {
-        setSendScope('bank');
-        setSendOpen(true);
-      }
+      else setSendOpen(true);
     },
   };
 
@@ -161,7 +157,7 @@ export default function QuickActions() {
 
       <TopUpSheet open={topUpOpen()} onClose={() => setTopUpOpen(false)} />
       <BankTransferSheet open={bankOpen()} onClose={() => setBankOpen(false)} />
-      <SendSheet open={sendOpen()} scope={sendScope()} onClose={() => setSendOpen(false)} />
+      <SendSheet open={sendOpen()} scope="bank" onClose={() => setSendOpen(false)} />
     </section>
   );
 }
