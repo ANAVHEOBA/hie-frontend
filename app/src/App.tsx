@@ -3,7 +3,10 @@ import { Loading } from 'solid-js';
 import { Router } from './router';
 import TabBar from './components/TabBar';
 import SecurityGate from './components/SecurityGate';
+import { recoverFromDeploys } from './lib/update';
 import './App.css';
+
+recoverFromDeploys();
 
 export default function App() {
   return (

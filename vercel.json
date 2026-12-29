@@ -7,7 +7,8 @@
     { "source": "/kyc/:path*", "destination": "https://hiebackend-production.up.railway.app/kyc/:path*" },
     { "source": "/offramp/:path*", "destination": "https://hiebackend-production.up.railway.app/offramp/:path*" },
     { "source": "/onramp/:path*", "destination": "https://hiebackend-production.up.railway.app/onramp/:path*" },
-    { "source": "/app/:path*", "destination": "/app/index.html" },
-    { "source": "/:path*", "destination": "/index.html" }
+    { "source": "/app", "destination": "/app/index.html" },
+    { "source": "/app/((?!assets/).*)", "destination": "/app/index.html" },
+    { "source": "/((?!assets/|app/assets/).*)", "destination": "/index.html" }
   ]
 }

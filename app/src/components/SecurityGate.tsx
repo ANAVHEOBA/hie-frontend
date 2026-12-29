@@ -9,6 +9,7 @@ import {
 } from '../lib/pin';
 import { hasLocalPasskey } from '../lib/passkeyDevice';
 import { PasskeyCancelled, addDevicePasskey, promptOpen, unlockWithPasskey } from '../lib/webauthn';
+import { isUpdating } from '../lib/update';
 import PinPad from './send/PinPad';
 import './SecurityGate.css';
 
@@ -82,7 +83,7 @@ export default function SecurityGate() {
   createEffect(
     () => hidden() && !promptOpen(),
     (left) => {
-      if (left) lock();
+      if (left && !isUpdating()) lock();
     },
   );
 
