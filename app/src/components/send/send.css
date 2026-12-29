@@ -254,3 +254,32 @@
   background: var(--surface-3);
   color: var(--positive);
 }
+
+/* Unified Send additions: rail chooser + section labels. */
+
+.co__section {
+  margin: 4px 0 -4px;
+  font: 700 12px/16px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  color: var(--text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.co__avatar--rail {
+  color: var(--text-2);
+  background: var(--surface-3);
+}
+
+.co__row--card {
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.co__hint--center {
+  text-align: center;
+}
+
+.co__primary:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

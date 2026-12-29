@@ -2,7 +2,7 @@ import { createSignal } from 'solid-js';
 import Sheet from '../Sheet';
 import TopUpSheet from './TopUpSheet';
 import BankTransferSheet from '../deposit/BankTransferSheet';
-import CashOutSheet from '../cashout/CashOutSheet';
+import SendSheet from '../send/SendSheet';
 import { kyc, setKycSheetOpen } from '../../lib/kyc';
 import { PhIcon, type IconName } from './icons';
 import './actions.css';
@@ -39,12 +39,19 @@ export default function QuickActions() {
   const [addOpen, setAddOpen] = createSignal(false);
   const [topUpOpen, setTopUpOpen] = createSignal(false);
   const [bankOpen, setBankOpen] = createSignal(false);
-  const [cashOutOpen, setCashOutOpen] = createSignal(false);
+  // One Send flow, two doors (OPay's dispatch shell): "send" opens the rail
+  // chooser, "withdraw" deep-links into the bank rail of the same sheet.
+  const [sendScope, setSendScope] = createSignal<'all' | 'bank'>('all');
+  const [sendOpen, setSendOpen] = createSignal(false);
   const close = () => setSheetOpen(false);
 
   const handlers: Record<string, (() => void) | undefined> = {
     more: () => setSheetOpen(true),
     add: () => setAddOpen(true),
+    send: () => {
+      setSendScope('all');
+      setSendOpen(true);
+    },
   };
 
   // OPay's before-checker, mirrored client-side: money moves below the
@@ -54,7 +61,10 @@ export default function QuickActions() {
     withdraw: () => {
       close();
       if (kyc() && !kyc()?.verified) setKycSheetOpen(true);
-      else setCashOutOpen(true);
+      else {
+        setSendScope('bank');
+        setSendOpen(true);
+      }
     },
   };
 
@@ -151,7 +161,7 @@ export default function QuickActions() {
 
       <TopUpSheet open={topUpOpen()} onClose={() => setTopUpOpen(false)} />
       <BankTransferSheet open={bankOpen()} onClose={() => setBankOpen(false)} />
-      <CashOutSheet open={cashOutOpen()} onClose={() => setCashOutOpen(false)} />
+      <SendSheet open={sendOpen()} scope={sendScope()} onClose={() => setSendOpen(false)} />
     </section>
   );
 }
