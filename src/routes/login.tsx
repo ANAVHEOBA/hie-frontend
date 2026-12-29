@@ -34,6 +34,12 @@ export default function LoginPage() {
   const [step, setStep] = createSignal<Step>('checking');
   const [busy, setBusy] = createSignal(false);
   const [message, setMessage] = createSignal('');
+  // Whether this device itself holds a passkey (set by any platform
+  // ceremony). The remembered-account screen leads with what the device
+  // can actually do: Face ID here, else Google — never a QR dead-end.
+  const deviceHasPasskey = () =>
+    typeof window !== 'undefined' && localStorage.getItem('hie-device-passkey') === '1';
+
   const [rememberedEmail, setRememberedEmail] = createSignal<string | undefined>(
     typeof window === 'undefined'
       ? undefined
@@ -328,10 +334,13 @@ export default function LoginPage() {
                 </>
               }
             >
-              {(email) => (
-                <>
+              {(email) => {
+                const passkeyButton = (primary: boolean) => (
                   <button
-                    class="auth-page__sign-in-button"
+                    class={{
+                      'auth-page__sign-in-button': true,
+                      'auth-page__sign-in-button--outline': !primary,
+                    }}
                     type="button"
                     disabled={busy()}
                     onClick={() => void passkeyLogin(email())}
@@ -339,12 +348,41 @@ export default function LoginPage() {
                     <Icon name="passkey" size={20} />
                     {busy() ? 'Waiting for passkey…' : 'Continue with Passkey'}
                   </button>
-                  <p class="auth-page__hint">{email()}</p>
-                  <button class="auth-page__link-button" type="button" onClick={forgetAccount}>
-                    Use a different account
+                );
+                const googleButton = (primary: boolean) => (
+                  <button
+                    class={{
+                      'auth-page__sign-in-button': true,
+                      'auth-page__sign-in-button--outline': !primary,
+                    }}
+                    type="button"
+                    disabled={busy()}
+                    onClick={signInWithGoogle}
+                  >
+                    {busy() ? 'Connecting to Google…' : 'Continue with Google'}
                   </button>
-                </>
-              )}
+                );
+                return (
+                  <>
+                    <Show
+                      when={deviceHasPasskey()}
+                      fallback={
+                        <>
+                          {googleButton(true)}
+                          {passkeyButton(false)}
+                        </>
+                      }
+                    >
+                      {passkeyButton(true)}
+                      {googleButton(false)}
+                    </Show>
+                    <p class="auth-page__hint">{email()}</p>
+                    <button class="auth-page__link-button" type="button" onClick={forgetAccount}>
+                      Use a different account
+                    </button>
+                  </>
+                );
+              }}
             </Show>
           </Match>
 
