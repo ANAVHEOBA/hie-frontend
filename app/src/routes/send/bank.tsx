@@ -142,12 +142,20 @@ export default function TransferToBank() {
         : '',
     (key) => {
       const seq = ++resolveSeq;
-      setPayee(undefined);
-      setMessage('');
       if (!key) {
+        // The key empties both when the user edits the number (stale name
+        // must go) and when the step changes (compute gates on 'home').
+        // Only the edit invalidates the payee — leaving the step must keep
+        // it, or the amount header, cashier and Pay all lose their target.
+        if (step() === 'home') {
+          setPayee(undefined);
+          setMessage('');
+        }
         setResolving(false);
         return;
       }
+      setPayee(undefined);
+      setMessage('');
       const [code, number] = key.split(':');
       setResolving(true);
       createBeneficiary(code!, number!).then(
@@ -726,8 +734,16 @@ export default function TransferToBank() {
               OPay's Face ID is our passkey. ---- */}
         <Sheet open={cashierOpen()} onClose={() => (busy() ? undefined : setCashierOpen(false))}>
           <div class="ob__cashier">
-            <p class="ob__cashier-hint">Pays with your passkey</p>
+            <p class="ob__cashier-hint">Secured by your passkey</p>
             <p class="ob__cashier-amount">{usdc().toFixed(2)} USDC</p>
+            {/* OPay's Face ID moment (IMG_1173): while the passkey ceremony
+                runs, a progress ring takes over the sheet. */}
+            <Show when={busy()}>
+              <div class="ob__authwait">
+                <span class="ob__authwait-ring" />
+                <p class="ob__authwait-text">Confirm with your passkey…</p>
+              </div>
+            </Show>
             <div class="ob__cashier-card">
               <div class="ob__crow">
                 <span class="ob__clabel">Bank</span>
@@ -773,7 +789,12 @@ export default function TransferToBank() {
                 {message()}
               </p>
             </Show>
-            <button class="ob__confirm ob__confirm--sheet" type="button" disabled={busy()} onClick={() => void pay()}>
+            <button
+              class="ob__confirm ob__confirm--sheet"
+              type="button"
+              disabled={busy() || !payee()}
+              onClick={() => void pay()}
+            >
               {busy() ? 'Waiting for passkey…' : 'Pay'}
             </button>
           </div>
