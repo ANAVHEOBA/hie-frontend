@@ -63,3 +63,23 @@
     padding-inline: 0;
   }
 }
+
+/* OPay settings-footer logout row, ported to the dark theme:
+   shape_corner_white_12 -> surface card, black_85 -> 85% white,
+   52dp / r12 / 16dp margins / 14sp Roboto 400 kept as measured. */
+.me__signout {
+  display: block;
+  width: calc(100% - 32px);
+  height: 52px;
+  margin: 16px auto;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  color: rgb(255 255 255 / 85%);
+  font: 400 14px/20px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  text-align: center;
+  cursor: pointer;
+}
+.me__signout:active {
+  background: var(--surface-2);
+}

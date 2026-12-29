@@ -1,6 +1,7 @@
 import { Title } from '@solidjs/meta';
 import { Show } from 'solid-js';
 import { displayName, me, refreshMe, signedIn } from '../lib/me';
+import { signOutEverywhere } from '../lib/pin';
 import { PhIcon } from '../components/home/icons';
 import Avatar from '../components/Avatar';
 import './stub.css';
@@ -40,6 +41,15 @@ export default function Me() {
           </p>
         </Show>
       </div>
+      {/* OPay's settings footer row (footer_setting_bottom.xml): a lone
+          centered-text card, 52dp tall, radius 12, 16dp margins, 14sp
+          at 400 weight — their "Sign Out", our dark tokens. Kills the
+          session server-side and returns to the login page. */}
+      <Show when={signedIn()}>
+        <button class="me__signout" type="button" onClick={() => void signOutEverywhere()}>
+          Sign Out
+        </button>
+      </Show>
     </main>
   );
 }
