@@ -13,18 +13,54 @@ import { isUpdating } from '../lib/update';
 import PinPad from './send/PinPad';
 import './SecurityGate.css';
 
-// Spenda's lock screen. The passkey is the default on every device: it
-// opens by itself, and the PIN pad underneath is the fallback. A device
-// with no passkey yet sets one up straight after the first correct PIN.
-// Leaving the tab or the browser app locks it again at once.
+// Spenda's lock screen: PIN pad plus passkey. On a laptop the passkey
+// prompt opens by itself. On a phone it waits for the passkey key, since
+// the system sheet a website must go through would cover every visit.
+// Leaving the tab or the browser app locks it at once; a refresh does not.
 
+// '1' while unlocked, or the time the page was unloaded.
 const UNLOCK_KEY = 'hie-unlocked';
+const DECLINED_KEY = 'hie-passkey-declined';
+const REFRESH_WINDOW_MS = 30_000;
 
 function alreadyUnlocked(): boolean {
   try {
-    return sessionStorage.getItem(UNLOCK_KEY) === '1';
+    const value = sessionStorage.getItem(UNLOCK_KEY);
+    if (value === null || value === '1') return value === '1';
+    const [navigation] = performance.getEntriesByType('navigation');
+    return (
+      (navigation as PerformanceNavigationTiming | undefined)?.type === 'reload' &&
+      Date.now() - Number(value) < REFRESH_WINDOW_MS
+    );
   } catch {
     return true; // storage unavailable — don't brick the app
+  }
+}
+
+function storeUnlocked() {
+  try {
+    sessionStorage.setItem(UNLOCK_KEY, '1');
+  } catch {
+    /* private browsing */
+  }
+}
+
+const isPhone = () => window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+
+function declined(): boolean {
+  try {
+    return localStorage.getItem(DECLINED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function setDeclined(value: boolean) {
+  try {
+    if (value) localStorage.setItem(DECLINED_KEY, '1');
+    else localStorage.removeItem(DECLINED_KEY);
+  } catch {
+    /* private browsing */
   }
 }
 
@@ -72,9 +108,37 @@ export default function SecurityGate() {
 
   const [hidden, setHidden] = createSignal(typeof document !== 'undefined' && document.hidden);
   onSettled(() => {
-    const sync = () => setHidden(document.hidden);
-    document.addEventListener('visibilitychange', sync);
-    return () => document.removeEventListener('visibilitychange', sync);
+    // Unloading also hides the page. `pagehide` comes first, so it can tell
+    // the next load to check whether this was a refresh.
+    let unloading = false;
+    const onVisibility = () => {
+      if (!unloading) setHidden(document.hidden);
+    };
+    const onPageHide = () => {
+      unloading = true;
+      if (isUpdating()) return;
+      try {
+        if (sessionStorage.getItem(UNLOCK_KEY) === '1') {
+          sessionStorage.setItem(UNLOCK_KEY, String(Date.now()));
+        }
+      } catch {
+        /* private browsing */
+      }
+    };
+    const onPageShow = (event: PageTransitionEvent) => {
+      unloading = false;
+      if (event.persisted) lock(); // came back from another site
+    };
+    // A refresh leaves the unload time behind; this page is live again.
+    if (unlocked()) storeUnlocked();
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', onPageHide);
+    window.addEventListener('pageshow', onPageShow);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', onPageHide);
+      window.removeEventListener('pageshow', onPageShow);
+    };
   });
 
   // One automatic prompt per lock, so a cancel never loops.
@@ -104,7 +168,7 @@ export default function SecurityGate() {
   createEffect(
     () => locked() && hasLocalPasskey() && !hidden(),
     (ready) => {
-      if (ready && !autoTried) {
+      if (ready && !autoTried && !isPhone()) {
         autoTried = true;
         void whenFocused().then(() => {
           if (!document.hidden) void unlock();
@@ -119,16 +183,12 @@ export default function SecurityGate() {
     setPasskeyStep(false);
     if (document.hidden) return; // left while the check was running
     setUnlocked(true);
-    try {
-      sessionStorage.setItem(UNLOCK_KEY, '1');
-    } catch {
-      /* private browsing */
-    }
+    storeUnlocked();
   }
 
   /** Runs right after a correct PIN; `busy` is already held. */
   async function setUpPasskey() {
-    if (me()?.has_passkey !== true || hasLocalPasskey()) {
+    if (me()?.has_passkey !== true || hasLocalPasskey() || declined()) {
       pass();
       return;
     }
@@ -137,6 +197,7 @@ export default function SecurityGate() {
       pass();
     } catch (cause) {
       if (cause instanceof PasskeyCancelled) {
+        setDeclined(true);
         pass(); // the PIN was right; declining a passkey must not lock them out
       } else {
         setPasskeyStep(true);
@@ -173,6 +234,7 @@ export default function SecurityGate() {
   async function unlock() {
     if (busy()) return;
     if (!hasLocalPasskey()) {
+      setDeclined(false);
       setError('Enter your PIN once to set up a passkey on this device.');
       return;
     }
