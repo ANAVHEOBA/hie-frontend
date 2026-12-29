@@ -62,6 +62,7 @@ const ERRORS: Record<string, string> = {
   beneficiary_not_found: 'That saved account is gone — pick another.',
   kyc_upgrade_required: 'kyc', // sentinel — caller opens the KYC sheet
   sign_in_required: 'Sign in to withdraw.',
+  app_session_required: 'Your session expired — log in again.',
   payment_auth_invalid: 'That confirmation expired — try again.',
   credential_rejected: "The passkey didn't match — try again.",
   linq_unavailable: 'Withdrawals are not available right now.',

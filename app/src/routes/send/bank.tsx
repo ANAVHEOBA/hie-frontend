@@ -46,6 +46,23 @@ const initials = (name: string) =>
 const spacedAcct = (digits: string) =>
   [digits.slice(0, 3), digits.slice(3, 6), digits.slice(6)].filter(Boolean).join(' ');
 
+/** Bank mark: the real logo from our assets, generic icon as fallback. */
+function BankLogo(props: { code: string }) {
+  const [failed, setFailed] = createSignal(false);
+  return (
+    <span class="ob__bank-ic">
+      <Show when={!failed()} fallback={<PhIcon name="bank" size={18} />}>
+        <img
+          src={withBase(`/banks/${props.code}.png`)}
+          alt=""
+          loading="lazy"
+          onError={() => setFailed(true)}
+        />
+      </Show>
+    </span>
+  );
+}
+
 export default function TransferToBank() {
   const navigate = useNavigate();
   const [step, setStep] = createSignal<Step>('home');
@@ -234,7 +251,13 @@ export default function TransferToBank() {
                 maxlength="10"
                 placeholder="Enter 10 digits Account Number"
                 value={acct()}
-                onInput={(e) => setAcct(e.currentTarget.value.replace(/\D/g, '').slice(0, 10))}
+                onInput={(e) => {
+                  const digits = e.currentTarget.value.replace(/\D/g, '').slice(0, 10);
+                  setAcct(digits);
+                  // OPay surfaces the bank picker the moment the 10th digit
+                  // lands — without it the form just sits there.
+                  if (digits.length === 10 && !bank()) setStep('selectBank');
+                }}
               />
               <button
                 class={{ 'ob__bank-select': true, 'ob__bank-select--set': Boolean(bank()) }}
@@ -285,7 +308,7 @@ export default function TransferToBank() {
                           {spacedAcct(b.account_number)} | {b.bank_name}
                         </p>
                       </span>
-                      <span class="ob__recent-ic">{(b.bank_name[0] ?? 'B').toUpperCase()}</span>
+                      <BankLogo code={b.bank_code} />
                     </button>
                   )}
                 </For>
@@ -314,9 +337,7 @@ export default function TransferToBank() {
                           setStep('home');
                         }}
                       >
-                        <span class="ob__bank-ic">
-                          <PhIcon name="bank" size={18} />
-                        </span>
+                        <BankLogo code={b.bank_code} />
                         {b.name}
                       </button>
                     )}
@@ -339,9 +360,7 @@ export default function TransferToBank() {
                             setStep('home');
                           }}
                         >
-                          <span class="ob__bank-ic">
-                            <PhIcon name="bank" size={18} />
-                          </span>
+                          <BankLogo code={b.bank_code} />
                           <span class="ob__bank-name">{b.name}</span>
                         </button>
                       )}
