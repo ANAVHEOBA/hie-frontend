@@ -1,9 +1,11 @@
 import './AssetsSection.css';
 import { withBase } from '../../lib/base';
+import { refreshBalance, usdcAmount } from '../../lib/balance';
 
 // "Your assets" — one row per chain, selling the multi-chain story at a
-// glance. Amounts are zeros until the wallet deploy + chain balance query
-// is wired. Colored chain logos from the TrustWallet assets repo; the
+// glance. Custody lands on Stellar (its row shows the live smart-wallet
+// USDC from /wallet/balance); the other chains are deposit rails, so they
+// read zero. Colored chain logos from the TrustWallet assets repo; the
 // three live chains (Stellar, Base, Solana) lead the list.
 export const ASSETS = [
   { key: 'stellar', chain: 'Stellar' },
@@ -20,8 +22,14 @@ export const ASSETS = [
 
 // Revolut widget grammar: on home it's a teaser (first `limit` rows +
 // "All assets →"); the full list lives on /assets.
+const fiat = (n: number) =>
+  n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+const qty = (n: number) =>
+  `${n.toLocaleString('en-US', { maximumFractionDigits: 7 })} USDC`;
+
 export default function AssetsSection(props: { limit?: number }) {
   const shown = () => (props.limit ? ASSETS.slice(0, props.limit) : ASSETS);
+  if (typeof window !== 'undefined') void refreshBalance();
 
   return (
     <section class="assets" aria-label="Your assets">
@@ -39,8 +47,12 @@ export default function AssetsSection(props: { limit?: number }) {
               <span class="assets__chain">{asset.chain}</span>
             </span>
             <span class="assets__amounts">
-              <span class="assets__fiat">$0.00</span>
-              <span class="assets__qty">0 USDC</span>
+              <span class="assets__fiat">
+                {asset.key === 'stellar' ? fiat(usdcAmount()) : '$0.00'}
+              </span>
+              <span class="assets__qty">
+                {asset.key === 'stellar' ? qty(usdcAmount()) : '0 USDC'}
+              </span>
             </span>
           </button>
         ))}

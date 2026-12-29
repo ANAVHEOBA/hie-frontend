@@ -1,6 +1,7 @@
 import { createEffect, createSignal, Match, onCleanup, Show, Switch } from 'solid-js';
 import Sheet from '../Sheet';
 import { kyc, setKycSheetOpen } from '../../lib/kyc';
+import { refreshBalance } from '../../lib/balance';
 import {
   createOnramp,
   forgetOrder,
@@ -216,6 +217,7 @@ export default function BankTransferSheet(props: { open: boolean; onClose: () =>
     setNgnInput('');
     setStep('amount');
     close();
+    void refreshBalance(); // the USDC just landed — repaint the home number
   }
 
   return (
