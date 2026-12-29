@@ -320,7 +320,7 @@ export default function TransferToBank() {
     setMessage('');
     try {
       await addDevicePasskey();
-      setMessage('This phone is set up — tap Pay and scan your face.');
+      setMessage('This device is set up — tap Pay to use your passkey.');
     } catch (error) {
       if (error instanceof PasskeyCancelled) {
         setMessage('Setup cancelled — nothing changed.');
@@ -929,7 +929,7 @@ export default function TransferToBank() {
                 disabled={busy() || enrolling()}
                 onClick={() => void enrollThisDevice()}
               >
-                {enrolling() ? 'Waiting for Face ID…' : 'Pay with Face ID — add a passkey to this phone'}
+                {enrolling() ? 'Waiting for passkey…' : 'Set up passkey on this device'}
               </button>
             </Show>
           </div>

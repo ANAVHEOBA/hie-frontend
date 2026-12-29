@@ -20,6 +20,12 @@ function toBase64Url(buffer: ArrayBuffer): string {
 }
 
 export class PasskeyCancelled extends Error {}
+/** The browser refused to open its prompt without a fresh tap. */
+export class PasskeyNeedsTap extends Error {}
+
+// Nobody can read and dismiss a system prompt this fast: a rejection
+// quicker than this means the browser never showed one.
+const PROMPT_REFUSED_MS = 400;
 
 /**
  * Runs the passkey ceremony for a server-issued challenge (webauthn-rs
@@ -88,6 +94,7 @@ export async function addDevicePasskey(): Promise<void> {
   };
 
   let credential: PublicKeyCredential | null;
+  const askedAt = performance.now();
   try {
     credential = (await navigator.credentials.create({
       publicKey: {
@@ -110,13 +117,21 @@ export async function addDevicePasskey(): Promise<void> {
       } as PublicKeyCredentialCreationOptions,
     })) as PublicKeyCredential | null;
   } catch (error) {
+    // The server excludes the account's existing passkeys, so this error
+    // means the device already holds one: nothing left to set up.
+    if (error instanceof Error && error.name === 'InvalidStateError') {
+      markLocalPasskey();
+      return;
+    }
     if (error instanceof Error && error.name === 'NotAllowedError') {
+      if (performance.now() - askedAt < PROMPT_REFUSED_MS) {
+        throw new PasskeyNeedsTap('The browser needs a tap to open the passkey prompt.');
+      }
       throw new PasskeyCancelled('Passkey setup was cancelled.');
     }
     throw new Error('Passkey setup failed.');
   }
   if (!credential) throw new Error('No passkey was created.');
-  if (credential.authenticatorAttachment === 'platform') markLocalPasskey();
 
   const response = credential.response as AuthenticatorAttestationResponse;
   const finish = await fetch('/auth/passkeys/add/finish', {
@@ -137,20 +152,21 @@ export async function addDevicePasskey(): Promise<void> {
     }),
   });
   if (!finish.ok) throw new Error('Passkey setup was not accepted.');
+  markLocalPasskey();
 }
 
 /**
- * Unlock the lock screen with Face ID: a discoverable passkey login,
+ * Unlock the lock screen with a passkey: a discoverable passkey login,
  * same ceremony the landing page uses — it re-establishes the session
  * and proves the person at the glass is the account holder.
  */
 export async function unlockWithPasskey(): Promise<void> {
   const start = await fetch('/auth/passkeys/login/start-discoverable', { method: 'POST' });
-  if (!start.ok) throw new Error('Could not start Face ID.');
+  if (!start.ok) throw new Error('Could not start the passkey check.');
   const { challenge_id, publicKey } = (await start.json()) as {
     challenge_id: string;
-    publicKey: PublicKeyCredentialRequestOptions & {
-      challenge: unknown;
+    publicKey: Omit<PublicKeyCredentialRequestOptions, 'challenge' | 'allowCredentials'> & {
+      challenge: string;
       allowCredentials?: { id: string }[];
     };
   };
@@ -160,7 +176,7 @@ export async function unlockWithPasskey(): Promise<void> {
     credential = (await navigator.credentials.get({
       publicKey: {
         ...publicKey,
-        challenge: toBuffer(publicKey.challenge as string),
+        challenge: toBuffer(publicKey.challenge),
         allowCredentials: publicKey.allowCredentials?.map((entry) => ({
           ...entry,
           type: 'public-key' as const,
@@ -197,5 +213,5 @@ export async function unlockWithPasskey(): Promise<void> {
       },
     }),
   });
-  if (!finish.ok) throw new Error('Face ID sign-in was not accepted.');
+  if (!finish.ok) throw new Error('The passkey was not accepted.');
 }

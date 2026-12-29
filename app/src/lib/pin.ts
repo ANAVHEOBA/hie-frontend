@@ -91,6 +91,7 @@ export async function signOutEverywhere(): Promise<void> {
   }
   try {
     sessionStorage.removeItem('hie-unlocked');
+    localStorage.removeItem('hie-me');
   } catch {
     /* private browsing */
   }

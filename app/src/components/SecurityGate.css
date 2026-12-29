@@ -1,25 +1,25 @@
-/* Spenda's lock screen, white like theirs (IMG_1175), metrics read off
-   the 3x screenshot: Logout/Help bar in 17px black, bare person glyph,
-   34px "Welcome back" over a gray caption, hollow 2px dots that fill as
-   you type, and a chromeless keypad — plain 32px digits on white with
-   wide-open spacing, Face ID glyph bottom-left, delete bottom-right,
-   "Forgot PIN?" at the foot. Only this wall is light; the app stays dark. */
+/* Spenda's lock screen, measured from their 3x screenshot (440x956pt).
+   Type stays at their exact size; --u scales only the gaps, so the whole
+   screen fits a browser viewport that loses height to toolbars. */
 
 .gate {
+  --u: clamp(0.6px, 100dvh / 820, 1px);
   position: fixed;
   inset: 0;
   z-index: 70;
   background: #fff;
-  color: #111;
+  color: #000;
+  color-scheme: light;
   display: flex;
   justify-content: center;
   overflow-y: auto;
+  font-family: 'Satoshi', system-ui, sans-serif;
 }
 .gate__inner {
   width: 100%;
-  max-width: 420px;
-  min-height: 100%;
-  padding: calc(10px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));
+  max-width: 440px;
+  height: max-content;
+  padding: env(safe-area-inset-top) 24px calc(16px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
 }
@@ -27,160 +27,131 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 48px;
+  height: 50px;
 }
 .gate__bar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   border: 0;
   background: transparent;
   padding: 10px 0;
-  color: #111;
-  font: 500 17px/22px 'Satoshi', system-ui, sans-serif;
+  color: #000;
+  font: 500 16px/24px 'Satoshi', system-ui, sans-serif;
   cursor: pointer;
 }
 .gate__brand {
-  display: block;
-  margin: 4px 0 8px;
-  font: 800 22px/28px 'Satoshi', system-ui, sans-serif;
-  color: #111;
+  margin: calc(80 * var(--u)) 0 0;
+  font: 700 22px/28px 'Satoshi', system-ui, sans-serif;
   text-align: center;
 }
-.gate__inner--lock {
-  align-items: stretch;
-}
-/* Bare black glyph, no chip behind it — exactly the screenshot. The
-   welcome block floats well below the bar, as on Spenda's screen. */
 .gate__avatar {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin: clamp(56px, 17vh, 160px) auto 0;
-  color: #111;
+  height: 47px;
+  margin: calc(115 * var(--u)) auto 0;
+}
+.gate__avatar svg {
+  display: block;
 }
 
-/* ---- PinPad, re-skinned to Spenda's light surfaces while inside the
-   gate. The cashier's dark sheet keeps the base pin.css look. ---- */
 .gate .pinpad {
+  position: relative;
   padding: 0;
 }
-/* The lock stretches the pad column so the keypad rides low with air
-   above it, Forgot PIN? pinned near the foot — Spenda's distribution. */
-.gate__inner--lock .pinpad {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-.gate__inner--lock .pinpad__dots {
-  justify-content: center;
-}
-.gate__inner--lock .pinpad__keys {
-  margin-top: auto;
-  padding-top: 44px;
-}
 .gate .pinpad__title {
-  font: 750 34px/42px 'Satoshi', system-ui, sans-serif;
-  color: #111;
-  letter-spacing: -0.3px;
-}
-.gate__inner--lock .pinpad__title {
-  margin-top: 16px;
+  margin-top: calc(17 * var(--u));
+  font: 700 28px/36px 'Satoshi', system-ui, sans-serif;
+  color: #000;
 }
 .gate .pinpad__caption {
-  margin-top: 8px;
-  font: 450 17px/23px 'Satoshi', system-ui, sans-serif;
-  color: #8e8e93;
+  margin: 5px auto 0;
+  font: 400 14px/20px 'Satoshi', system-ui, sans-serif;
+  color: #555;
 }
-/* Hollow rings that fill in black. */
 .gate .pinpad__dots {
-  gap: 22px;
-  margin: 54px 0 0;
+  gap: 26px;
+  margin: calc(46 * var(--u)) 0 0;
 }
 .gate .pinpad__dot {
-  width: 15px;
-  height: 15px;
+  width: 12px;
+  height: 12px;
   background: transparent;
-  box-shadow: inset 0 0 0 2px #111;
-  transition: background 0.08s;
+  box-shadow: inset 0 0 0 2px #000;
 }
 .gate .pinpad__dot--on {
-  background: #111;
-  box-shadow: inset 0 0 0 2px #111;
+  background: #000;
+}
+/* Zero-height, so a message never pushes the keypad down. */
+.gate .pinpad__error,
+.gate .pinpad__busy {
+  height: 0;
+  margin: 0;
+  overflow: visible;
+  font: 500 13px/18px 'Satoshi', system-ui, sans-serif;
+  transform: translateY(calc(12 * var(--u)));
 }
 .gate .pinpad__error {
-  color: #e5484d;
+  color: #d92d3a;
 }
 .gate .pinpad__busy {
-  color: #8e8e93;
+  color: #555;
 }
-/* Chromeless keypad: no key chips, just big digits with air. */
 .gate .pinpad__keys {
-  margin-top: 48px;
-  gap: 8px 24px;
+  margin: calc(38 * var(--u)) 16px 0;
+  gap: 0;
 }
 .gate .pinpad__key {
-  height: 60px;
+  display: grid;
+  place-items: center;
+  height: calc(76 * var(--u));
+  padding: 0;
   background: transparent;
-  border-radius: 16px;
-  color: #111;
-  font: 500 34px/40px 'Satoshi', system-ui, sans-serif;
+  color: #000;
+  font: 500 20px/25px 'Satoshi', system-ui, sans-serif;
+  touch-action: manipulation;
 }
 .gate .pinpad__key:active {
   background: #f2f2f4;
 }
-.gate .pinpad__key--erase {
-  font-size: 28px;
+.gate .pinpad__key:disabled {
+  opacity: 1;
 }
-.gate .pinpad__key--face {
-  color: #111;
-}
-.gate .pinpad__key--face svg {
-  width: 30px;
-  height: 30px;
-}
-
 .gate__forgot {
-  margin: 34px auto 6px;
+  margin: calc(41 * var(--u)) auto 0;
+  padding: 0;
   border: 0;
   background: transparent;
-  color: #111;
-  font: 600 18px/24px 'Satoshi', system-ui, sans-serif;
+  color: #000;
+  font: 500 16px/24px 'Satoshi', system-ui, sans-serif;
   cursor: pointer;
 }
 
-/* ---- Enable Face ID step, same light stage. ---- */
-.gate__faceid {
-  display: grid;
-  place-items: center;
-  width: 84px;
-  height: 84px;
-  margin: 70px auto 0;
-  border-radius: 26px;
-  background: #0b0b0c;
-  color: #4f9d69;
-}
 .gate__title {
-  margin: 24px 0 0;
-  font: 750 28px/34px 'Satoshi', system-ui, sans-serif;
-  color: #111;
+  margin: calc(180 * var(--u)) 0 0;
+  font: 700 28px/36px 'Satoshi', system-ui, sans-serif;
   text-align: center;
-  letter-spacing: -0.3px;
 }
 .gate__caption {
-  margin: 10px auto 0;
+  margin: 5px auto 0;
   max-width: 300px;
-  font: 450 15px/21px 'Satoshi', system-ui, sans-serif;
-  color: #8e8e93;
+  font: 400 14px/20px 'Satoshi', system-ui, sans-serif;
+  color: #555;
+  text-align: center;
+}
+.gate__error {
+  min-height: 18px;
+  margin: 16px 0 0;
+  font: 500 13px/18px 'Satoshi', system-ui, sans-serif;
+  color: #d92d3a;
   text-align: center;
 }
 .gate__cta {
-  margin-top: 34px;
-  width: 100%;
+  margin-top: 16px;
   height: 50px;
   border: 0;
-  border-radius: 30px;
-  background: #0b0b0c;
+  border-radius: 25px;
+  background: #000;
   color: #fff;
-  font: 650 16px/22px 'Satoshi', system-ui, sans-serif;
+  font: 700 16px/22px 'Satoshi', system-ui, sans-serif;
   cursor: pointer;
 }
 .gate__cta:disabled {
@@ -190,7 +161,7 @@
   margin: 16px auto 0;
   border: 0;
   background: transparent;
-  color: #8e8e93;
-  font: 550 15px/20px 'Satoshi', system-ui, sans-serif;
+  color: #555;
+  font: 500 14px/20px 'Satoshi', system-ui, sans-serif;
   cursor: pointer;
 }

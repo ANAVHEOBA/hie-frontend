@@ -16,9 +16,9 @@ export default function PinPad(props: {
   caption?: string;
   /** Fires with the complete 6-digit PIN (setup: after both passes match). */
   onPin: (pin: string) => void;
-  /** When given, the bottom-left key becomes the Face ID glyph (Spenda's
-      keypad). */
-  onFaceId?: () => void;
+  /** When given, the bottom-left key becomes the passkey key (Spenda's
+      biometric slot). */
+  onPasskey?: () => void;
 }) {
   const [digits, setDigits] = createSignal('');
   const [firstPass, setFirstPass] = createSignal('');
@@ -101,24 +101,19 @@ export default function PinPad(props: {
           )}
         </For>
         <Show
-          when={props.onFaceId}
+          when={props.onPasskey}
           fallback={<span />}
         >
           <button
             class="pinpad__key pinpad__key--face"
             type="button"
             disabled={props.busy}
-            onClick={() => props.onFaceId?.()}
-            aria-label="Use Face ID"
+            onClick={() => props.onPasskey?.()}
+            aria-label="Use passkey"
           >
-            {/* iOS scan-face glyph: corner brackets, eyes, smile. */}
-            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-              <path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8" />
-              <path d="M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8" />
-              <path d="M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16" />
-              <path d="M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16" />
-              <path d="M9 9.5v1.2M15 9.5v1.2" stroke-width="2.2" />
-              <path d="M9 15.2c.8.9 1.8 1.3 3 1.3s2.2-.4 3-1.3" />
+            <svg viewBox="30 31 81 81" width="27" height="27" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M35 53V36H53M88 36H106V53M106 89V107H88M53 107H35V89" />
+              <path d="M53 58V63M89 58V63M71 58V71H75M55 83C64 92 78 92 87 83" />
             </svg>
           </button>
         </Show>
@@ -132,10 +127,9 @@ export default function PinPad(props: {
           onClick={erase}
           aria-label="Delete"
         >
-          {/* Outlined backspace, as on Spenda's pad. */}
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
-            <path d="M8.4 5h10.1A1.5 1.5 0 0 1 20 6.5v11a1.5 1.5 0 0 1-1.5 1.5H8.4a1.5 1.5 0 0 1-1.15-.54L3 12l4.25-6.46A1.5 1.5 0 0 1 8.4 5Z" />
-            <path d="m11.2 9.5 5 5m0-5-5 5" />
+          <svg viewBox="745 37 91 68" width="30" height="22.5" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round" aria-hidden="true">
+            <path d="M770 41H831V101H770L750 71Z" />
+            <path d="M782 56L812 86M812 56L782 86" />
           </svg>
         </button>
       </div>
