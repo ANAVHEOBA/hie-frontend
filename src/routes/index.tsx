@@ -11,16 +11,18 @@ export default function Home() {
   // else lands on sign-in. The marketing page never stands in the way.
   if (typeof window !== 'undefined') {
     void (async () => {
+      let signedOut = false;
+      let reached = false;
       try {
         const response = await fetch('/auth/me');
-        if (response.ok) {
-          window.location.replace(import.meta.env.DEV ? 'http://localhost:3006/' : '/app/');
-          return;
-        }
+        reached = response.ok;
+        signedOut = response.status === 401;
       } catch {
-        // Backend unreachable — still default to the sign-in page.
+        // Unreachable: the device's cached profile decides below.
       }
-      window.location.replace('/login');
+      const known = localStorage.getItem('hie-me') !== null;
+      const app = import.meta.env.DEV ? 'http://localhost:3006/' : '/app/';
+      window.location.replace(!signedOut && (reached || known) ? app : '/login');
     })();
   }
 

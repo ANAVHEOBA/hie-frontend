@@ -39,17 +39,30 @@ export const displayName = () => me()?.username ?? me()?.first_name ?? '';
 
 let refreshing = false;
 
+/**
+ * Unlocking swaps the session cookie, so a request already in flight can
+ * come back 401 for a session that is fine. Only a second 401 is final.
+ */
+async function fetchMe(): Promise<Response> {
+  const first = await fetch('/auth/me');
+  if (first.status !== 401) return first;
+  await new Promise((resolve) => setTimeout(resolve, 800));
+  return fetch('/auth/me');
+}
+
 export function refreshMe() {
   if (typeof window === 'undefined' || refreshing) return;
   refreshing = true;
   void (async () => {
     try {
-      const response = await fetch('/auth/me');
+      const response = await fetchMe();
       if (response.ok) {
         const fresh: Me = await response.json();
         localStorage.setItem(ME_CACHE_KEY, JSON.stringify(fresh));
         setMe(fresh);
         setSignedIn(true);
+      } else if (response.status !== 401) {
+        throw new Error('Server unavailable');
       } else {
         localStorage.removeItem(ME_CACHE_KEY);
         setMe(undefined);
