@@ -130,3 +130,64 @@ export async function addDevicePasskey(): Promise<void> {
   });
   if (!finish.ok) throw new Error('Passkey setup was not accepted.');
 }
+
+/**
+ * Unlock the lock screen with Face ID: a discoverable passkey login,
+ * same ceremony the landing page uses — it re-establishes the session
+ * and proves the person at the glass is the account holder.
+ */
+export async function unlockWithPasskey(): Promise<void> {
+  const start = await fetch('/auth/passkeys/login/start-discoverable', { method: 'POST' });
+  if (!start.ok) throw new Error('Could not start Face ID.');
+  const { challenge_id, publicKey } = (await start.json()) as {
+    challenge_id: string;
+    publicKey: PublicKeyCredentialRequestOptions & {
+      challenge: unknown;
+      allowCredentials?: { id: string }[];
+    };
+  };
+
+  let credential: PublicKeyCredential | null;
+  try {
+    credential = (await navigator.credentials.get({
+      publicKey: {
+        ...publicKey,
+        challenge: toBuffer(publicKey.challenge as string),
+        allowCredentials: publicKey.allowCredentials?.map((entry) => ({
+          ...entry,
+          type: 'public-key' as const,
+          id: toBuffer(entry.id),
+        })),
+      },
+    })) as PublicKeyCredential | null;
+  } catch (error) {
+    if (error instanceof DOMException && (error.name === 'NotAllowedError' || error.name === 'AbortError')) {
+      throw new PasskeyCancelled();
+    }
+    throw error;
+  }
+  if (!credential) throw new PasskeyCancelled();
+  if (credential.authenticatorAttachment === 'platform') markLocalPasskey();
+
+  const response = credential.response as AuthenticatorAssertionResponse;
+  const finish = await fetch('/auth/passkeys/login/finish-discoverable', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      challenge_id,
+      credential: {
+        id: credential.id,
+        rawId: toBase64Url(credential.rawId),
+        type: 'public-key',
+        extensions: {},
+        response: {
+          authenticatorData: toBase64Url(response.authenticatorData),
+          clientDataJSON: toBase64Url(response.clientDataJSON),
+          signature: toBase64Url(response.signature),
+          userHandle: response.userHandle ? toBase64Url(response.userHandle) : null,
+        },
+      },
+    }),
+  });
+  if (!finish.ok) throw new Error('Face ID sign-in was not accepted.');
+}

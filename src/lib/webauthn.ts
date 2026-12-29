@@ -25,6 +25,17 @@ async function post(path: string, body?: unknown): Promise<Response> {
   });
 }
 
+
+// A passkey ceremony that just succeeded is proof of presence: let the
+// app's lock screen wave this tab through instead of asking twice.
+function markUnlocked(): void {
+  try {
+    sessionStorage.setItem('hie-unlocked', '1');
+  } catch {
+    /* private browsing */
+  }
+}
+
 export class WebauthnError extends Error {
   constructor(
     message: string,
@@ -89,6 +100,7 @@ export async function createPasskey(): Promise<void> {
     },
   });
   if (!finish.ok) throw new WebauthnError('Passkey setup was not accepted.');
+  markUnlocked();
 }
 
 /**
@@ -147,6 +159,7 @@ export async function signInWithDiscoverablePasskey(): Promise<void> {
     },
   });
   if (!finish.ok) throw new WebauthnError('Passkey sign-in failed.');
+  markUnlocked();
 }
 
 /** Signs in with an existing passkey; the email identifies the account. */
@@ -198,4 +211,5 @@ export async function signInWithPasskey(email: string): Promise<void> {
     },
   });
   if (!finish.ok) throw new WebauthnError('Passkey sign-in failed.');
+  markUnlocked();
 }

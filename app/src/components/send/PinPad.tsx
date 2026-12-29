@@ -16,6 +16,9 @@ export default function PinPad(props: {
   caption?: string;
   /** Fires with the complete 6-digit PIN (setup: after both passes match). */
   onPin: (pin: string) => void;
+  /** When given, the bottom-left key becomes the Face ID glyph (Spenda's
+      keypad). */
+  onFaceId?: () => void;
 }) {
   const [digits, setDigits] = createSignal('');
   const [firstPass, setFirstPass] = createSignal('');
@@ -97,7 +100,28 @@ export default function PinPad(props: {
             </button>
           )}
         </For>
-        <span />
+        <Show
+          when={props.onFaceId}
+          fallback={<span />}
+        >
+          <button
+            class="pinpad__key pinpad__key--face"
+            type="button"
+            disabled={props.busy}
+            onClick={() => props.onFaceId?.()}
+            aria-label="Use Face ID"
+          >
+            {/* iOS scan-face glyph: corner brackets, eyes, smile. */}
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8" />
+              <path d="M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8" />
+              <path d="M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16" />
+              <path d="M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16" />
+              <path d="M9 9.5v1.2M15 9.5v1.2" stroke-width="2.2" />
+              <path d="M9 15.2c.8.9 1.8 1.3 3 1.3s2.2-.4 3-1.3" />
+            </svg>
+          </button>
+        </Show>
         <button class="pinpad__key" type="button" disabled={props.busy} onClick={() => press('0')}>
           0
         </button>

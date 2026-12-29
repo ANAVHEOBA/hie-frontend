@@ -68,3 +68,8 @@
 .pinpad__key:disabled {
   opacity: 0.5;
 }
+.pinpad__key--face {
+  background: transparent;
+  display: grid;
+  place-items: center;
+}

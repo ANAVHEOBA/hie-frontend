@@ -47,3 +47,52 @@ export async function savePin(pin: string, currentPin?: string): Promise<string 
     return 'Network error. Check your connection and try again.';
   }
 }
+
+/**
+ * The lock screen's check. Returns null when the PIN is right, else the
+ * message to show under the dots ("Incorrect PIN. Try again — N left").
+ */
+export async function verifyPin(pin: string): Promise<string | null> {
+  try {
+    const response = await fetch('/auth/pin/verify', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ pin }),
+    });
+    if (response.ok) return null;
+    const data = (await response.json().catch(() => undefined)) as
+      | { error?: string; message?: string }
+      | undefined;
+    if (data?.error === 'incorrect_pin') {
+      const left = Number(data.message);
+      return Number.isFinite(left) && left > 0
+        ? `Incorrect PIN. Try again — ${left} attempts left.`
+        : 'Incorrect PIN. Try again.';
+    }
+    if (data?.error === 'pin_locked') return SET_ERRORS.pin_locked;
+    if (data?.error === 'pin_not_set') return 'No PIN on this account yet.';
+    return 'Could not check the PIN. Try again.';
+  } catch {
+    return 'Network error. Check your connection and try again.';
+  }
+}
+
+/**
+ * Logout: the server deletes the session rows (the token is dead, not
+ * just forgotten) and clears the cookies; we drop the local unlock flag
+ * and land back on the login page. The device-passkey marker stays —
+ * the passkey still lives in this phone's keychain.
+ */
+export async function signOutEverywhere(): Promise<void> {
+  try {
+    await fetch('/auth/sign-out', { method: 'POST' });
+  } catch {
+    /* even offline, fall through to the login page */
+  }
+  try {
+    sessionStorage.removeItem('hie-unlocked');
+  } catch {
+    /* private browsing */
+  }
+  window.location.assign('/');
+}
