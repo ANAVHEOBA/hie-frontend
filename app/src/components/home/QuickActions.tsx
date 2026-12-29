@@ -2,6 +2,7 @@ import { createSignal } from 'solid-js';
 import Sheet from '../Sheet';
 import TopUpSheet from './TopUpSheet';
 import BankTransferSheet from '../deposit/BankTransferSheet';
+import CashOutSheet from '../cashout/CashOutSheet';
 import { kyc, setKycSheetOpen } from '../../lib/kyc';
 import { PhIcon, type IconName } from './icons';
 import './actions.css';
@@ -38,6 +39,7 @@ export default function QuickActions() {
   const [addOpen, setAddOpen] = createSignal(false);
   const [topUpOpen, setTopUpOpen] = createSignal(false);
   const [bankOpen, setBankOpen] = createSignal(false);
+  const [cashOutOpen, setCashOutOpen] = createSignal(false);
   const close = () => setSheetOpen(false);
 
   const handlers: Record<string, (() => void) | undefined> = {
@@ -51,8 +53,8 @@ export default function QuickActions() {
   const sheetHandlers: Record<string, (() => void) | undefined> = {
     withdraw: () => {
       close();
-      if (!kyc()?.verified) setKycSheetOpen(true);
-      // Verified: the cash-out flow lands here next.
+      if (kyc() && !kyc()?.verified) setKycSheetOpen(true);
+      else setCashOutOpen(true);
     },
   };
 
@@ -149,6 +151,7 @@ export default function QuickActions() {
 
       <TopUpSheet open={topUpOpen()} onClose={() => setTopUpOpen(false)} />
       <BankTransferSheet open={bankOpen()} onClose={() => setBankOpen(false)} />
+      <CashOutSheet open={cashOutOpen()} onClose={() => setCashOutOpen(false)} />
     </section>
   );
 }
