@@ -54,7 +54,7 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  margin: clamp(36px, 11vh, 110px) auto 0;
+  margin: clamp(56px, 17vh, 160px) auto 0;
   color: #111;
 }
 
@@ -93,7 +93,7 @@
 /* Hollow rings that fill in black. */
 .gate .pinpad__dots {
   gap: 22px;
-  margin: 40px 0 0;
+  margin: 54px 0 0;
 }
 .gate .pinpad__dot {
   width: 15px;

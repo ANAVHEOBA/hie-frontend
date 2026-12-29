@@ -54,7 +54,13 @@ export default function SecurityGate() {
   createEffect(
     () => locked() && hasLocalPasskey(),
     (ready) => {
-      if (ready && !autoFaceTried) {
+      // Auto-fire only where the ceremony is a face/finger scan — touch
+      // devices. On a laptop the browser's passkey dialog (often a
+      // password prompt) barging in on every load is the opposite of
+      // fewer clicks; there the PIN pad waits and the key is manual.
+      const touch =
+        typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+      if (ready && touch && !autoFaceTried) {
         autoFaceTried = true;
         void faceId();
       }
