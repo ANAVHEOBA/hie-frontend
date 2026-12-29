@@ -1,609 +1,862 @@
-/* Transfer to Bank Account — OPay's screens (opay-android-8.6.0.453
-   layouts + the live app screenshot) carried over metric-for-metric, with
-   the palette mapped onto Hie's dark/ash tokens:
-     #f8f8fb page bg      -> var(--bg)
-     white cards r12      -> var(--surface) + var(--ring)
-     black_85 / 45 / 25   -> var(--text) / var(--text-2) / var(--text-3)
-     opb_black_5 dividers -> var(--divider)
-     mint #00b876         -> neutral ash (indicators, chips, resolved name)
-     mint button          -> var(--accent) pill (the app's primary button)
-     #b4ead5 disabled     -> opacity .45 (our disabled grammar)
-     #ff9100 on #fff5e8   -> #ff9100 on 14% orange (tips box, dark-adjusted)
-   dp/sp carried over as px. */
+/* Transfer To Bank Account — OPay's complete flow (opaflow/IMG_1167-1174
+   + the decompiled layouts in hie-ui/opay-android-8.6.0.453) recolored
+   onto Hie's dark/ash tokens.
+   OPay -> Hie mapping: page #f8f8fb -> --bg, white cards r12 -> --surface
+   + --ring, black_85/45/25 -> --text/--text-2/--text-3, 5% black dividers
+   -> --divider, mint accents -> --accent (white) with --positive kept for
+   success semantics only (verified pill, done check), #b4ead5 disabled ->
+   opacity .35, #ff9100 tips -> same orange on 12% tint.
+   Metrics kept as extracted: buttons h48 r24-r30 (paired 16/8 margins),
+   amount input h62, avatars 48, bank marks 40 (20 small), letter headers
+   h32, review card r11 inside the r12 sheet with 94dp-min label tabs and
+   dashed dividers on the 20/21dp rhythm, tab pills 12sp, names 20sp bold. */
 
 .ob {
   --ob-font: 'Satoshi', 'Roboto', system-ui, sans-serif;
-
   min-height: 100dvh;
   background: var(--bg);
+  color: var(--text);
   font-family: var(--ob-font);
-  padding-bottom: 96px;
   overflow-x: hidden;
   max-width: 100vw;
 }
-
-/* OpayActionBar: h56, centered title, History action right. */
-.ob__bar {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 56px;
-  padding: 0 48px;
+.ob__inner {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 12px 16px calc(32px + env(safe-area-inset-bottom));
 }
 
-.ob__back {
-  position: absolute;
-  left: 8px;
+/* ---- top bar ---- */
+.ob__bar {
   display: grid;
-  place-items: center;
+  grid-template-columns: 40px 1fr 56px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.ob__back {
   width: 40px;
   height: 40px;
   border: 0;
-  background: none;
+  background: transparent;
   color: var(--text);
-  font-size: 22px;
+  font-size: 26px;
+  line-height: 1;
   cursor: pointer;
+  text-align: left;
 }
-
 .ob__bar-title {
   margin: 0;
   font: 700 17px/22px var(--ob-font);
-  color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-align: center;
 }
-
-/* "History" — top right; neutral in our skin. */
 .ob__history {
-  position: absolute;
-  right: 16px;
   font: 500 14px/20px var(--ob-font);
   color: var(--text-2);
   text-decoration: none;
+  text-align: right;
 }
 
-/* ---- Recipient card (top_bg: r12, margins 16/12) ---- */
-
+/* ---- recipient card (IMG_1167/1168) ---- */
 .ob__card {
-  margin: 12px 16px 0;
   background: var(--surface);
+  border-radius: 16px;
   box-shadow: var(--ring);
-  border-radius: 12px;
-  padding-bottom: 20px;
+  padding: 20px 0 24px;
 }
-
-/* account_label: 16sp, 85% -> --text, medium; 16/16 inset */
 .ob__label {
-  margin: 0;
-  padding: 16px 16px 0;
+  margin: 0 16px;
   font: 700 16px/22px var(--ob-font);
-  color: var(--text);
 }
-
-/* BankAccountInputText: 16sp, hint 25% -> --text-3, underline divider */
+.ob__acct-wrap {
+  position: relative;
+  margin: 4px 16px 0;
+}
 .ob__acct-input {
-  display: block;
-  width: calc(100% - 32px);
-  margin: 10px 16px 0;
-  padding: 12px 0;
+  width: 100%;
+  height: 52px;
+  padding: 0 36px 0 0;
   border: 0;
   border-bottom: 1px solid var(--divider);
-  background: none;
-  font: 500 16px/22px var(--ob-font);
+  background: transparent;
   color: var(--text);
-  letter-spacing: 1px;
+  font: 600 19px/24px var(--ob-font);
+  letter-spacing: 0.04em;
   outline: none;
 }
-
+.ob__acct-input:focus {
+  border-bottom-color: var(--accent);
+}
 .ob__acct-input::placeholder {
   color: var(--text-3);
+  font: 450 15px/20px var(--ob-font);
   letter-spacing: 0;
 }
-
-/* "Select Bank ›" row inside the form (live screenshot), same underline */
+.ob__clear {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
 .ob__bank-select {
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: calc(100% - 32px);
   margin: 0 16px;
-  padding: 14px 0;
+  padding: 16px 0;
   border: 0;
   border-bottom: 1px solid var(--divider);
-  background: none;
-  font: 500 16px/22px var(--ob-font);
+  background: transparent;
   color: var(--text-3);
+  font: 450 16px/22px var(--ob-font);
   cursor: pointer;
   text-align: left;
 }
-
 .ob__bank-select--set {
   color: var(--text);
+  font-weight: 600;
 }
-
+.ob__bank-chosen {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
 .ob__chev {
   color: var(--text-3);
   font-size: 18px;
 }
 
-/* Resolved name line — the bank-verified name under the form. */
-.ob__resolved {
-  margin: 12px 16px 0;
-  font: 700 14px/19px var(--ob-font);
-  color: var(--text);
-}
-
-/* reco_bank_list: candidate banks under the form (shape r12, one step
-   up from the card), with a caption. */
-.ob__reco {
-  margin: 10px 16px 0;
+/* The notched suggestion bubble under the input (IMG_1167). */
+.ob__bubble {
+  position: relative;
+  margin: 14px 16px 0;
+  background: var(--surface-3);
   border-radius: 12px;
-  background: var(--surface-2);
-  overflow: hidden;
+  padding: 4px 0;
 }
-
-.ob__reco-cap {
-  margin: 0;
-  padding: 10px 14px 2px;
-  font: 500 12px/16px var(--ob-font);
-  color: var(--text-2);
+.ob__bubble::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 24px;
+  width: 12px;
+  height: 12px;
+  background: var(--surface-3);
+  rotate: 45deg;
+  border-radius: 2px;
 }
-
-.ob__reco-row {
+.ob__bubble-row {
   display: flex;
   align-items: center;
+  gap: 14px;
   width: 100%;
-  padding: 10px 14px;
+  padding: 10px 16px;
   border: 0;
-  background: none;
-  text-align: left;
+  background: transparent;
+  color: var(--text);
+  font: 550 16px/22px var(--ob-font);
   cursor: pointer;
+  text-align: left;
+}
+.ob__bubble-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .ob__resolving {
-  margin: 12px 16px 0;
-  font: 500 13px/18px var(--ob-font);
+  margin: 14px 16px 0;
+  font: 450 13px/18px var(--ob-font);
   color: var(--text-2);
 }
 
-/* btn_next / send_money: h48, r30, 16sp medium; our accent pill */
+/* Verified-name pill (IMG_1168): check + name on a tinted band. */
+.ob__verified {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 16px 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--positive) 12%, transparent);
+  color: var(--text);
+  font: 700 14px/19px var(--ob-font);
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+.ob__verified-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--positive);
+  color: #06241c;
+  font-size: 13px;
+  font-weight: 800;
+}
+
 .ob__btn {
   display: block;
-  width: calc(100% - 48px);
+  width: calc(100% - 56px);
   height: 48px;
-  margin: 20px 24px 0;
+  margin: 24px auto 0;
   border: 0;
   border-radius: 30px;
   background: var(--accent);
   color: var(--on-accent);
-  font: 700 16px/48px var(--ob-font);
+  font: 650 16px/22px var(--ob-font);
   cursor: pointer;
 }
-
 .ob__btn:disabled {
-  opacity: 0.45;
+  opacity: 0.35;
   cursor: default;
 }
 
-/* ---- Recents card (content_bg + TabLayout) ---- */
-
+/* ---- recents / beneficiaries ---- */
 .ob__recents {
-  margin: 12px 16px 0;
+  margin-top: 16px;
   background: var(--surface);
+  border-radius: 16px;
   box-shadow: var(--ring);
-  border-radius: 12px;
-  overflow: hidden;
+  padding: 8px 16px;
 }
-
 .ob__tabs {
   display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 8px 16px 0;
-  border-bottom: 1px solid var(--divider);
+  gap: 20px;
+  padding: 8px 0 4px;
 }
-
-/* tab: 14sp; selected mint with the short rounded indicator */
 .ob__tab {
-  padding: 10px 4px;
   border: 0;
-  background: none;
-  font: 700 14px/18px var(--ob-font);
+  background: transparent;
   color: var(--text);
-  border-bottom: 3px solid var(--accent); /* indicator slot */
-  cursor: default;
+  font: 650 15px/20px var(--ob-font);
+  padding: 6px 0;
+  border-bottom: 2px solid var(--accent);
+  cursor: pointer;
 }
-
 .ob__tab--off {
   color: var(--text-2);
-  border-bottom-color: transparent;
   font-weight: 500;
+  border-bottom-color: transparent;
 }
-
-/* Recent row — live screenshot grammar: name on top, "digits | Bank"
-   under, provider mark on the right. */
 .ob__recent-row {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
   width: 100%;
-  padding: 14px 16px;
+  padding: 14px 0;
   border: 0;
-  background: none;
-  text-align: left;
+  border-bottom: 1px solid var(--divider);
+  background: transparent;
   cursor: pointer;
+  text-align: left;
 }
-
-.ob__recent-row + .ob__recent-row {
-  border-top: 0.5px solid var(--divider);
+.ob__recent-row:last-child {
+  border-bottom: 0;
 }
-
 .ob__recent-main {
-  flex: 1;
   min-width: 0;
 }
-
 .ob__recent-name {
   margin: 0;
-  font: 700 14px/19px var(--ob-font);
+  font: 600 15px/20px var(--ob-font);
   color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
-
 .ob__recent-sub {
-  margin: 6px 0 0;
-  font: 500 13px/18px var(--ob-font);
+  margin: 4px 0 0;
+  font: 450 13px/18px var(--ob-font);
   color: var(--text-2);
 }
 
-/* provider mark, right side, 40dp circle */
-.ob__recent-ic {
+/* ---- bank marks ---- */
+.ob__bank-ic {
+  flex: none;
   display: grid;
   place-items: center;
-  flex: none;
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--surface-3);
-  color: var(--text-2);
-  font: 700 13px/1 var(--ob-font);
+  background: #fff;
+  color: #333;
+  overflow: hidden;
+}
+.ob__bank-ic img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 4px;
+}
+.ob__bank-ic--sm {
+  width: 20px;
+  height: 20px;
+}
+.ob__bank-ic--sm img {
+  padding: 1px;
 }
 
-/* ---- Select Bank page ---- */
-
+/* ---- Select Bank ---- */
 .ob__search {
-  display: block;
-  width: calc(100% - 32px);
-  margin: 8px 16px 0; /* searchView margins 16, top 8 */
-  padding: 10px 14px;
+  width: 100%;
+  height: 44px;
+  padding: 0 16px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 22px;
   background: var(--surface-2);
-  font: 500 14px/20px var(--ob-font);
   color: var(--text);
+  font: 450 15px/20px var(--ob-font);
   outline: none;
 }
-
 .ob__search::placeholder {
   color: var(--text-3);
 }
-
-/* popular grid: cells icon 40 + 12sp name, top 8 */
 .ob__popular {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  padding: 12px 16px 4px;
+  gap: 14px 6px;
+  margin: 20px 0 8px;
 }
-
 .ob__popular-cell {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  padding: 4px 8px;
   min-width: 0;
-  overflow-wrap: anywhere;
   border: 0;
-  background: none;
-  cursor: pointer;
-  font: 500 12px/16px var(--ob-font);
-  color: var(--text);
+  background: transparent;
+  color: var(--text-2);
+  font: 450 11px/14px var(--ob-font);
   text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
 }
-
-/* letter header: h32, 14sp, section bg one step up from page */
 .ob__letter {
   display: flex;
   align-items: center;
   height: 32px;
+  margin: 0 -16px;
   padding: 0 16px;
   background: var(--surface-2);
-  font: 500 14px/32px var(--ob-font);
   color: var(--text-2);
+  font: 650 13px/18px var(--ob-font);
+  scroll-margin-top: 8px;
 }
-
-/* bank row: icon 40, name 12sp, 0.5dp divider starting at the text */
 .ob__bank-row {
-  position: relative;
   display: flex;
   align-items: center;
+  gap: 14px;
   width: 100%;
-  padding: 12px 16px;
+  padding: 10px 0;
   border: 0;
-  background: none;
-  text-align: left;
-  cursor: pointer;
-}
-
-.ob__bank-row::after {
-  content: '';
-  position: absolute;
-  left: 68px; /* 16 + 40 + 12 — divider starts at bank_num */
-  right: 0;
-  bottom: 0;
-  height: 0.5px;
-  background: var(--divider);
-}
-
-.ob__bank-name {
-  margin-left: 12px;
-  font: 500 13px/18px var(--ob-font);
+  background: transparent;
   color: var(--text);
+  font: 550 15px/20px var(--ob-font);
+  cursor: pointer;
+  text-align: left;
 }
-
-.ob__bank-ic {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--surface-3);
-  color: var(--text-2);
-  overflow: hidden;
+.ob__bank-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
-
-/* Real bank marks sit on a white disc, like OPay's rows. */
-.ob__bank-ic img {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: contain;
-  background: #fff;
-  padding: 4px;
-  box-sizing: border-box;
-}
-
-/* CorpSlideBar: A-Z, 12sp, right edge */
 .ob__az {
   position: fixed;
   right: 2px;
   top: 50%;
-  transform: translateY(-50%);
+  translate: 0 -50%;
   display: flex;
   flex-direction: column;
-  padding: 2px 4px;
-  z-index: 2;
   max-height: 72dvh;
   overflow: hidden;
+  z-index: 5;
 }
-
 .ob__az button {
   border: 0;
-  background: none;
-  padding: 1px 2px;
-  font: 500 12px/14px var(--ob-font);
+  background: transparent;
   color: var(--text-2);
+  font: 650 10px/14px var(--ob-font);
+  padding: 1px 6px;
   cursor: pointer;
 }
 
-/* ---- Amount page ---- */
-
-/* payee header: avatar 48, name 14sp/500, bank line 14sp secondary */
+/* ---- amount step (IMG_1170) ---- */
 .ob__payee {
   display: flex;
   align-items: center;
-  padding: 19px 16px 0;
+  gap: 14px;
+  padding: 4px 0 16px;
 }
-
 .ob__avatar {
+  flex: none;
   display: grid;
   place-items: center;
-  flex: none;
   width: 48px;
   height: 48px;
   border-radius: 50%;
   background: var(--surface-3);
   color: var(--text);
-  font: 700 16px/1 var(--ob-font);
+  font: 700 16px/20px var(--ob-font);
 }
-
 .ob__payee-names {
-  margin-left: 12px;
-  margin-right: 16px;
   min-width: 0;
 }
-
 .ob__payee-name {
   margin: 0;
-  font: 700 14px/19px var(--ob-font);
-  color: var(--text);
+  font: 650 15px/20px var(--ob-font);
+  overflow-wrap: anywhere;
 }
-
 .ob__payee-bank {
   margin: 4px 0 0;
-  font: 500 14px/19px var(--ob-font);
+  font: 450 13px/18px var(--ob-font);
   color: var(--text-2);
 }
-
-/* amount_bg card */
-.ob__amount-card {
-  margin: 16px 16px 0;
+.ob__amount-card,
+.ob__field-card {
   background: var(--surface);
+  border-radius: 16px;
   box-shadow: var(--ring);
-  border-radius: 12px;
-  padding-bottom: 16px;
+  padding: 18px 16px;
 }
-
+.ob__field-card {
+  margin-top: 12px;
+}
 .ob__amount-head {
   display: flex;
   align-items: center;
-  padding: 16px 16px 0;
+  justify-content: space-between;
+  gap: 8px;
 }
-
 .ob__amount-label {
   margin: 0;
-  font: 700 14px/19px var(--ob-font);
-  color: var(--text);
+  font: 700 15px/20px var(--ob-font);
 }
-
-/* fee_tip: 10sp on the mint chip, padding 6/4, marginStart 8 */
 .ob__fee-tip {
-  margin-left: 8px;
-  padding: 4px 6px;
-  border-radius: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
   background: var(--surface-3);
-  font: 700 10px/13px var(--ob-font);
   color: var(--text-2);
+  font: 550 12px/16px var(--ob-font);
 }
-
-/* input_amount: l/r 20 top 10, h62, r8, field one step up from the card */
+/* OPay's magnitude tag ("Hundreds") floating over the amount. */
+.ob__magnitude {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: var(--surface-3);
+  color: var(--text-2);
+  font: 550 12px/16px var(--ob-font);
+}
 .ob__amount-input-wrap {
   display: flex;
   align-items: center;
+  gap: 10px;
   height: 62px;
-  margin: 10px 20px 0;
-  padding: 0 16px;
-  border-radius: 8px;
-  background: var(--surface-2);
+  border-bottom: 1px solid var(--divider);
 }
-
+.ob__amount-input-wrap:focus-within {
+  border-bottom-color: var(--accent);
+}
 .ob__amount-prefix {
-  font: 700 20px/26px var(--ob-font);
+  font: 700 18px/24px var(--ob-font);
   color: var(--text-2);
-  margin-right: 8px;
 }
-
 .ob__amount-input {
   flex: 1;
   min-width: 0;
   border: 0;
-  background: none;
-  font: 700 24px/30px var(--ob-font);
+  background: transparent;
   color: var(--text);
-  font-variant-numeric: tabular-nums;
+  font: 700 30px/36px var(--ob-font);
   outline: none;
 }
-
 .ob__amount-input::placeholder {
   color: var(--text-3);
-  font-size: 14px;
+  font: 500 22px/28px var(--ob-font);
 }
-
-/* amount_list chips: margins 12, top 16 */
 .ob__chips {
   display: flex;
   gap: 8px;
-  margin: 16px 12px 0;
+  margin-top: 16px;
+  flex-wrap: wrap;
 }
-
 .ob__chip {
-  flex: 1;
-  padding: 8px 0;
+  padding: 8px 14px;
   border: 0;
-  border-radius: 8px;
-  background: var(--surface-2);
-  font: 500 13px/18px var(--ob-font);
-  color: var(--text-2);
+  border-radius: 10px;
+  background: var(--surface-3);
+  color: var(--text);
+  font: 600 13px/18px var(--ob-font);
   cursor: pointer;
 }
-
-/* tv_bank_tips: 12sp #ff9100, r12, padding 12 — dark-adjusted backing */
-.ob__tips {
-  margin: 16px 16px 0;
-  padding: 12px;
-  border-radius: 12px;
-  background: rgb(255 145 0 / 14%);
-  font: 500 12px/17px var(--ob-font);
-  color: #ff9100;
+.ob__field-input {
+  width: 100%;
+  height: 44px;
+  margin-top: 2px;
+  border: 0;
+  border-bottom: 1px solid var(--divider);
+  background: transparent;
+  color: var(--text);
+  font: 450 15px/20px var(--ob-font);
+  outline: none;
+}
+.ob__field-input::placeholder {
+  color: var(--text-3);
 }
 
-/* Confirm: h48 r30, l/r 40 (send_money) */
+/* Category (IMG_1170/1171) */
+.ob__cat-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+.ob__cat-hint {
+  margin: 4px 0 0;
+  font: 450 13px/18px var(--ob-font);
+  color: var(--text-3);
+}
+.ob__cat-more {
+  font: 550 14px/20px var(--ob-font);
+  color: var(--text-2);
+}
+.ob__cat-row,
+.ob__cat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px 6px;
+  margin-top: 18px;
+}
+.ob__cat-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  font: 450 12px/16px var(--ob-font);
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.ob__cat-ic {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--text);
+}
+.ob__cat-cell--on {
+  color: var(--text);
+  font-weight: 600;
+}
+.ob__cat-cell--on .ob__cat-ic {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.ob__catsheet {
+  padding: 4px 4px 8px;
+}
+.ob__cat-group {
+  margin: 20px 0 0;
+  font: 700 15px/20px var(--ob-font);
+}
+
+.ob__tips {
+  margin: 14px 2px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 145, 0, 0.12);
+  color: #ff9100;
+  font: 450 13px/19px var(--ob-font);
+}
+.ob__error {
+  margin: 14px 2px 0;
+  color: var(--negative);
+  font: 450 13px/18px var(--ob-font);
+}
 .ob__confirm {
   display: block;
-  width: calc(100% - 80px);
+  width: calc(100% - 16px);
   height: 48px;
-  margin: 40px 40px 0;
+  margin: 24px auto 0;
   border: 0;
   border-radius: 30px;
   background: var(--accent);
   color: var(--on-accent);
-  font: 700 16px/48px var(--ob-font);
+  font: 650 16px/22px var(--ob-font);
   cursor: pointer;
 }
-
 .ob__confirm:disabled {
-  opacity: 0.45;
+  opacity: 0.35;
   cursor: default;
 }
+.ob__confirm--sheet {
+  width: 100%;
+  margin-top: 20px;
+}
 
-/* ---- Done ---- */
-.ob__done {
+/* ---- "Transfer to" review (IMG_1169 + payroll_dialog_first_transfer):
+   r11 card inside the sheet, 94px-min label tabs, dashed dividers on the
+   20/21 rhythm, name 20 bold, paired h48 r24 buttons. ---- */
+.ob__review {
+  padding: 4px 2px 8px;
+}
+.ob__review-title {
+  margin: 0 0 16px;
+  font: 650 18px/24px var(--ob-font);
+  text-align: center;
+}
+.ob__review-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  margin: 12px 16px 0;
-  padding: 32px 24px;
-  background: var(--surface);
-  box-shadow: var(--ring);
-  border-radius: 12px;
+  background: var(--surface-2);
+  border-radius: 11px;
+  padding: 16px 14px 14px;
+}
+.ob__review-tab {
+  min-width: 94px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text-2);
+  font: 550 12px/16px var(--ob-font);
   text-align: center;
 }
+.ob__review-name {
+  margin: 11px 0 0;
+  font: 800 20px/26px var(--ob-font);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.ob__review-bank {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 11px 0 0;
+  font: 550 14px/20px var(--ob-font);
+}
+.ob__review-acct {
+  margin: 11px 0 2px;
+  font: 700 16px/22px var(--ob-font);
+  letter-spacing: 0.06em;
+}
+.ob__review-dash {
+  width: 100%;
+  height: 1px;
+  margin: 20px 0 21px;
+  background-image: linear-gradient(to right, var(--text-3) 0 6px, transparent 6px 12px);
+  background-size: 12px 1px;
+  opacity: 0.6;
+}
+.ob__review-warn {
+  margin: 16px 2px 0;
+  font: 450 13px/19px var(--ob-font);
+  color: var(--text-2);
+}
+.ob__review-actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 20px;
+}
+.ob__recheck,
+.ob__continue {
+  flex: 1;
+  height: 48px;
+  border: 0;
+  border-radius: 24px;
+  font: 650 16px/22px var(--ob-font);
+  cursor: pointer;
+}
+.ob__recheck {
+  background: var(--surface-3);
+  color: var(--text);
+}
+.ob__continue {
+  background: var(--accent);
+  color: var(--on-accent);
+}
 
+/* ---- cashier (IMG_1172): rows + payment method + Pay ---- */
+.ob__cashier {
+  padding: 4px 2px 8px;
+}
+.ob__cashier-hint {
+  margin: 0;
+  font: 550 13px/18px var(--ob-font);
+  color: var(--text-2);
+  text-align: right;
+}
+.ob__cashier-amount {
+  margin: 10px 0 18px;
+  font: 800 32px/38px var(--ob-font);
+  text-align: center;
+}
+.ob__cashier-card {
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 6px 16px;
+}
+.ob__crow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+}
+.ob__clabel {
+  flex: none;
+  font: 450 14px/20px var(--ob-font);
+  color: var(--text-2);
+}
+.ob__cvalue {
+  min-width: 0;
+  font: 600 14px/20px var(--ob-font);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.ob__cvalue--bank {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ob__pm-label {
+  margin: 18px 0 8px;
+  font: 450 14px/20px var(--ob-font);
+  color: var(--text-2);
+}
+.ob__pm-card {
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.ob__pm-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font: 600 14px/20px var(--ob-font);
+}
+.ob__pm-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--positive);
+  color: #06241c;
+  font-size: 12px;
+  font-weight: 800;
+}
+.ob__pm-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--divider);
+  font: 450 13px/18px var(--ob-font);
+  color: var(--text-2);
+}
+
+/* ---- success (IMG_1174) ---- */
+.ob__success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 8px;
+  text-align: center;
+}
+.ob__success-done {
+  align-self: flex-end;
+}
 .ob__done-check {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   background: var(--surface-3);
   color: var(--text);
   font-size: 26px;
+  font-weight: 800;
 }
-
+.ob__done-check--big {
+  width: 76px;
+  height: 76px;
+  margin-top: 16px;
+  font-size: 34px;
+  background: var(--positive);
+  color: #06241c;
+}
 .ob__done-title {
-  margin: 0;
-  font: 700 17px/22px var(--ob-font);
+  margin: 18px 0 0;
+  font: 650 17px/22px var(--ob-font);
+}
+.ob__success-amount {
+  margin: 8px 0 0;
+  font: 800 26px/32px var(--ob-font);
+}
+.ob__success-note {
+  margin: 20px 0 0;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--ring);
+  color: var(--text-2);
+  font: 450 13px/19px var(--ob-font);
+  text-align: center;
+}
+.ob__success-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+  margin-top: 16px;
+}
+.ob__success-action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--ring);
   color: var(--text);
+  font: 600 14px/20px var(--ob-font);
+  cursor: pointer;
 }
-
-.ob__done-sub {
-  margin: 0;
-  font: 500 14px/20px var(--ob-font);
-  color: var(--text-2);
-}
-
-.ob__error {
-  margin: 12px 16px 0;
-  font: 500 13px/18px var(--ob-font);
-  color: var(--negative);
-}
-
-.ob__hint {
-  margin: 8px 16px 0;
-  font: 500 13px/18px var(--ob-font);
-  color: var(--text-2);
-}
-
-@media (min-width: 900px) {
-  .ob__inner {
-    max-width: 560px;
-    margin-inline: auto;
-  }
+.ob__success-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--surface-3);
+  color: var(--text);
 }

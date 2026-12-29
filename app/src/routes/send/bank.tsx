@@ -1,7 +1,8 @@
 import { Title } from '@solidjs/meta';
 import { For, Match, Show, Switch, createEffect, createSignal } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
-import { PhIcon } from '../../components/home/icons';
+import Sheet from '../../components/Sheet';
+import { PhIcon, type IconName } from '../../components/home/icons';
 import { kyc, setKycSheetOpen } from '../../lib/kyc';
 import { refreshBalance, usdcAmount } from '../../lib/balance';
 import { refreshActivity } from '../../lib/activity';
@@ -20,16 +21,23 @@ import { withBase } from '../../lib/base';
 import { likelyBanks } from '../../lib/nuban';
 import './bank.css';
 
-// Transfer to Bank Account — OPay's live flow (layouts + the real screen),
-// on Hie's dark/ash tokens. One route, swapped steps (their fragment
-// container). The recipient form is OPay's exact anatomy: account number
-// + "Select Bank ›" in one card; when both are set the typed account
-// syncs against the bank in the background (our backend resolves it
-// through Linq and returns the bank-verified name — Spenda's
-// verify-beneficiary), the name prints under the form in green, and only
-// then does Next arm. Recents ride below under the mint tab indicator.
-// The PIN cashier step is our passkey ceremony.
-
+// Transfer to Bank Account — OPay's complete flow, transcribed from the
+// eight live screens (opaflow/IMG_1167-1174) onto Hie's dark/ash tokens:
+//
+//   recipient  account input (clear ×) + Select Bank; a notched bubble
+//              suggests the likely banks the moment 10 digits land
+//              (NUBAN check digit + phone-shaped wallets); the resolved
+//              name rides in a check pill
+//   review     "Transfer to" modal — Name / Bank / Account No. in
+//              labeled tabs over dashed dividers, the cannot-be-reversed
+//              warning, Recheck · Continue
+//   amount     payee header · amount card with the magnitude tag
+//              ("Hundreds") + quick chips · Remark (optional) ·
+//              Category ("Only visible to you") with the full sheet
+//   cashier    big amount · Bank/Account/Name/Amount/Fee rows ·
+//              Payment Method card (balance, allocation line) · Pay
+//              (OPay's Face ID moment = our passkey ceremony)
+//   done       green check, credited-within note, action grid
 type Step = 'home' | 'selectBank' | 'amount' | 'done';
 
 const ngn = (value: number) =>
@@ -47,22 +55,41 @@ const initials = (name: string) =>
 const spacedAcct = (digits: string) =>
   [digits.slice(0, 3), digits.slice(3, 6), digits.slice(6)].filter(Boolean).join(' ');
 
-/** Bank mark: the real logo from our assets, generic icon as fallback. */
-function BankLogo(props: { code: string }) {
-  const [failed, setFailed] = createSignal(false);
-  return (
-    <span class="ob__bank-ic">
-      <Show when={!failed()} fallback={<PhIcon name="bank" size={18} />}>
-        <img
-          src={withBase(`/banks/${props.code}.png`)}
-          alt=""
-          loading="lazy"
-          onError={() => setFailed(true)}
-        />
-      </Show>
-    </span>
-  );
+/** OPay's anti-fat-finger magnitude tag over the amount ("Hundreds"). */
+function magnitude(value: number): string {
+  if (value >= 1_000_000) return 'Millions';
+  if (value >= 100_000) return 'Hundred thousands';
+  if (value >= 10_000) return 'Ten thousands';
+  if (value >= 1_000) return 'Thousands';
+  if (value >= 100) return 'Hundreds';
+  if (value >= 10) return 'Tens';
+  return '';
 }
+
+/** OPay's Select Category sheet (IMG_1171), with our icon set. */
+const CATEGORIES: { group: string; items: { label: string; icon: IconName }[] }[] = [
+  {
+    group: 'Daily Life',
+    items: [
+      { label: 'Food & Dining', icon: 'receipt' },
+      { label: 'Groceries', icon: 'squares-four' },
+      { label: 'Transport', icon: 'map-pin' },
+      { label: 'Airtime & Data', icon: 'phone-call' },
+      { label: 'Bills & Utilities', icon: 'wifi-high' },
+    ],
+  },
+  {
+    group: 'Personal Spending',
+    items: [
+      { label: 'Shopping', icon: 'credit-card' },
+      { label: 'Rent & Housing', icon: 'house' },
+      { label: 'Healthcare', icon: 'plus' },
+      { label: 'Education', icon: 'chart-line-up' },
+      { label: 'Entertainment', icon: 'television-simple' },
+      { label: 'Family & Friends', icon: 'user' },
+    ],
+  },
+];
 
 export default function TransferToBank() {
   const navigate = useNavigate();
@@ -78,14 +105,19 @@ export default function TransferToBank() {
   const [resolving, setResolving] = createSignal(false);
   const [payee, setPayee] = createSignal<Beneficiary | undefined>(undefined);
 
+  // OPay's layered confirmations: the review modal and the cashier sheet.
+  const [reviewOpen, setReviewOpen] = createSignal(false);
+  const [cashierOpen, setCashierOpen] = createSignal(false);
+  const [categoryOpen, setCategoryOpen] = createSignal(false);
+
   const [usdcInput, setUsdcInput] = createSignal('');
+  const [remark, setRemark] = createSignal('');
+  const [category, setCategory] = createSignal('');
   const [quote, setQuote] = createSignal<{ ngn: number; rate: number } | undefined>(undefined);
   const [order, setOrder] = createSignal<OfframpOrder | undefined>(undefined);
 
   const usdc = () => Number(usdcInput()) || 0;
   const overBalance = () => usdc() > usdcAmount() + 1e-9;
-
-  /** NUBAN check-digit candidates for the typed number (OPay's guess). */
   const candidates = () => likelyBanks(acct(), banks());
 
   if (typeof window !== 'undefined') {
@@ -94,10 +126,9 @@ export default function TransferToBank() {
     void listBanks().then(setBanks, () => {});
   }
 
-  // The sync: the moment the form holds a bank + 10 digits, look the
-  // account up (OPay fires the lookup in the background; our backend call
-  // is POST /offramp/beneficiaries, which resolves through Linq and saves
-  // the destination). Sequence-guarded so edits can't land a stale name.
+  // The sync: bank + 10 digits fires the name enquiry in the background
+  // (POST /offramp/beneficiaries -> Linq /b2b/verifybank), sequence-guarded
+  // so edits can't land a stale name.
   let resolveSeq = 0;
   createEffect(
     () =>
@@ -130,7 +161,7 @@ export default function TransferToBank() {
     },
   );
 
-  // Live sell-side quote while typing (shown in OPay's fee_tip slot).
+  // Live sell-side quote while typing the amount.
   let quoteSeq = 0;
   createEffect(
     () => (step() === 'amount' ? usdc() : 0),
@@ -156,7 +187,6 @@ export default function TransferToBank() {
     return q ? banks().filter((b) => b.name.toLowerCase().includes(q)) : banks();
   };
 
-  /** Lettered sections for the Select Bank list. */
   const grouped = () => {
     const groups: { letter: string; banks: Bank[] }[] = [];
     for (const b of filteredBanks()) {
@@ -170,22 +200,17 @@ export default function TransferToBank() {
 
   function choose(beneficiary: Beneficiary) {
     setPayee(beneficiary);
+    setAcct(beneficiary.account_number);
+    setBank(banks().find((b) => b.bank_code === beneficiary.bank_code));
     setMessage('');
     setStep('amount');
   }
 
-  async function confirm() {
+  async function pay() {
     const to = payee();
     if (!to || busy()) return;
-    if (!(usdc() > 0)) {
-      setMessage('Enter an amount above zero.');
-      return;
-    }
-    if (overBalance()) {
-      setMessage(`Reduce the amount to ${usdcAmount().toFixed(2)} USDC.`);
-      return;
-    }
     if (kyc() && !kyc()?.verified) {
+      setCashierOpen(false);
       setKycSheetOpen(true);
       return;
     }
@@ -198,6 +223,7 @@ export default function TransferToBank() {
         idempotencyKey: crypto.randomUUID(),
       });
       setOrder(created);
+      setCashierOpen(false);
       setStep('done');
       void refreshBalance();
       void refreshActivity();
@@ -206,8 +232,12 @@ export default function TransferToBank() {
         setMessage('Confirmation cancelled — nothing was sent.');
       } else {
         const text = error instanceof Error ? error.message : 'Something went wrong. Try again.';
-        if (text === 'kyc') setKycSheetOpen(true);
-        else setMessage(text);
+        if (text === 'kyc') {
+          setCashierOpen(false);
+          setKycSheetOpen(true);
+        } else {
+          setMessage(text);
+        }
       }
     } finally {
       setBusy(false);
@@ -228,7 +258,6 @@ export default function TransferToBank() {
     <main class="ob">
       <Title>Transfer to Bank · Hie</Title>
       <div class="ob__inner">
-        {/* OpayActionBar: back ‹ · centered title · History */}
         <header class="ob__bar">
           <button class="ob__back" type="button" onClick={() => back()} aria-label="Back">
             ‹
@@ -244,63 +273,89 @@ export default function TransferToBank() {
         </header>
 
         <Switch>
-          {/* ---- Recipient home: account + Select Bank in one card,
-                name syncs in under the form, then Next arms. ---- */}
+          {/* ---- Recipient home (IMG_1167/1168) ---- */}
           <Match when={step() === 'home'}>
             <div class="ob__card">
               <p class="ob__label">Recipient Account</p>
-              <input
-                class="ob__acct-input"
-                inputmode="numeric"
-                maxlength="10"
-                placeholder="Enter 10 digits Account Number"
-                value={acct()}
-                onInput={(e) => {
-                  const digits = e.currentTarget.value.replace(/\D/g, '').slice(0, 10);
-                  setAcct(digits);
-                  // A new number invalidates the old pick: keep the chosen
-                  // bank only while the check digit still allows it (the
-                  // stale pick is why a second account never resolved).
-                  const likely = likelyBanks(digits, banks());
-                  if (bank() && digits.length === 10 && !likely.some((b) => b.bank_code === bank()!.bank_code)) {
-                    setBank(undefined);
-                  }
-                  // OPay's moves at the 10th digit: one candidate picks
-                  // itself; none at all opens the full picker.
-                  if (digits.length === 10 && !bank()) {
-                    if (likely.length === 1) setBank(likely[0]);
-                    else if (likely.length === 0) setStep('selectBank');
-                  }
-                }}
-              />
+              <div class="ob__acct-wrap">
+                <input
+                  class="ob__acct-input"
+                  inputmode="numeric"
+                  maxlength="10"
+                  placeholder="Enter 10 digits Account Number"
+                  value={acct()}
+                  onInput={(e) => {
+                    const digits = e.currentTarget.value.replace(/\D/g, '').slice(0, 10);
+                    setAcct(digits);
+                    // A new number invalidates a stale pick the moment the
+                    // check digit rules it out.
+                    const likely = likelyBanks(digits, banks());
+                    if (
+                      bank() &&
+                      digits.length === 10 &&
+                      likely.length > 0 &&
+                      !likely.some((b) => b.bank_code === bank()!.bank_code)
+                    ) {
+                      setBank(undefined);
+                    }
+                  }}
+                />
+                <Show when={acct()}>
+                  <button
+                    class="ob__clear"
+                    type="button"
+                    aria-label="Clear"
+                    onClick={() => {
+                      setAcct('');
+                      setBank(undefined);
+                      setPayee(undefined);
+                      setMessage('');
+                    }}
+                  >
+                    ×
+                  </button>
+                </Show>
+              </div>
               <button
                 class={{ 'ob__bank-select': true, 'ob__bank-select--set': Boolean(bank()) }}
                 type="button"
                 onClick={() => setStep('selectBank')}
               >
-                {bank()?.name ?? 'Select Bank'}
+                <Show when={bank()} fallback={<span>Select Bank</span>}>
+                  <span class="ob__bank-chosen">
+                    <BankLogo code={bank()!.bank_code} small />
+                    {bank()!.name}
+                  </span>
+                </Show>
                 <span class="ob__chev">›</span>
               </button>
-              {/* reco_bank_list: the check-digit candidates ride under the
-                  form; tap one and the name enquiry fires. */}
-              <Show when={acct().length === 10 && !bank() && candidates().length > 1}>
-                <div class="ob__reco">
-                  <p class="ob__reco-cap">Likely banks for this number</p>
+
+              {/* The notched suggestion bubble (IMG_1167): likely banks for
+                  the typed number — NUBAN math + phone-shaped wallets. */}
+              <Show when={acct().length === 10 && !bank() && candidates().length > 0}>
+                <div class="ob__bubble">
                   <For each={candidates()}>
                     {(b) => (
-                      <button class="ob__reco-row" type="button" onClick={() => setBank(b)}>
+                      <button class="ob__bubble-row" type="button" onClick={() => setBank(b)}>
                         <BankLogo code={b.bank_code} />
-                        <span class="ob__bank-name">{b.name}</span>
+                        <span class="ob__bubble-name">{b.name}</span>
                       </button>
                     )}
                   </For>
                 </div>
               </Show>
+
               <Show when={resolving()}>
                 <p class="ob__resolving">Confirming account name…</p>
               </Show>
+              {/* The verified-name pill (IMG_1168): check + the bank's name. */}
               <Show when={payee()}>
-                {(to) => <p class="ob__resolved">{to().account_name}</p>}
+                {(to) => (
+                  <div class="ob__verified">
+                    <span class="ob__verified-check">✓</span>
+                    {to().account_name.toUpperCase()}
+                  </div>
+                )}
               </Show>
               <Show when={message()}>
                 <p class="ob__error" style={{ margin: '12px 16px 0' }}>
@@ -311,13 +366,12 @@ export default function TransferToBank() {
                 class="ob__btn"
                 type="button"
                 disabled={!payee() || resolving()}
-                onClick={() => setStep('amount')}
+                onClick={() => setReviewOpen(true)}
               >
                 Next
               </button>
             </div>
 
-            {/* Recents / Connections tabs (content_bg + TabLayout) */}
             <Show when={(saved()?.length ?? 0) > 0}>
               <div class="ob__recents">
                 <div class="ob__tabs">
@@ -345,7 +399,7 @@ export default function TransferToBank() {
             </Show>
           </Match>
 
-          {/* ---- Select Bank: search + popular grid + lettered list + A-Z. ---- */}
+          {/* ---- Select Bank ---- */}
           <Match when={step() === 'selectBank'}>
             <div>
               <input
@@ -409,7 +463,8 @@ export default function TransferToBank() {
             </div>
           </Match>
 
-          {/* ---- Amount: payee header + amount card + confirm. ---- */}
+          {/* ---- Amount (IMG_1170): payee header, amount + magnitude tag +
+                chips, Remark, Category. ---- */}
           <Match when={step() === 'amount'}>
             <Show when={payee()}>
               {(to) => (
@@ -418,7 +473,7 @@ export default function TransferToBank() {
                   <span class="ob__payee-names">
                     <p class="ob__payee-name">{to().account_name}</p>
                     <p class="ob__payee-bank">
-                      {spacedAcct(to().account_number)} | {to().bank_name}
+                      {to().account_number} {to().bank_name}
                     </p>
                   </span>
                 </div>
@@ -433,6 +488,9 @@ export default function TransferToBank() {
                   </span>
                 </Show>
               </div>
+              <Show when={magnitude(usdc())}>
+                <span class="ob__magnitude">{magnitude(usdc())}</span>
+              </Show>
               <div class="ob__amount-input-wrap">
                 <span class="ob__amount-prefix">USDC</span>
                 <input
@@ -444,15 +502,13 @@ export default function TransferToBank() {
                 />
               </div>
               <div class="ob__chips">
-                <button class="ob__chip" type="button" onClick={() => setUsdcInput('5')}>
-                  5
-                </button>
-                <button class="ob__chip" type="button" onClick={() => setUsdcInput('10')}>
-                  10
-                </button>
-                <button class="ob__chip" type="button" onClick={() => setUsdcInput('25')}>
-                  25
-                </button>
+                <For each={['5', '10', '25']}>
+                  {(preset) => (
+                    <button class="ob__chip" type="button" onClick={() => setUsdcInput(preset)}>
+                      {preset} USDC
+                    </button>
+                  )}
+                </For>
                 <button
                   class="ob__chip"
                   type="button"
@@ -462,6 +518,46 @@ export default function TransferToBank() {
                 </button>
               </div>
             </div>
+
+            {/* Remark (IMG_1170) — a note for yourself; not sent on-chain. */}
+            <div class="ob__field-card">
+              <p class="ob__amount-label">Remark</p>
+              <input
+                class="ob__field-input"
+                placeholder="What's this for?  (Optional)"
+                maxlength="60"
+                value={remark()}
+                onInput={(e) => setRemark(e.currentTarget.value)}
+              />
+            </div>
+
+            {/* Category (IMG_1170/1171) — OPay's private bookkeeping. */}
+            <div class="ob__field-card">
+              <button class="ob__cat-head" type="button" onClick={() => setCategoryOpen(true)}>
+                <span>
+                  <p class="ob__amount-label">Category</p>
+                  <p class="ob__cat-hint">Only visible to you (optional)</p>
+                </span>
+                <span class="ob__cat-more">More ›</span>
+              </button>
+              <div class="ob__cat-row">
+                <For each={CATEGORIES[0]!.items.slice(0, 4)}>
+                  {(c) => (
+                    <button
+                      class={{ 'ob__cat-cell': true, 'ob__cat-cell--on': category() === c.label }}
+                      type="button"
+                      onClick={() => setCategory(category() === c.label ? '' : c.label)}
+                    >
+                      <span class="ob__cat-ic">
+                        <PhIcon name={c.icon} size={20} />
+                      </span>
+                      {c.label}
+                    </button>
+                  )}
+                </For>
+              </div>
+            </div>
+
             <Show when={overBalance()}>
               <p class="ob__tips">
                 Reduce the amount to {usdcAmount().toFixed(2)} USDC — that's your balance.
@@ -474,28 +570,203 @@ export default function TransferToBank() {
               class="ob__confirm"
               type="button"
               disabled={!(usdc() > 0) || overBalance() || busy()}
-              onClick={() => void confirm()}
+              onClick={() => setCashierOpen(true)}
             >
-              {busy() ? 'Waiting for passkey…' : 'Confirm'}
+              Confirm
             </button>
           </Match>
 
-          {/* ---- Done. ---- */}
+          {/* ---- Done (IMG_1174) ---- */}
           <Match when={step() === 'done'}>
-            <div class="ob__done">
-              <span class="ob__done-check">✓</span>
-              <p class="ob__done-title">Withdrawal placed</p>
-              <p class="ob__done-sub">
-                {order()?.amount_stablecoin} USDC → {order()?.account_name} · {order()?.bank_name}
-                . The payment from your wallet completes it — track it in Activity.
-              </p>
-              <button class="ob__btn" type="button" onClick={() => navigate(withBase('/'))}>
+            <div class="ob__success">
+              <a class="ob__history ob__success-done" href={withBase('/')}>
                 Done
-              </button>
+              </a>
+              <span class="ob__done-check ob__done-check--big">✓</span>
+              <p class="ob__done-title">Withdrawal placed</p>
+              <p class="ob__success-amount">{order()?.amount_stablecoin} USDC</p>
+              <div class="ob__success-note">
+                {order()?.account_name} · {order()?.bank_name} receives ≈{' '}
+                {order()?.amount_ngn ? ngn(Number(order()!.amount_ngn)) : 'the naira'} once the
+                wallet payment settles, subject to confirmation by the bank.
+              </div>
+              <div class="ob__success-grid">
+                <button
+                  class="ob__success-action"
+                  type="button"
+                  onClick={() => navigate(withBase('/activity'))}
+                >
+                  <span class="ob__success-ic">
+                    <PhIcon name="receipt" size={18} />
+                  </span>
+                  View Details
+                </button>
+                <button
+                  class="ob__success-action"
+                  type="button"
+                  onClick={() => navigate(withBase('/'))}
+                >
+                  <span class="ob__success-ic">
+                    <PhIcon name="plus" size={18} />
+                  </span>
+                  Add Money
+                </button>
+              </div>
             </div>
           </Match>
         </Switch>
+
+        {/* ---- "Transfer to" review modal (IMG_1169) ---- */}
+        <Sheet open={reviewOpen()} onClose={() => setReviewOpen(false)}>
+          <div class="ob__review">
+            <p class="ob__review-title">Transfer to</p>
+            <div class="ob__review-card">
+              <span class="ob__review-tab">Name</span>
+              <p class="ob__review-name">{payee()?.account_name.toUpperCase()}</p>
+              <div class="ob__review-dash" />
+              <span class="ob__review-tab">Bank</span>
+              <p class="ob__review-bank">
+                <Show when={payee()}>
+                  <BankLogo code={payee()!.bank_code} small />
+                </Show>
+                {payee()?.bank_name}
+              </p>
+              <div class="ob__review-dash" />
+              <span class="ob__review-tab">Account No.</span>
+              <p class="ob__review-acct">{spacedAcct(payee()?.account_number ?? '')}</p>
+            </div>
+            <p class="ob__review-warn">
+              Kindly review the details before proceeding. Please note that successful transfers
+              cannot be reversed.
+            </p>
+            <div class="ob__review-actions">
+              <button class="ob__recheck" type="button" onClick={() => setReviewOpen(false)}>
+                Recheck
+              </button>
+              <button
+                class="ob__continue"
+                type="button"
+                onClick={() => {
+                  setReviewOpen(false);
+                  setStep('amount');
+                }}
+              >
+                Continue
+              </button>
+            </div>
+          </div>
+        </Sheet>
+
+        {/* ---- Select Category sheet (IMG_1171) ---- */}
+        <Sheet open={categoryOpen()} onClose={() => setCategoryOpen(false)}>
+          <div class="ob__catsheet">
+            <p class="ob__review-title">Select Category</p>
+            <For each={CATEGORIES}>
+              {(group) => (
+                <>
+                  <p class="ob__cat-group">{group.group}</p>
+                  <div class="ob__cat-grid">
+                    <For each={group.items}>
+                      {(c) => (
+                        <button
+                          class={{
+                            'ob__cat-cell': true,
+                            'ob__cat-cell--on': category() === c.label,
+                          }}
+                          type="button"
+                          onClick={() => setCategory(category() === c.label ? '' : c.label)}
+                        >
+                          <span class="ob__cat-ic">
+                            <PhIcon name={c.icon} size={20} />
+                          </span>
+                          {c.label}
+                        </button>
+                      )}
+                    </For>
+                  </div>
+                </>
+              )}
+            </For>
+            <button class="ob__confirm ob__confirm--sheet" type="button" onClick={() => setCategoryOpen(false)}>
+              Confirm
+            </button>
+          </div>
+        </Sheet>
+
+        {/* ---- Cashier (IMG_1172): the review before the money ceremony;
+              OPay's Face ID is our passkey. ---- */}
+        <Sheet open={cashierOpen()} onClose={() => (busy() ? undefined : setCashierOpen(false))}>
+          <div class="ob__cashier">
+            <p class="ob__cashier-hint">Pays with your passkey</p>
+            <p class="ob__cashier-amount">{usdc().toFixed(2)} USDC</p>
+            <div class="ob__cashier-card">
+              <div class="ob__crow">
+                <span class="ob__clabel">Bank</span>
+                <span class="ob__cvalue ob__cvalue--bank">
+                  <Show when={payee()}>
+                    <BankLogo code={payee()!.bank_code} small />
+                  </Show>
+                  {payee()?.bank_name}
+                </span>
+              </div>
+              <div class="ob__crow">
+                <span class="ob__clabel">Account Number</span>
+                <span class="ob__cvalue">{payee()?.account_number}</span>
+              </div>
+              <div class="ob__crow">
+                <span class="ob__clabel">Name</span>
+                <span class="ob__cvalue">{payee()?.account_name}</span>
+              </div>
+              <div class="ob__crow">
+                <span class="ob__clabel">They receive</span>
+                <span class="ob__cvalue">{quote() ? `≈ ${ngn(quote()!.ngn)}` : '—'}</span>
+              </div>
+              <div class="ob__crow">
+                <span class="ob__clabel">Rate</span>
+                <span class="ob__cvalue">
+                  {quote() ? `₦${Math.round(quote()!.rate).toLocaleString()}/$1` : '—'}
+                </span>
+              </div>
+            </div>
+            <p class="ob__pm-label">Payment Method</p>
+            <div class="ob__pm-card">
+              <div class="ob__pm-row">
+                <span>Available Balance ({usdcAmount().toFixed(2)} USDC)</span>
+                <span class="ob__pm-check">✓</span>
+              </div>
+              <div class="ob__pm-sub">
+                <span>Hie Wallet · Stellar</span>
+                <span>-{usdc().toFixed(2)} USDC</span>
+              </div>
+            </div>
+            <Show when={message()}>
+              <p class="ob__error" style={{ margin: '12px 0 0' }}>
+                {message()}
+              </p>
+            </Show>
+            <button class="ob__confirm ob__confirm--sheet" type="button" disabled={busy()} onClick={() => void pay()}>
+              {busy() ? 'Waiting for passkey…' : 'Pay'}
+            </button>
+          </div>
+        </Sheet>
       </div>
     </main>
+  );
+}
+
+/** Bank mark: the real logo from our assets, generic icon as fallback. */
+function BankLogo(props: { code: string; small?: boolean }) {
+  const [failed, setFailed] = createSignal(false);
+  return (
+    <span class={{ 'ob__bank-ic': true, 'ob__bank-ic--sm': Boolean(props.small) }}>
+      <Show when={!failed()} fallback={<PhIcon name="bank" size={props.small ? 14 : 18} />}>
+        <img
+          src={withBase(`/banks/${props.code}.png`)}
+          alt=""
+          loading="lazy"
+          onError={() => setFailed(true)}
+        />
+      </Show>
+    </span>
   );
 }
