@@ -1,9 +1,11 @@
 import { createSignal, Show, type JSX } from 'solid-js';
 import { Portal } from '@solidjs/web';
+import './Sheet.css';
 
 // Reusable bottom sheet — the app's overlay grammar (Revolut): portaled
 // over everything, scrim backdrop, drag down or tap outside to dismiss.
-// Styles live in actions.css (.sheet*).
+// Core overlay styles ship with the component (Sheet.css); content
+// helpers (.sheet__row etc.) stay in home/actions.css.
 
 export default function Sheet(props: {
   open: boolean;

@@ -1,0 +1,40 @@
+/* Core overlay styles for <Sheet> — they live with the component, not a
+   screen's stylesheet, because the portal mounts on any route: without
+   these rules loaded the portal renders in-flow at the document bottom
+   (the "review showed at the bottom of the page" bug on /send/bank).
+   Row/tile/grid helpers for sheet content stay in home/actions.css. */
+
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  background: rgb(0 0 0 / 60%);
+}
+
+.sheet__panel {
+  width: 100%;
+  padding: 8px 8px calc(16px + env(safe-area-inset-bottom, 0));
+  border-radius: 20px 20px 0 0;
+  background: var(--surface-3);
+  animation: sheet-up 0.16s cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* Dragging the sheet is ours; don't let the browser scroll instead. */
+  touch-action: none;
+  transition: transform 0.16s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+.sheet__grip {
+  width: 36px;
+  height: 4px;
+  margin: 4px auto 10px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 20%);
+}
