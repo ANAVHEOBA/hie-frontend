@@ -1,12 +1,17 @@
-import { PhIcon } from './icons';
+import { For, Show } from 'solid-js';
 import './ActivitySection.css';
 import { withBase } from '../../lib/base';
+import { activity, refreshActivity } from '../../lib/activity';
+import { TxEmpty, TxRow, TxShimmer } from '../activity/TxRow';
 
-// Recent activity — fills the lower home screen the way real wallets do
-// (Spenda/Cash App/Revolut). Empty state until the pay endpoints land;
-// the list then shows the latest few with "See all" → the Activity tab.
+// Recent activity — Spenda's home grammar: a teaser of the latest few with
+// "See all" → the Activity tab. Cache paints instantly; shimmer only on a
+// truly cold start.
 
 export default function ActivitySection() {
+  if (typeof window !== 'undefined') void refreshActivity();
+  const latest = () => activity()?.slice(0, 3);
+
   return (
     <section class="activity" aria-label="Recent activity">
       <div class="activity__head">
@@ -16,15 +21,24 @@ export default function ActivitySection() {
         </a>
       </div>
       <div class="activity__card">
-        <div class="activity__empty">
-          <span class="activity__empty-icon">
-            <PhIcon name="receipt" size={26} />
-          </span>
-          <p class="activity__empty-text">No activity yet</p>
-          <p class="activity__empty-hint">
-            Send your first payment and it will show up here.
-          </p>
-        </div>
+        <Show
+          when={latest()}
+          fallback={
+            <>
+              <TxShimmer />
+              <TxShimmer />
+            </>
+          }
+        >
+          {(txs) => (
+            <Show
+              when={txs().length > 0}
+              fallback={<TxEmpty hint="Add money and it will show up here." />}
+            >
+              <For each={txs()}>{(tx) => <TxRow tx={tx} />}</For>
+            </Show>
+          )}
+        </Show>
       </div>
     </section>
   );

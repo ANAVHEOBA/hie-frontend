@@ -2,6 +2,7 @@ import { createEffect, createSignal, Match, onCleanup, Show, Switch } from 'soli
 import Sheet from '../Sheet';
 import { kyc, setKycSheetOpen } from '../../lib/kyc';
 import { refreshBalance } from '../../lib/balance';
+import { refreshActivity } from '../../lib/activity';
 import {
   createOnramp,
   forgetOrder,
@@ -217,7 +218,10 @@ export default function BankTransferSheet(props: { open: boolean; onClose: () =>
     setNgnInput('');
     setStep('amount');
     close();
-    void refreshBalance(); // the USDC just landed — repaint the home number
+    // Spenda's refreshPostTransactionHomeData: the money event just settled,
+    // so the home number and the transactions teaser repaint together.
+    void refreshBalance();
+    void refreshActivity();
   }
 
   return (

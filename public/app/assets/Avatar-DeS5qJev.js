@@ -1,0 +1,3 @@
+import{h as e,l as t,m as n,u as r}from"./virtual_solid-ssr-entry-client-D3SiG4SE.js";var i=e(`<span class=avatar>`);function a(e){let t=2166136261;for(let n=0;n<e.length;n++)t^=e.charCodeAt(n),t=Math.imul(t,16777619);return t>>>0}function o(e){let o=()=>e.size??32,s=()=>(e.name?.trim()[0]??`H`).toUpperCase(),c=()=>a(e.seed||e.name||`hie`)%360;var l=i();return r(l,s),t(()=>({e:`${o()}px`,t:`${o()}px`,a:`${Math.round(o()*.44)}px`,o:`linear-gradient(135deg,
+          hsl(${c()} 62% 52%),
+          hsl(${(c()+44)%360} 66% 38%))`}),({e,t,a:r,o:i},a)=>{e!==a?.e&&n(l,`width`,e),t!==a?.t&&n(l,`height`,t),r!==a?.a&&n(l,`font-size`,r),i!==a?.o&&n(l,`background`,i)}),l}export{o as t};

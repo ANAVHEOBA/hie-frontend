@@ -1,0 +1,118 @@
+import { For, Show, createSignal } from 'solid-js';
+import Sheet from '../Sheet';
+import { PhIcon, type IconName } from '../home/icons';
+import type { Tx } from '../../lib/activity';
+import './tx.css';
+
+// One row for every money event (Spenda's unified model) with OPay's row
+// anatomy: type icon · title with the status line underneath · signed
+// amount. Tapping opens the details sheet (Spenda's TransactionDetails
+// meta: type chip, big amount, label/value rows).
+
+const ICONS: Record<Tx['kind'], IconName> = {
+  'bank-deposit': 'bank',
+  'crypto-deposit': 'plus',
+  withdrawal: 'hand-coins',
+};
+
+const CHIP: Record<Tx['kind'], string> = {
+  'bank-deposit': 'Bank transfer',
+  'crypto-deposit': 'Crypto deposit',
+  withdrawal: 'Withdrawal',
+};
+
+const amount = (tx: Tx) =>
+  `${tx.sign}${tx.usdc.toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })} USDC`;
+
+const when = (unix: number) =>
+  new Date(unix * 1000).toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+
+export function TxRow(props: { tx: Tx }) {
+  const [open, setOpen] = createSignal(false);
+
+  return (
+    <>
+      <button class="tx" type="button" onClick={() => setOpen(true)}>
+        <span class={`tx__icon tx__icon--${props.tx.sign === '+' ? 'in' : 'out'}`}>
+          <PhIcon name={ICONS[props.tx.kind]} size={18} />
+        </span>
+        <span class="tx__names">
+          <span class="tx__title">{props.tx.title}</span>
+          <span class={`tx__sub tx__sub--${props.tx.state}`}>{props.tx.sub}</span>
+        </span>
+        <span class="tx__amounts">
+          <span class={{ tx__amount: true, 'tx__amount--in': props.tx.sign === '+' }}>
+            {amount(props.tx)}
+          </span>
+          <span class="tx__time">{when(props.tx.timeUnix)}</span>
+        </span>
+      </button>
+
+      <Sheet open={open()} onClose={() => setOpen(false)}>
+        <div class="txd">
+          <span class={`tx__icon tx__icon--${props.tx.sign === '+' ? 'in' : 'out'} txd__icon`}>
+            <PhIcon name={ICONS[props.tx.kind]} size={22} />
+          </span>
+          <p class="txd__chip">{CHIP[props.tx.kind]}</p>
+          <p class="txd__amount">{amount(props.tx)}</p>
+          <p class={`tx__sub tx__sub--${props.tx.state} txd__status`}>{props.tx.sub}</p>
+          <div class="txd__rows">
+            <div class="txd__row">
+              <span class="txd__label">Date</span>
+              <span class="txd__value">{when(props.tx.timeUnix)}</span>
+            </div>
+            <For each={props.tx.meta}>
+              {(row) => (
+                <div class="txd__row">
+                  <span class="txd__label">{row.label}</span>
+                  <span class="txd__value">{row.value}</span>
+                </div>
+              )}
+            </For>
+          </div>
+          <button class="txd__done" type="button" onClick={() => setOpen(false)}>
+            Done
+          </button>
+        </div>
+      </Sheet>
+    </>
+  );
+}
+
+/** Loading placeholder — Spenda's TransactionItemShimmer, not a spinner. */
+export function TxShimmer() {
+  return (
+    <div class="tx tx--shimmer" aria-hidden="true">
+      <span class="tx__icon tx--pulse" />
+      <span class="tx__names">
+        <span class="tx--pulse tx--bar" style={{ width: '40%' }} />
+        <span class="tx--pulse tx--bar" style={{ width: '24%' }} />
+      </span>
+      <span class="tx__amounts">
+        <span class="tx--pulse tx--bar" style={{ width: '64px' }} />
+      </span>
+    </div>
+  );
+}
+
+export function TxEmpty(props: { hint?: string }) {
+  return (
+    <div class="tx-empty">
+      <span class="tx-empty__icon">
+        <PhIcon name="receipt" size={26} />
+      </span>
+      <p class="tx-empty__text">No activity yet</p>
+      <Show when={props.hint}>
+        <p class="tx-empty__hint">{props.hint}</p>
+      </Show>
+    </div>
+  );
+}
