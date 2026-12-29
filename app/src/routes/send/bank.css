@@ -743,11 +743,29 @@
 .ob__cashier {
   padding: 4px 2px 8px;
 }
+.ob__cashier-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
 .ob__cashier-hint {
   margin: 0;
   font: 550 13px/18px var(--ob-font);
   color: var(--text-2);
-  text-align: right;
+}
+/* OPay's top-right cashier affordance (IMG_1172), ours opens Spenda's pad. */
+.ob__pin-link {
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: 650 13px/18px var(--ob-font);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.ob__pin-link:disabled {
+  opacity: 0.5;
 }
 .ob__cashier-amount {
   margin: 10px 0 18px;

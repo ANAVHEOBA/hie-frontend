@@ -69,6 +69,9 @@ const ERRORS: Record<string, string> = {
   linq_unavailable: 'Withdrawals are not available right now.',
   linq_provider_unavailable: 'The withdrawal service is busy — try again in a moment.',
   linq_rate_limited: 'Too many attempts — wait a minute and try again.',
+  pin_not_set: 'Set a payment PIN first.',
+  pin_locked: 'Too many wrong PINs — locked for 15 minutes.',
+  incorrect_pin: 'Incorrect PIN. Try again.',
 };
 
 function message(data: { error?: string; message?: string } | undefined): string {
@@ -79,10 +82,23 @@ function message(data: { error?: string; message?: string } | undefined): string
   return (data?.error && ERRORS[data.error]) || 'Something went wrong. Try again.';
 }
 
+/** API failure with the raw code kept — the PIN pad branches on it. */
+export class OfframpApiError extends Error {
+  constructor(
+    text: string,
+    public code?: string,
+    public detail?: string,
+  ) {
+    super(text);
+  }
+}
+
 async function parse<T>(response: Response): Promise<T> {
   if (response.ok) return (await response.json()) as T;
-  const data = await response.json().catch(() => undefined);
-  throw new Error(message(data));
+  const data = (await response.json().catch(() => undefined)) as
+    | { error?: string; message?: string }
+    | undefined;
+  throw new OfframpApiError(message(data), data?.error, data?.message);
 }
 
 function post(path: string, body: unknown): Promise<Response> {
@@ -142,21 +158,47 @@ export async function createOfframpOrder(input: {
   beneficiaryId: string;
   idempotencyKey: string;
 }): Promise<OfframpOrder> {
-  const authorized = await parse<{
-    authorization_id: string;
-    publicKey: { challenge: string; allowCredentials?: { id: string }[] };
-  }>(
+  const authorized = await authorizeOfframp(input);
+  const credential = await signChallenge(authorized.publicKey);
+  return parse(
+    await post('/offramp/orders', {
+      authorization_id: authorized.authorization_id,
+      credential,
+    }),
+  );
+}
+
+/** Step 1 alone — for the PIN path, which confirms without a passkey. */
+export async function authorizeOfframp(input: {
+  amountStablecoin: number;
+  beneficiaryId: string;
+  idempotencyKey: string;
+}): Promise<{
+  authorization_id: string;
+  publicKey: { challenge: string; allowCredentials?: { id: string }[] };
+}> {
+  return parse(
     await post('/offramp/orders/authorize', {
       amount_stablecoin: input.amountStablecoin,
       beneficiary_id: input.beneficiaryId,
       idempotency_key: input.idempotencyKey,
     }),
   );
-  const credential = await signChallenge(authorized.publicKey);
+}
+
+/**
+ * Step 2 with Spenda's transaction PIN instead of a passkey. A wrong PIN
+ * is verified before the authorization is consumed server-side, so the
+ * same authorization_id can be retried with the corrected digits.
+ */
+export async function confirmOfframpWithPin(
+  authorizationId: string,
+  pin: string,
+): Promise<OfframpOrder> {
   return parse(
     await post('/offramp/orders', {
-      authorization_id: authorized.authorization_id,
-      credential,
+      authorization_id: authorizationId,
+      pin,
     }),
   );
 }

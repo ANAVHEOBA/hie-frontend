@@ -9,7 +9,12 @@ import { refreshBalance, usdcAmount } from '../../lib/balance';
 import { refreshActivity } from '../../lib/activity';
 import { PasskeyCancelled, addDevicePasskey } from '../../lib/webauthn';
 import { hasLocalPasskey } from '../../lib/passkeyDevice';
+import PinSheet from '../../components/send/PinSheet';
+import { pinStatus, refreshPinStatus, savePin } from '../../lib/pin';
 import {
+  OfframpApiError,
+  authorizeOfframp,
+  confirmOfframpWithPin,
   createBeneficiary,
   createOfframpOrder,
   listBanks,
@@ -221,6 +226,92 @@ export default function TransferToBank() {
   }
 
   const [enrolling, setEnrolling] = createSignal(false);
+
+  // Spenda's transaction PIN: the floor that works on any device.
+  const [pinOpen, setPinOpen] = createSignal(false);
+  const [pinMode, setPinMode] = createSignal<'setup' | 'enter'>('enter');
+  const [pinError, setPinError] = createSignal('');
+  const [pinBusy, setPinBusy] = createSignal(false);
+  // A wrong PIN does not burn the authorization server-side, so retries
+  // reuse the same one instead of re-authorizing.
+  let pinAuthorizationId: string | undefined;
+
+  async function openPinFlow() {
+    if (busy() || pinBusy()) return;
+    if (!pinStatus()) await refreshPinStatus();
+    setPinMode(pinStatus()?.set ? 'enter' : 'setup');
+    setPinError('');
+    setPinOpen(true);
+  }
+
+  async function handlePin(pin: string) {
+    if (pinBusy()) return;
+    setPinBusy(true);
+    setPinError('');
+    try {
+      if (pinMode() === 'setup') {
+        const problem = await savePin(pin);
+        if (problem) {
+          setPinError(problem);
+          return;
+        }
+        setPinMode('enter');
+      }
+      await payWithPin(pin);
+    } finally {
+      setPinBusy(false);
+    }
+  }
+
+  async function payWithPin(pin: string) {
+    const to = payee();
+    if (!to) return;
+    if (kyc() && !kyc()?.verified) {
+      setPinOpen(false);
+      setCashierOpen(false);
+      setKycSheetOpen(true);
+      return;
+    }
+    try {
+      if (!pinAuthorizationId) {
+        const authorized = await authorizeOfframp({
+          amountStablecoin: usdc(),
+          beneficiaryId: to.id,
+          idempotencyKey: crypto.randomUUID(),
+        });
+        pinAuthorizationId = authorized.authorization_id;
+      }
+      const created = await confirmOfframpWithPin(pinAuthorizationId, pin);
+      pinAuthorizationId = undefined;
+      setOrder(created);
+      setPinOpen(false);
+      setCashierOpen(false);
+      setStep('done');
+      void refreshBalance();
+      void refreshActivity();
+    } catch (error) {
+      if (error instanceof OfframpApiError) {
+        if (error.code === 'incorrect_pin') {
+          const left = Number(error.detail);
+          setPinError(
+            Number.isFinite(left) && left > 0
+              ? `Incorrect PIN. Try again — ${left} attempts left.`
+              : 'Incorrect PIN. Try again.',
+          );
+          return;
+        }
+        if (error.code === 'payment_auth_invalid') pinAuthorizationId = undefined;
+        if (error.message === 'kyc') {
+          setPinOpen(false);
+          setCashierOpen(false);
+          setKycSheetOpen(true);
+          return;
+        }
+      }
+      setPinOpen(false);
+      setMessage(error instanceof Error ? error.message : 'Something went wrong. Try again.');
+    }
+  }
 
   /** Enroll a passkey on this device so Face ID fires locally. */
   async function enrollThisDevice() {
@@ -756,7 +847,17 @@ export default function TransferToBank() {
               OPay's Face ID is our passkey. ---- */}
         <Sheet open={cashierOpen()} onClose={() => (busy() ? undefined : setCashierOpen(false))}>
           <div class="ob__cashier">
-            <p class="ob__cashier-hint">Secured by your passkey</p>
+            <div class="ob__cashier-top">
+              <span class="ob__cashier-hint">Secured by your passkey</span>
+              <button
+                class="ob__pin-link"
+                type="button"
+                disabled={busy()}
+                onClick={() => void openPinFlow()}
+              >
+                Use Payment PIN
+              </button>
+            </div>
             <p class="ob__cashier-amount">{usdc().toFixed(2)} USDC</p>
             {/* OPay's Face ID moment (IMG_1173): while the passkey ceremony
                 runs, a progress ring takes over the sheet. */}
@@ -833,6 +934,17 @@ export default function TransferToBank() {
             </Show>
           </div>
         </Sheet>
+
+        {/* Spenda's PIN pad: create -> confirm on first use, then
+            "Enter PIN to confirm" on every payment. */}
+        <PinSheet
+          open={pinOpen()}
+          mode={pinMode()}
+          busy={pinBusy()}
+          error={pinError()}
+          onClose={() => setPinOpen(false)}
+          onPin={(pin) => void handlePin(pin)}
+        />
       </div>
     </main>
   );
