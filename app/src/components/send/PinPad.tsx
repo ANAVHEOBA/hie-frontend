@@ -132,7 +132,11 @@ export default function PinPad(props: {
           onClick={erase}
           aria-label="Delete"
         >
-          ⌫
+          {/* Outlined backspace, as on Spenda's pad. */}
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M8.4 5h10.1A1.5 1.5 0 0 1 20 6.5v11a1.5 1.5 0 0 1-1.5 1.5H8.4a1.5 1.5 0 0 1-1.15-.54L3 12l4.25-6.46A1.5 1.5 0 0 1 8.4 5Z" />
+            <path d="m11.2 9.5 5 5m0-5-5 5" />
+          </svg>
         </button>
       </div>
     </div>

@@ -5,7 +5,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/Roboto-400.woff2') format('woff2');
+  src: url('../fonts/Roboto-400.woff2') format('woff2');
 }
 
 @font-face {
@@ -13,7 +13,7 @@
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url('/fonts/Roboto-500.woff2') format('woff2');
+  src: url('../fonts/Roboto-500.woff2') format('woff2');
 }
 
 @font-face {
@@ -21,7 +21,7 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url('/fonts/Roboto-700.woff2') format('woff2');
+  src: url('../fonts/Roboto-700.woff2') format('woff2');
 }
 
 /* Satoshi — Spenda's actual UI font family (their code references
@@ -32,7 +32,7 @@
   font-style: normal;
   font-weight: 300;
   font-display: swap;
-  src: url('/fonts/Satoshi-Light.otf') format('opentype');
+  src: url('../fonts/Satoshi-Light.otf') format('opentype');
 }
 
 @font-face {
@@ -40,7 +40,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/Satoshi-Regular.otf') format('opentype');
+  src: url('../fonts/Satoshi-Regular.otf') format('opentype');
 }
 
 @font-face {
@@ -48,7 +48,7 @@
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url('/fonts/Satoshi-Medium.otf') format('opentype');
+  src: url('../fonts/Satoshi-Medium.otf') format('opentype');
 }
 
 @font-face {
@@ -56,7 +56,7 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url('/fonts/Satoshi-Bold.otf') format('opentype');
+  src: url('../fonts/Satoshi-Bold.otf') format('opentype');
 }
 
 @font-face {
@@ -64,7 +64,7 @@
   font-style: normal;
   font-weight: 900;
   font-display: swap;
-  src: url('/fonts/Satoshi-Black.otf') format('opentype');
+  src: url('../fonts/Satoshi-Black.otf') format('opentype');
 }
 
 * {
@@ -114,7 +114,7 @@ body {
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/inter-400.woff2') format('woff2');
+  src: url('../fonts/inter-400.woff2') format('woff2');
 }
 
 @font-face {
@@ -122,7 +122,7 @@ body {
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url('/fonts/inter-500.woff2') format('woff2');
+  src: url('../fonts/inter-500.woff2') format('woff2');
 }
 
 @font-face {
@@ -130,7 +130,7 @@ body {
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url('/fonts/inter-600.woff2') format('woff2');
+  src: url('../fonts/inter-600.woff2') format('woff2');
 }
 
 @font-face {
@@ -138,7 +138,7 @@ body {
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url('/fonts/inter-700.woff2') format('woff2');
+  src: url('../fonts/inter-700.woff2') format('woff2');
 }
 
 /* Ult-extracted stroke icons (white template PNGs) — tint with
