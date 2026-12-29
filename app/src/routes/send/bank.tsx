@@ -17,6 +17,7 @@ import {
   type OfframpOrder,
 } from '../../lib/offramp';
 import { withBase } from '../../lib/base';
+import { likelyBanks } from '../../lib/nuban';
 import './bank.css';
 
 // Transfer to Bank Account — OPay's live flow (layouts + the real screen),
@@ -83,6 +84,9 @@ export default function TransferToBank() {
 
   const usdc = () => Number(usdcInput()) || 0;
   const overBalance = () => usdc() > usdcAmount() + 1e-9;
+
+  /** NUBAN check-digit candidates for the typed number (OPay's guess). */
+  const candidates = () => likelyBanks(acct(), banks());
 
   if (typeof window !== 'undefined') {
     void refreshBalance();
@@ -254,9 +258,19 @@ export default function TransferToBank() {
                 onInput={(e) => {
                   const digits = e.currentTarget.value.replace(/\D/g, '').slice(0, 10);
                   setAcct(digits);
-                  // OPay surfaces the bank picker the moment the 10th digit
-                  // lands — without it the form just sits there.
-                  if (digits.length === 10 && !bank()) setStep('selectBank');
+                  // A new number invalidates the old pick: keep the chosen
+                  // bank only while the check digit still allows it (the
+                  // stale pick is why a second account never resolved).
+                  const likely = likelyBanks(digits, banks());
+                  if (bank() && digits.length === 10 && !likely.some((b) => b.bank_code === bank()!.bank_code)) {
+                    setBank(undefined);
+                  }
+                  // OPay's moves at the 10th digit: one candidate picks
+                  // itself; none at all opens the full picker.
+                  if (digits.length === 10 && !bank()) {
+                    if (likely.length === 1) setBank(likely[0]);
+                    else if (likely.length === 0) setStep('selectBank');
+                  }
                 }}
               />
               <button
@@ -267,6 +281,21 @@ export default function TransferToBank() {
                 {bank()?.name ?? 'Select Bank'}
                 <span class="ob__chev">›</span>
               </button>
+              {/* reco_bank_list: the check-digit candidates ride under the
+                  form; tap one and the name enquiry fires. */}
+              <Show when={acct().length === 10 && !bank() && candidates().length > 1}>
+                <div class="ob__reco">
+                  <p class="ob__reco-cap">Likely banks for this number</p>
+                  <For each={candidates()}>
+                    {(b) => (
+                      <button class="ob__reco-row" type="button" onClick={() => setBank(b)}>
+                        <BankLogo code={b.bank_code} />
+                        <span class="ob__bank-name">{b.name}</span>
+                      </button>
+                    )}
+                  </For>
+                </div>
+              </Show>
               <Show when={resolving()}>
                 <p class="ob__resolving">Confirming account name…</p>
               </Show>
