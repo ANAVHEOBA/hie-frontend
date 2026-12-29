@@ -204,9 +204,18 @@ export default function SecurityGate() {
               <button class="gate__bar-btn" type="button" onClick={logout}>
                 Logout
               </button>
+              <button
+                class="gate__bar-btn"
+                type="button"
+                onClick={() =>
+                  setError('Unlock with your PIN or Face ID — or log out and sign in again.')
+                }
+              >
+                Help
+              </button>
             </div>
             <span class="gate__avatar" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor">
+              <svg viewBox="0 0 24 24" width="38" height="38" fill="currentColor">
                 <circle cx="12" cy="7" r="3.4" />
                 <path d="M4.6 19.4a7.4 7.4 0 0 1 14.8 0Z" />
               </svg>
