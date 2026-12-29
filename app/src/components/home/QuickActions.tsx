@@ -3,7 +3,6 @@ import { useNavigate } from '@solidjs/router';
 import Sheet from '../Sheet';
 import TopUpSheet from './TopUpSheet';
 import BankTransferSheet from '../deposit/BankTransferSheet';
-import SendSheet from '../send/SendSheet';
 import { kyc, setKycSheetOpen } from '../../lib/kyc';
 import { PhIcon, type IconName } from './icons';
 import './actions.css';
@@ -44,7 +43,6 @@ export default function QuickActions() {
   // chooser page (Spenda's Transfer screen), "withdraw" deep-links into the
   // bank rail sheet directly.
   const navigate = useNavigate();
-  const [sendOpen, setSendOpen] = createSignal(false);
   const close = () => setSheetOpen(false);
 
   const handlers: Record<string, (() => void) | undefined> = {
@@ -60,7 +58,7 @@ export default function QuickActions() {
     withdraw: () => {
       close();
       if (kyc() && !kyc()?.verified) setKycSheetOpen(true);
-      else setSendOpen(true);
+      else navigate(withBase('/send/bank'));
     },
   };
 
@@ -157,7 +155,6 @@ export default function QuickActions() {
 
       <TopUpSheet open={topUpOpen()} onClose={() => setTopUpOpen(false)} />
       <BankTransferSheet open={bankOpen()} onClose={() => setBankOpen(false)} />
-      <SendSheet open={sendOpen()} scope="bank" onClose={() => setSendOpen(false)} />
     </section>
   );
 }

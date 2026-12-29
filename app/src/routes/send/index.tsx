@@ -1,8 +1,9 @@
 import { Title } from '@solidjs/meta';
 import { createSignal } from 'solid-js';
-import { PhIcon } from '../components/home/icons';
-import SendSheet, { type SendScope } from '../components/send/SendSheet';
-import { withBase } from '../lib/base';
+import { useNavigate } from '@solidjs/router';
+import { PhIcon } from '../../components/home/icons';
+import SendSheet, { type SendScope } from '../../components/send/SendSheet';
+import { withBase } from '../../lib/base';
 import './send.css';
 
 // The Send page — Spenda's Transfer screen verbatim: back arrow, centered
@@ -40,6 +41,7 @@ const RAILS: {
 ];
 
 export default function Send() {
+  const navigate = useNavigate();
   const [scope, setScope] = createSignal<SendScope>('user');
   const [open, setOpen] = createSignal(false);
 
@@ -59,8 +61,13 @@ export default function Send() {
             class="send__card"
             type="button"
             onClick={() => {
-              setScope(rail.scope);
-              setOpen(true);
+              // The bank rail is a full page (OPay's flow); the others open
+              // their rail sheet until their pages land.
+              if (rail.scope === 'bank') navigate(withBase('/send/bank'));
+              else {
+                setScope(rail.scope);
+                setOpen(true);
+              }
             }}
           >
             <span class="send__icon">
