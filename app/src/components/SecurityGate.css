@@ -73,3 +73,48 @@
   font: 600 15px/20px 'Satoshi', system-ui, sans-serif;
   cursor: pointer;
 }
+.gate__faceid {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  margin: 60px auto 0;
+  border-radius: 26px;
+  background: var(--surface-2);
+  color: var(--positive);
+}
+.gate__title {
+  margin: 22px 0 0;
+  font: 750 26px/32px 'Satoshi', system-ui, sans-serif;
+  color: var(--text);
+  text-align: center;
+}
+.gate__caption {
+  margin: 10px auto 0;
+  max-width: 300px;
+  font: 450 14px/20px 'Satoshi', system-ui, sans-serif;
+  color: var(--text-2);
+  text-align: center;
+}
+.gate__cta {
+  margin-top: 30px;
+  width: 100%;
+  height: 48px;
+  border: 0;
+  border-radius: 30px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 650 16px/22px 'Satoshi', system-ui, sans-serif;
+  cursor: pointer;
+}
+.gate__cta:disabled {
+  opacity: 0.5;
+}
+.gate__skip {
+  margin: 14px auto 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  font: 550 14px/20px 'Satoshi', system-ui, sans-serif;
+  cursor: pointer;
+}

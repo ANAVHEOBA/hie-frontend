@@ -99,6 +99,14 @@ export async function addDevicePasskey(): Promise<void> {
           type: 'public-key' as const,
           id: toBuffer(entry.id),
         })),
+        // This enrollment exists to bind THIS phone's Face ID — platform
+        // only, so iOS never shows the QR / security-key hand-off here.
+        authenticatorSelection: {
+          ...(publicKey.authenticatorSelection as object | undefined),
+          authenticatorAttachment: 'platform',
+          residentKey: 'required',
+          userVerification: 'required',
+        },
       } as PublicKeyCredentialCreationOptions,
     })) as PublicKeyCredential | null;
   } catch (error) {

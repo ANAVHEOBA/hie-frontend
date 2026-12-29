@@ -68,6 +68,15 @@ export async function createPasskey(): Promise<void> {
         excludeCredentials: publicKey.excludeCredentials?.map(
           (entry: { id: string }) => ({ ...entry, id: toBuffer(entry.id) }),
         ),
+        // Pin creation to this device's own authenticator (Face ID /
+        // Touch ID). Without this, iOS offers "another device" — the QR
+        // and security-key sheet — which is never what signup means.
+        authenticatorSelection: {
+          ...(publicKey.authenticatorSelection as object | undefined),
+          authenticatorAttachment: 'platform',
+          residentKey: 'required',
+          userVerification: 'required',
+        },
       },
     })) as PublicKeyCredential | null;
   } catch (error) {
