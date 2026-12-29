@@ -30,6 +30,7 @@ export type OfframpState =
   | 'processing'
   | 'completed'
   | 'failed'
+  | 'refunded'
   | 'expired'
   | 'unknown';
 
@@ -47,6 +48,8 @@ export type OfframpOrder = {
   account_name: string;
   tx_hash: string | null;
   deposit_tx_hash: string | null;
+  /** Where the user's own USDC is, whatever the bank side says. */
+  deposit_state: 'unsent' | 'sending' | 'sent';
   created_at_unix: number;
   expires_at_unix: number | null;
   completed_at_unix: number | null;
@@ -69,6 +72,11 @@ const ERRORS: Record<string, string> = {
   linq_unavailable: 'Withdrawals are not available right now.',
   linq_provider_unavailable: 'The withdrawal service is busy — try again in a moment.',
   linq_rate_limited: 'Too many attempts — wait a minute and try again.',
+  wallet_not_linked: 'Set up your wallet before you pay.',
+  offramp_send_unavailable: 'Withdrawals are not available right now.',
+  offramp_send_rejected: "Your wallet didn't approve this transfer.",
+  offramp_not_sendable: 'This transfer expired. Start it again.',
+  stellar_mainnet_unavailable: 'The network is busy — try again in a moment.',
   pin_not_set: 'Set a payment PIN first.',
   pin_locked: 'Too many wrong PINs — locked for 15 minutes.',
   incorrect_pin: 'Incorrect PIN. Try again.',
@@ -186,21 +194,49 @@ export async function authorizeOfframp(input: {
   );
 }
 
+export type PreparedPayment = {
+  order: OfframpOrder;
+  publicKey: { challenge: string; allowCredentials?: { id: string }[] };
+};
+
 /**
- * Step 2 with Spenda's transaction PIN instead of a passkey. A wrong PIN
- * is verified before the authorization is consumed server-side, so the
- * same authorization_id can be retried with the corrected digits.
+ * Creates the order and the exact transfer the passkey will approve. Moves
+ * no money, so it can run while the user is still reading the review.
  */
-export async function confirmOfframpWithPin(
-  authorizationId: string,
-  pin: string,
-): Promise<OfframpOrder> {
+export async function preparePayment(input: {
+  amountStablecoin: number;
+  beneficiaryId: string;
+}): Promise<PreparedPayment> {
   return parse(
-    await post('/offramp/orders', {
-      authorization_id: authorizationId,
-      pin,
+    await post('/offramp/orders/prepare', {
+      amount_stablecoin: input.amountStablecoin,
+      beneficiary_id: input.beneficiaryId,
+      idempotency_key: crypto.randomUUID(),
     }),
   );
+}
+
+/**
+ * Sends a prepared payment with the passkey's approval. Throws an
+ * OfframpApiError with a `code` only when the server says no money moved.
+ * Anything less certain comes back as an order that isn't `sent` yet.
+ */
+export async function sendPayment(
+  order: OfframpOrder,
+  credential: Record<string, unknown>,
+): Promise<OfframpOrder> {
+  try {
+    return await parse<OfframpOrder>(await post(`/offramp/orders/${order.id}/send`, { credential }));
+  } catch (error) {
+    if (error instanceof OfframpApiError && error.code && error.code !== 'registration_failed') {
+      throw error;
+    }
+    // The answer got lost, which says nothing about the money: look.
+    return getOfframp(order.id).then(
+      (seen) => (seen.deposit_state === 'unsent' ? { ...seen, deposit_state: 'sending' } : seen),
+      () => ({ ...order, deposit_state: 'sending' }),
+    );
+  }
 }
 
 export async function getOfframp(id: string): Promise<OfframpOrder> {

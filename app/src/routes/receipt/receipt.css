@@ -1,0 +1,162 @@
+/* Receipt — Spenda's torn ticket. The ticket stays paper-white in either
+   theme, like theirs; the page around it follows the app. */
+
+.rc {
+  --rc-font: 'Satoshi', 'Roboto', system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px
+    calc(108px + env(safe-area-inset-bottom, 0px));
+  font-family: var(--rc-font);
+}
+.rc__bar {
+  display: grid;
+  grid-template-columns: 56px 1fr 56px;
+  align-items: center;
+  height: 44px;
+}
+.rc__back,
+.rc__done {
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 700 15px/20px var(--rc-font);
+  cursor: pointer;
+}
+.rc__back {
+  font-size: 28px;
+  text-align: left;
+}
+.rc__done {
+  text-align: right;
+}
+.rc__title {
+  margin: 0;
+  font: 700 17px/22px var(--rc-font);
+  text-align: center;
+}
+.rc__wait {
+  margin: 30vh 0 0;
+  color: var(--text-2);
+  font: 500 14px/20px var(--rc-font);
+  text-align: center;
+}
+
+.rc__ticket {
+  /* Torn teeth cut from the top and bottom edges. */
+  --tooth: 14px;
+  margin-top: 20px;
+  padding: 34px 20px 30px;
+  background: #fefefe;
+  color: #010100;
+  -webkit-mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--tooth) 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 51% repeat-x;
+  mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--tooth) 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 51% repeat-x;
+  text-align: center;
+  animation: rc-in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes rc-in {
+  from {
+    transform: translateY(-18px);
+    opacity: 0;
+  }
+}
+.rc__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 18px;
+  font: 900 19px/26px var(--rc-font);
+}
+.rc__to {
+  margin: 0;
+  color: #444443;
+  font: 700 15px/20px var(--rc-font);
+  overflow-wrap: anywhere;
+}
+.rc__amount {
+  margin: 6px 0 12px;
+  font: 900 32px/40px var(--rc-font);
+}
+.rc__badge {
+  display: inline-block;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font: 700 12px/18px var(--rc-font);
+}
+.rc__badge--done {
+  background: #d0e1bd;
+  color: #385717;
+}
+.rc__badge--pending {
+  background: #ffd1b0;
+  color: #8c3b00;
+}
+.rc__badge--neutral {
+  background: #dadad9;
+  color: #272726;
+}
+.rc__time {
+  margin: 10px 0 20px;
+  color: #565655;
+  font: 500 13px/18px var(--rc-font);
+}
+.rc__rows {
+  margin: 0;
+}
+.rc__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px dotted #c4c4c3;
+  font: 500 13px/18px var(--rc-font);
+}
+.rc__row dt {
+  flex: none;
+  color: #565655;
+}
+.rc__row dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.rc__note {
+  margin: 16px 8px 0;
+  color: var(--text-2);
+  font: 500 13px/19px var(--rc-font);
+  text-align: center;
+}
+.rc__note--error {
+  color: var(--negative);
+}
+.rc__foot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 22px;
+}
+.rc__foot button {
+  height: 48px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: var(--ring);
+  color: var(--text);
+  font: 700 14px/20px var(--rc-font);
+  cursor: pointer;
+}
+.rc__foot button:disabled {
+  opacity: 0.5;
+}

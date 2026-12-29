@@ -7,22 +7,20 @@ import { PhIcon, type IconName } from '../../components/home/icons';
 import { kyc, setKycSheetOpen } from '../../lib/kyc';
 import { refreshBalance, usdcAmount } from '../../lib/balance';
 import { refreshActivity } from '../../lib/activity';
-import { PasskeyCancelled, addDevicePasskey } from '../../lib/webauthn';
-import { hasLocalPasskey } from '../../lib/passkeyDevice';
-import PinSheet from '../../components/send/PinSheet';
-import { pinStatus, refreshPinStatus, savePin } from '../../lib/pin';
+import { PasskeyCancelled, signChallenge } from '../../lib/webauthn';
+import { naira } from '../../lib/receipt';
 import {
   OfframpApiError,
-  authorizeOfframp,
-  confirmOfframpWithPin,
   createBeneficiary,
-  createOfframpOrder,
   listBanks,
   listBeneficiaries,
+  preparePayment,
   quoteOfframp,
+  sendPayment,
   type Bank,
   type Beneficiary,
   type OfframpOrder,
+  type PreparedPayment,
 } from '../../lib/offramp';
 import { withBase } from '../../lib/base';
 import { likelyBanks } from '../../lib/nuban';
@@ -41,11 +39,18 @@ import './bank.css';
 //   amount     payee header · amount card with the magnitude tag
 //              ("Hundreds") + quick chips · Remark (optional) ·
 //              Category ("Only visible to you") with the full sheet
-//   cashier    big amount · Bank/Account/Name/Amount/Fee rows ·
-//              Payment Method card (balance, allocation line) · Pay
-//              (OPay's Face ID moment = our passkey ceremony)
-//   done       green check, credited-within note, action grid
-type Step = 'home' | 'selectBank' | 'amount' | 'done';
+//   cashier    big amount · Bank/Account/Name/Amount rows · Payment Method
+//              card (balance, allocation line) · Pay. The order is prepared
+//              while this is being read, so Pay opens the passkey at once.
+//   outcome    Spenda's "Transfer sent" pop-up: View Receipt · Done
+type Step = 'home' | 'selectBank' | 'amount';
+
+/** Orders are good for 10 minutes; start again a little before that. */
+const PREPARED_FOR_MS = 8 * 60_000;
+
+type Outcome =
+  | { kind: 'sent' | 'checking'; order: OfframpOrder }
+  | { kind: 'failed'; reason: string };
 
 const ngn = (value: number) =>
   `₦${value.toLocaleString('en-NG', { maximumFractionDigits: 0 })}`;
@@ -103,6 +108,7 @@ export default function TransferToBank() {
   const [step, setStep] = createSignal<Step>('home');
   const [message, setMessage] = createSignal('');
   const [busy, setBusy] = createSignal(false);
+  const [sending, setSending] = createSignal(false);
 
   const [saved, setSaved] = createSignal<Beneficiary[] | undefined>(undefined);
   const [banks, setBanks] = createSignal<Bank[]>([]);
@@ -121,7 +127,8 @@ export default function TransferToBank() {
   const [remark, setRemark] = createSignal('');
   const [category, setCategory] = createSignal('');
   const [quote, setQuote] = createSignal<{ ngn: number; rate: number } | undefined>(undefined);
-  const [order, setOrder] = createSignal<OfframpOrder | undefined>(undefined);
+  const [prepared, setPrepared] = createSignal<PreparedPayment | undefined>(undefined);
+  const [outcome, setOutcome] = createSignal<Outcome | undefined>(undefined);
 
   const usdc = () => Number(usdcInput()) || 0;
   const overBalance = () => usdc() > usdcAmount() + 1e-9;
@@ -225,149 +232,104 @@ export default function TransferToBank() {
     setStep('amount');
   }
 
-  const [enrolling, setEnrolling] = createSignal(false);
-
-  // Spenda's transaction PIN: the floor that works on any device.
-  const [pinOpen, setPinOpen] = createSignal(false);
-  const [pinMode, setPinMode] = createSignal<'setup' | 'enter'>('enter');
-  const [pinError, setPinError] = createSignal('');
-  const [pinBusy, setPinBusy] = createSignal(false);
-  // A wrong PIN does not burn the authorization server-side, so retries
-  // reuse the same one instead of re-authorizing.
-  let pinAuthorizationId: string | undefined;
-
-  async function openPinFlow() {
-    if (busy() || pinBusy()) return;
-    if (!pinStatus()) await refreshPinStatus();
-    setPinMode(pinStatus()?.set ? 'enter' : 'setup');
-    setPinError('');
-    setPinOpen(true);
+  /** ID comes first. The sheet for it lives on the home screen. */
+  function askForKyc() {
+    setCashierOpen(false);
+    setKycSheetOpen(true);
+    navigate(withBase('/'));
   }
 
-  async function handlePin(pin: string) {
-    if (pinBusy()) return;
-    setPinBusy(true);
-    setPinError('');
-    try {
-      if (pinMode() === 'setup') {
-        const problem = await savePin(pin);
-        if (problem) {
-          setPinError(problem);
-          return;
-        }
-        setPinMode('enter');
-      }
-      await payWithPin(pin);
-    } finally {
-      setPinBusy(false);
-    }
-  }
+  let prepareSeq = 0;
+  let preparedFor = '';
+  let preparedAt = 0;
 
-  async function payWithPin(pin: string) {
+  const paymentKey = () => `${payee()?.id}:${usdc()}`;
+  const preparedIsFresh = () =>
+    preparedFor === paymentKey() && Date.now() - preparedAt < PREPARED_FOR_MS;
+
+  /** Gets the order and passkey request ready. No money moves here. */
+  async function prepare() {
     const to = payee();
     if (!to) return;
-    if (kyc() && !kyc()?.verified) {
-      setPinOpen(false);
-      setCashierOpen(false);
-      setKycSheetOpen(true);
-      return;
-    }
+    const seq = ++prepareSeq;
+    const key = paymentKey();
+    setPrepared(undefined);
+    setMessage('');
     try {
-      if (!pinAuthorizationId) {
-        const authorized = await authorizeOfframp({
-          amountStablecoin: usdc(),
-          beneficiaryId: to.id,
-          idempotencyKey: crypto.randomUUID(),
-        });
-        pinAuthorizationId = authorized.authorization_id;
-      }
-      const created = await confirmOfframpWithPin(pinAuthorizationId, pin);
-      pinAuthorizationId = undefined;
-      setOrder(created);
-      setPinOpen(false);
-      setCashierOpen(false);
-      setStep('done');
-      void refreshBalance();
-      void refreshActivity();
+      const next = await preparePayment({ amountStablecoin: usdc(), beneficiaryId: to.id });
+      if (seq !== prepareSeq) return;
+      preparedFor = key;
+      preparedAt = Date.now();
+      setPrepared(next);
     } catch (error) {
-      if (error instanceof OfframpApiError) {
-        if (error.code === 'incorrect_pin') {
-          const left = Number(error.detail);
-          setPinError(
-            Number.isFinite(left) && left > 0
-              ? `Incorrect PIN. Try again — ${left} attempts left.`
-              : 'Incorrect PIN. Try again.',
-          );
-          return;
-        }
-        if (error.code === 'payment_auth_invalid') pinAuthorizationId = undefined;
-        if (error.message === 'kyc') {
-          setPinOpen(false);
-          setCashierOpen(false);
-          setKycSheetOpen(true);
-          return;
-        }
-      }
-      setPinOpen(false);
-      setMessage(error instanceof Error ? error.message : 'Something went wrong. Try again.');
+      if (seq !== prepareSeq) return;
+      const text = error instanceof Error ? error.message : 'Something went wrong. Try again.';
+      if (text === 'kyc') askForKyc();
+      else setMessage(text);
     }
   }
 
-  /** Enroll a passkey on this device so Face ID fires locally. */
-  async function enrollThisDevice() {
-    if (enrolling()) return;
-    setEnrolling(true);
-    setMessage('');
-    try {
-      await addDevicePasskey();
-      setMessage('This device is set up — tap Pay to use your passkey.');
-    } catch (error) {
-      if (error instanceof PasskeyCancelled) {
-        setMessage('Setup cancelled — nothing changed.');
-      } else {
-        setMessage(error instanceof Error ? error.message : 'Passkey setup failed.');
-      }
-    } finally {
-      setEnrolling(false);
+  function openCashier() {
+    if (kyc() && !kyc()?.verified) {
+      askForKyc();
+      return;
     }
+    setMessage('');
+    setCashierOpen(true);
+    if (!prepared() || !preparedIsFresh()) void prepare();
   }
 
   async function pay() {
-    const to = payee();
-    if (!to || busy()) return;
-    if (kyc() && !kyc()?.verified) {
-      setCashierOpen(false);
-      setKycSheetOpen(true);
+    if (busy()) return;
+    const ready = prepared();
+    if (!ready) {
+      if (message()) void prepare(); // "Try again" after a failed prepare
+      return;
+    }
+    if (!preparedIsFresh()) {
+      await prepare();
+      if (prepared()) setMessage('The rate was refreshed. Check it and tap Pay again.');
       return;
     }
     setBusy(true);
+    setSending(false);
     setMessage('');
     try {
-      const created = await createOfframpOrder({
-        amountStablecoin: usdc(),
-        beneficiaryId: to.id,
-        idempotencyKey: crypto.randomUUID(),
-      });
-      setOrder(created);
+      const credential = await signChallenge(ready.publicKey);
+      setSending(true);
+      const order = await sendPayment(ready.order, credential);
+      setOutcome({ kind: order.deposit_state === 'sent' ? 'sent' : 'checking', order });
+      setPrepared(undefined);
       setCashierOpen(false);
-      setStep('done');
-      void refreshBalance();
-      void refreshActivity();
     } catch (error) {
       if (error instanceof PasskeyCancelled) {
-        setMessage('Confirmation cancelled — nothing was sent.');
+        setMessage(
+          'Cancelled. Nothing was sent. Paying needs the passkey you created your wallet with.',
+        );
+      } else if (error instanceof OfframpApiError) {
+        setPrepared(undefined);
+        setCashierOpen(false);
+        setOutcome({ kind: 'failed', reason: error.message });
       } else {
-        const text = error instanceof Error ? error.message : 'Something went wrong. Try again.';
-        if (text === 'kyc') {
-          setCashierOpen(false);
-          setKycSheetOpen(true);
-        } else {
-          setMessage(text);
-        }
+        setMessage(error instanceof Error ? error.message : 'Something went wrong. Try again.');
       }
     } finally {
       setBusy(false);
+      setSending(false);
+      void refreshBalance();
+      void refreshActivity();
     }
+  }
+
+  function closeOutcome() {
+    if (outcome()?.kind === 'failed') setOutcome(undefined);
+    else leave();
+  }
+
+  /** Leaves the finished payment, for home or its receipt. */
+  function leave(receiptId?: string) {
+    setOutcome(undefined);
+    navigate(withBase(receiptId ? `/receipt/${receiptId}` : '/'));
   }
 
   function back() {
@@ -695,56 +657,17 @@ export default function TransferToBank() {
                 {(MIN_NGN / (quote()?.rate || 1)).toFixed(2)} USDC right now.
               </p>
             </Show>
-            <Show when={message()}>
+            <Show when={message() && !cashierOpen()}>
               <p class="ob__error">{message()}</p>
             </Show>
             <button
               class="ob__confirm"
               type="button"
               disabled={!(usdc() > 0) || overBalance() || belowMin() || busy()}
-              onClick={() => setCashierOpen(true)}
+              onClick={() => openCashier()}
             >
               Confirm
             </button>
-          </Match>
-
-          {/* ---- Done (IMG_1174) ---- */}
-          <Match when={step() === 'done'}>
-            <div class="ob__success">
-              <a class="ob__history ob__success-done" href={withBase('/')}>
-                Done
-              </a>
-              <span class="ob__done-check ob__done-check--big">✓</span>
-              <p class="ob__done-title">Withdrawal placed</p>
-              <p class="ob__success-amount">{order()?.amount_stablecoin} USDC</p>
-              <div class="ob__success-note">
-                {order()?.account_name} · {order()?.bank_name} receives ≈{' '}
-                {order()?.amount_ngn ? ngn(Number(order()!.amount_ngn)) : 'the naira'} once the
-                wallet payment settles, subject to confirmation by the bank.
-              </div>
-              <div class="ob__success-grid">
-                <button
-                  class="ob__success-action"
-                  type="button"
-                  onClick={() => navigate(withBase('/activity'))}
-                >
-                  <span class="ob__success-ic">
-                    <PhIcon name="receipt" size={18} />
-                  </span>
-                  View Details
-                </button>
-                <button
-                  class="ob__success-action"
-                  type="button"
-                  onClick={() => navigate(withBase('/'))}
-                >
-                  <span class="ob__success-ic">
-                    <PhIcon name="plus" size={18} />
-                  </span>
-                  Add Money
-                </button>
-              </div>
-            </div>
           </Match>
         </Switch>
 
@@ -849,14 +772,6 @@ export default function TransferToBank() {
           <div class="ob__cashier">
             <div class="ob__cashier-top">
               <span class="ob__cashier-hint">Secured by your passkey</span>
-              <button
-                class="ob__pin-link"
-                type="button"
-                disabled={busy()}
-                onClick={() => void openPinFlow()}
-              >
-                Use Payment PIN
-              </button>
             </div>
             <p class="ob__cashier-amount">{usdc().toFixed(2)} USDC</p>
             {/* OPay's Face ID moment (IMG_1173): while the passkey ceremony
@@ -864,7 +779,9 @@ export default function TransferToBank() {
             <Show when={busy()}>
               <div class="ob__authwait">
                 <span class="ob__authwait-ring" />
-                <p class="ob__authwait-text">Confirm with your passkey…</p>
+                <p class="ob__authwait-text">
+                  {sending() ? 'Sending your money…' : 'Confirm with your passkey…'}
+                </p>
               </div>
             </Show>
             <div class="ob__cashier-card">
@@ -887,7 +804,11 @@ export default function TransferToBank() {
               </div>
               <div class="ob__crow">
                 <span class="ob__clabel">They receive</span>
-                <span class="ob__cvalue">{quote() ? `≈ ${ngn(quote()!.ngn)}` : '—'}</span>
+                <span class="ob__cvalue">{prepared()
+                    ? naira(prepared()!.order.amount_ngn)
+                    : quote()
+                      ? `≈ ${ngn(quote()!.ngn)}`
+                      : '—'}</span>
               </div>
               <div class="ob__crow">
                 <span class="ob__clabel">Rate</span>
@@ -915,38 +836,95 @@ export default function TransferToBank() {
             <button
               class="ob__confirm ob__confirm--sheet"
               type="button"
-              disabled={busy() || !payee()}
+              disabled={busy() || (!prepared() && !message())}
               onClick={() => void pay()}
             >
-              {busy() ? 'Waiting for passkey…' : 'Pay'}
+              {sending()
+                ? 'Sending…'
+                : busy()
+                  ? 'Waiting for passkey…'
+                  : prepared()
+                    ? 'Pay'
+                    : message()
+                      ? 'Try again'
+                      : 'Getting ready…'}
             </button>
-            {/* Ult's new-device step, in the cashier: only while this
-                device holds no passkey (otherwise Face ID already fires). */}
-            <Show when={!hasLocalPasskey()}>
-              <button
-                class="ob__addkey"
-                type="button"
-                disabled={busy() || enrolling()}
-                onClick={() => void enrollThisDevice()}
-              >
-                {enrolling() ? 'Waiting for passkey…' : 'Set up passkey on this device'}
-              </button>
-            </Show>
           </div>
         </Sheet>
 
-        {/* Spenda's PIN pad: create -> confirm on first use, then
-            "Enter PIN to confirm" on every payment. */}
-        <PinSheet
-          open={pinOpen()}
-          mode={pinMode()}
-          busy={pinBusy()}
-          error={pinError()}
-          onClose={() => setPinOpen(false)}
-          onPin={(pin) => void handlePin(pin)}
-        />
+        {/* ---- Spenda's outcome pop-up ---- */}
+        <Sheet open={Boolean(outcome())} onClose={() => closeOutcome()}>
+          <Show when={outcome()}>
+            {(result) => (
+              <div class="ob__outcome" role="status">
+                <OutcomeMark kind={result().kind} />
+                <p class="ob__outcome-title">{OUTCOME_TITLES[result().kind]}</p>
+                <p class="ob__outcome-text">{outcomeText(result())}</p>
+                <div class="ob__outcome-actions">
+                  <Show
+                    when={placedOrder(result())}
+                    fallback={
+                      <button class="ob__continue" type="button" onClick={() => closeOutcome()}>
+                        OK
+                      </button>
+                    }
+                  >
+                    {(placed) => (
+                      <>
+                        <button
+                          class="ob__recheck"
+                          type="button"
+                          onClick={() => leave(placed().id)}
+                        >
+                          View Receipt
+                        </button>
+                        <button class="ob__continue" type="button" onClick={() => leave()}>
+                          Done
+                        </button>
+                      </>
+                    )}
+                  </Show>
+                </div>
+              </div>
+            )}
+          </Show>
+        </Sheet>
       </div>
     </main>
+  );
+}
+
+const OUTCOME_TITLES: Record<Outcome['kind'], string> = {
+  sent: 'Transfer sent',
+  checking: 'Checking your transfer',
+  failed: 'Transfer failed',
+};
+
+const placedOrder = (result: Outcome) => (result.kind === 'failed' ? undefined : result.order);
+
+function outcomeText(result: Outcome): string {
+  if (result.kind === 'failed') return `${result.reason} No money left your wallet.`;
+  if (result.kind === 'checking') {
+    return "The network hasn't answered yet. Don't send it again. The receipt will show what happened.";
+  }
+  return `${naira(result.order.amount_ngn)} is on its way to ${result.order.account_name}.`;
+}
+
+/** Tick, clock or cross, drawn stroke by stroke. */
+function OutcomeMark(props: { kind: Outcome['kind'] }) {
+  return (
+    <svg class={`ob__mark ob__mark--${props.kind}`} viewBox="0 0 72 72" aria-hidden="true">
+      <circle cx="36" cy="36" r="36" />
+      <path
+        d={
+          props.kind === 'sent'
+            ? 'M22 37.5 32 47 51 27'
+            : props.kind === 'failed'
+              ? 'M26 26 46 46M46 26 26 46'
+              : 'M36 22v15l10 6'
+        }
+      />
+    </svg>
   );
 }
 

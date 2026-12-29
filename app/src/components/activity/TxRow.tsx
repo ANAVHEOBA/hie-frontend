@@ -1,5 +1,7 @@
 import { For, Show, createSignal } from 'solid-js';
+import { useNavigate } from '@solidjs/router';
 import Sheet from '../Sheet';
+import { withBase } from '../../lib/base';
 import { PhIcon, type IconName } from '../home/icons';
 import type { Tx } from '../../lib/activity';
 import './tx.css';
@@ -36,11 +38,17 @@ const when = (unix: number) =>
   });
 
 export function TxRow(props: { tx: Tx }) {
+  const navigate = useNavigate();
   const [open, setOpen] = createSignal(false);
+
+  function show() {
+    if (props.tx.receiptId) navigate(withBase(`/receipt/${props.tx.receiptId}`));
+    else setOpen(true);
+  }
 
   return (
     <>
-      <button class="tx" type="button" onClick={() => setOpen(true)}>
+      <button class="tx" type="button" onClick={() => show()}>
         <span class={`tx__icon tx__icon--${props.tx.sign === '+' ? 'in' : 'out'}`}>
           <PhIcon name={ICONS[props.tx.kind]} size={18} />
         </span>

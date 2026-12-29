@@ -7,6 +7,7 @@
 // (Spenda's refreshPostTransactionHomeData move).
 
 import { createSignal } from 'solid-js';
+import { badgeOf } from './receipt';
 
 export type TxState = 'pending' | 'done' | 'failed';
 
@@ -24,6 +25,8 @@ export type Tx = {
   timeUnix: number;
   /** Details-sheet rows (Spenda's TransactionDetails meta). */
   meta: { label: string; value: string }[];
+  /** Withdrawals open their live receipt instead of the details sheet. */
+  receiptId?: string;
 };
 
 const CACHE_KEY = 'hie-activity';
@@ -83,15 +86,13 @@ function fromOnramp(order: any): Tx {
   };
 }
 
+/** Reviews the user backed out of are not activity: nothing was sent. */
+const wasSent = (order: any) =>
+  order.deposit_state !== 'unsent' || ['completed', 'failed', 'refunded'].includes(order.state);
+
 function fromOfframp(order: any): Tx {
-  const status = String(order.status ?? '').toLowerCase();
-  const expired = Boolean(order.expired);
-  const state: TxState = status.includes('complet')
-    ? 'done'
-    : status.includes('fail') || expired
-      ? 'failed'
-      : 'pending';
-  const sub = state === 'done' ? 'Successful' : state === 'failed' ? (expired ? 'Expired' : 'Failed') : 'Processing';
+  const { text: sub, tone } = badgeOf(order);
+  const state: TxState = tone === 'done' ? 'done' : tone === 'pending' ? 'pending' : 'failed';
   const meta: Tx['meta'] = [];
   if (order.amount_ngn) meta.push({ label: 'You receive', value: `₦${Number(order.amount_ngn).toLocaleString()}` });
   if (order.rate) meta.push({ label: 'Rate', value: `₦${Math.round(Number(order.rate)).toLocaleString()}/$1` });
@@ -102,6 +103,7 @@ function fromOfframp(order: any): Tx {
   return {
     id: `off-${order.id}`,
     kind: 'withdrawal',
+    receiptId: String(order.id),
     title: order.bank_name ? `Withdrawal · ${order.bank_name}` : 'Withdrawal',
     sub,
     state,
@@ -153,7 +155,7 @@ export function refreshActivity(): Promise<void> {
       if (onramp.status !== 'fulfilled' && offramp.status !== 'fulfilled' && cctp.status !== 'fulfilled') return;
       const txs: Tx[] = [
         ...(onramp.status === 'fulfilled' ? (onramp.value as any[]).map(fromOnramp) : []),
-        ...(offramp.status === 'fulfilled' ? (offramp.value as any[]).map(fromOfframp) : []),
+        ...(offramp.status === 'fulfilled' ? (offramp.value as any[]).filter(wasSent).map(fromOfframp) : []),
         ...(cctp.status === 'fulfilled' ? ((cctp.value as any).deposits as any[]).map(fromCctp) : []),
       ].sort((a, b) => b.timeUnix - a.timeUnix);
       setActivity(txs);

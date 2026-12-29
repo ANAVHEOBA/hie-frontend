@@ -11,8 +11,11 @@
    h32, review card r11 inside the r12 sheet with 94dp-min label tabs and
    dashed dividers on the 20/21dp rhythm, tab pills 12sp, names 20sp bold. */
 
-.ob {
+/* On the root, because the sheets are portaled outside .ob. */
+:root {
   --ob-font: 'Satoshi', 'Roboto', system-ui, sans-serif;
+}
+.ob {
   min-height: 100dvh;
   background: var(--bg);
   color: var(--text);
@@ -754,19 +757,6 @@
   font: 550 13px/18px var(--ob-font);
   color: var(--text-2);
 }
-/* OPay's top-right cashier affordance (IMG_1172), ours opens Spenda's pad. */
-.ob__pin-link {
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  font: 650 13px/18px var(--ob-font);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-.ob__pin-link:disabled {
-  opacity: 0.5;
-}
 .ob__cashier-amount {
   margin: 10px 0 18px;
   font: 800 32px/38px var(--ob-font);
@@ -867,99 +857,67 @@
   color: var(--text-2);
 }
 
-.ob__addkey {
-  display: block;
-  width: 100%;
-  margin-top: 14px;
-  padding: 4px 0;
-  border: 0;
-  background: transparent;
-  color: var(--text-2);
-  font: 550 13px/18px var(--ob-font);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-.ob__addkey:disabled {
-  opacity: 0.5;
-}
 
-/* ---- success (IMG_1174) ---- */
-.ob__success {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-top: 8px;
+/* ---- outcome pop-up (Spenda's confirm sheet) ---- */
+.ob__outcome {
+  padding: 18px 8px 8px;
   text-align: center;
 }
-.ob__success-done {
-  align-self: flex-end;
+.ob__mark {
+  width: 72px;
+  height: 72px;
 }
-.ob__done-check {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--surface-3);
-  color: var(--text);
-  font-size: 26px;
-  font-weight: 800;
+.ob__mark circle {
+  fill: var(--positive);
+  transform-origin: center;
+  animation: ob-pop 0.34s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
-.ob__done-check--big {
-  width: 76px;
-  height: 76px;
-  margin-top: 16px;
-  font-size: 34px;
-  background: var(--positive);
-  color: #06241c;
+.ob__mark--checking circle {
+  fill: #f5a623;
 }
-.ob__done-title {
-  margin: 18px 0 0;
-  font: 650 17px/22px var(--ob-font);
+.ob__mark--failed circle {
+  fill: var(--negative);
 }
-.ob__success-amount {
-  margin: 8px 0 0;
-  font: 800 26px/32px var(--ob-font);
+.ob__mark path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 60;
+  animation: ob-draw 0.36s 0.2s ease-out backwards;
 }
-.ob__success-note {
-  margin: 20px 0 0;
-  width: 100%;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: var(--surface);
-  box-shadow: var(--ring);
+@keyframes ob-pop {
+  from {
+    transform: scale(0.4);
+  }
+}
+@keyframes ob-draw {
+  from {
+    stroke-dashoffset: 60;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ob__mark circle,
+  .ob__mark path {
+    animation: none;
+  }
+}
+.ob__outcome-title {
+  margin: 16px 0 0;
+  font: 800 20px/26px var(--ob-font);
+}
+.ob__outcome-text {
+  margin: 8px auto 0;
+  max-width: 320px;
   color: var(--text-2);
-  font: 450 13px/19px var(--ob-font);
-  text-align: center;
+  font: 450 14px/20px var(--ob-font);
 }
-.ob__success-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  width: 100%;
-  margin-top: 16px;
-}
-.ob__success-action {
+.ob__outcome-actions {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 16px 14px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--surface);
-  box-shadow: var(--ring);
-  color: var(--text);
-  font: 600 14px/20px var(--ob-font);
-  cursor: pointer;
+  gap: 12px;
+  margin-top: 24px;
 }
-.ob__success-ic {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--surface-3);
-  color: var(--text);
+.ob__outcome-actions button {
+  flex: 1;
 }
