@@ -1,0 +1,185 @@
+/* Roboto — OPay's UI font (Google Fonts provider on Android). Real woff2
+   from fontsource; weights used by the extracted layouts: 400/500/700. */
+@font-face {
+  font-family: 'Roboto';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/Roboto-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Roboto';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/Roboto-500.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Roboto';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/Roboto-700.woff2') format('woff2');
+}
+
+/* Satoshi — Spenda's actual UI font family (their code references
+   Satoshi-Light/Regular/Medium/Bold/Black; the files ship in the app).
+   Free for commercial use under the Fontshare/ITF license. */
+@font-face {
+  font-family: 'Satoshi';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/fonts/Satoshi-Light.otf') format('opentype');
+}
+
+@font-face {
+  font-family: 'Satoshi';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/Satoshi-Regular.otf') format('opentype');
+}
+
+@font-face {
+  font-family: 'Satoshi';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/Satoshi-Medium.otf') format('opentype');
+}
+
+@font-face {
+  font-family: 'Satoshi';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/Satoshi-Bold.otf') format('opentype');
+}
+
+@font-face {
+  font-family: 'Satoshi';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('/fonts/Satoshi-Black.otf') format('opentype');
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Hie dark ladder — Revolut's extracted surface system (see
+   design/revolut-tokens.css): black page, ash surfaces that lighten as
+   they stack, white text ramp, dark-tuned status inks. Monochrome
+   accent: white on black. */
+:root {
+  color-scheme: dark;
+  --bg: #000;
+  --surface: #161618; /* widgetBackground */
+  --surface-2: #1c1c1e; /* grouped/search */
+  --surface-3: #242426; /* elevated widget / popover */
+  --surface-press: #2c2c2e;
+  --text: #f4f4f4;
+  --text-2: #8f8f92;
+  --text-3: rgb(255 255 255 / 40%);
+  --divider: rgb(255 255 255 / 8%);
+  --ring: inset 0 0 0 1px rgb(255 255 255 / 8%);
+  --positive: #1ac097;
+  --negative: #ff5363;
+  --accent: #fff;
+  --on-accent: #090909;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  font-family: 'Roboto', system-ui, -apple-system, sans-serif;
+  color: var(--text);
+}
+
+/* Responsive app: phones get the OPay-extracted mobile layout; from 900px
+   up each route restyles into a desktop web app (full-width top bar,
+   centered content container) — see the route stylesheets. */
+.app-shell {
+  min-height: 100dvh;
+}
+
+/* Inter — Ult's app font (module_4710: fontFamily "Inter", weights
+   500/600 across the scale). Used by the Ult-copied surfaces. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/inter-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/inter-500.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/inter-600.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/inter-700.woff2') format('woff2');
+}
+
+/* Ult-extracted stroke icons (white template PNGs) — tint with
+   currentColor via mask. Set --uicon to the asset URL. */
+.uicon {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  background: currentColor;
+  mask: var(--uicon) center / contain no-repeat;
+  -webkit-mask: var(--uicon) center / contain no-repeat;
+}
+
+/* Skeleton shimmer — Revolut designs loading; so do we. */
+.shimmer {
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 8%);
+}
+
+.shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgb(255 255 255 / 12%) 50%,
+    transparent 80%
+  );
+  animation: shimmer-sweep 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(100%);
+  }
+}

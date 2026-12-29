@@ -1,0 +1,117 @@
+/* Tier-1 KYC sheet + home nudge. Lives on the dark sheet panel
+   (var(--surface-3)); tokens shared with actions.css. */
+
+.kyc {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 4px 16px 20px;
+}
+
+.kyc__status {
+  margin: 24px 0;
+  text-align: center;
+  font: 500 14px/20px 'Satoshi', system-ui, sans-serif;
+  color: var(--text-2);
+}
+
+.kyc__head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kyc__step {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 8%);
+  font: 600 11px/16px 'Satoshi', system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.kyc__title {
+  margin: 0;
+  font: 700 20px/26px 'Satoshi', system-ui, sans-serif;
+  color: var(--text);
+}
+
+.kyc__sub {
+  margin: 0;
+  font: 500 13px/18px 'Satoshi', system-ui, sans-serif;
+  color: var(--text-2);
+}
+
+.kyc__form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kyc__input {
+  padding: 14px 16px;
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 12px;
+  background: var(--surface-2);
+  font: 500 15px/20px 'Satoshi', system-ui, sans-serif;
+  color: var(--text);
+}
+
+.kyc__input::placeholder {
+  color: var(--text-2);
+}
+
+.kyc__input:focus {
+  outline: none;
+  border-color: rgb(255 255 255 / 35%);
+}
+
+.kyc__input--nin {
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+
+.kyc__cta {
+  margin-top: 4px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  font: 700 15px/20px 'Satoshi', system-ui, sans-serif;
+  color: #000;
+  cursor: pointer;
+}
+
+.kyc__cta:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.kyc__done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 0 4px;
+  text-align: center;
+}
+
+.kyc__check {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--positive);
+  font-size: 22px;
+  font-weight: 700;
+  color: #06231b;
+}
+
+.kyc__error {
+  margin: 0;
+  font: 500 13px/18px 'Satoshi', system-ui, sans-serif;
+  color: #ff8a80;
+}

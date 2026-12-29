@@ -81,6 +81,54 @@ export async function createPasskey(): Promise<void> {
   if (!finish.ok) throw new WebauthnError('Passkey setup was not accepted.');
 }
 
+/**
+ * Usernameless sign-in (the Ult/Privy shape): no identifier at all — the
+ * challenge goes out with an empty allow-list, the browser offers whatever
+ * passkey it holds for this domain, and the credential's userHandle tells the
+ * server who signed in. Platform passkeys (Touch ID / iCloud, Android) are
+ * always discoverable; if the authenticator has none, this throws and the
+ * caller falls back to the email flow below.
+ */
+export async function signInWithDiscoverablePasskey(): Promise<void> {
+  const start = await post('/auth/passkeys/login/start-discoverable');
+  if (!start.ok) throw new WebauthnError('Could not start passkey sign-in.');
+  const { challenge_id, publicKey } = await start.json();
+
+  let credential: PublicKeyCredential | null;
+  try {
+    credential = (await navigator.credentials.get({
+      publicKey: {
+        ...publicKey,
+        challenge: toBuffer(publicKey.challenge),
+        allowCredentials: publicKey.allowCredentials?.map(
+          (entry: { id: string }) => ({ ...entry, id: toBuffer(entry.id) }),
+        ),
+      },
+    })) as PublicKeyCredential | null;
+  } catch (error) {
+    throw asWebauthnError(error);
+  }
+  if (!credential) throw new WebauthnError('No passkey was provided.');
+
+  const response = credential.response as AuthenticatorAssertionResponse;
+  const finish = await post('/auth/passkeys/login/finish-discoverable', {
+    challenge_id,
+    credential: {
+      id: credential.id,
+      rawId: toBase64Url(credential.rawId),
+      type: 'public-key',
+      extensions: {},
+      response: {
+        authenticatorData: toBase64Url(response.authenticatorData),
+        clientDataJSON: toBase64Url(response.clientDataJSON),
+        signature: toBase64Url(response.signature),
+        userHandle: response.userHandle ? toBase64Url(response.userHandle) : null,
+      },
+    },
+  });
+  if (!finish.ok) throw new WebauthnError('Passkey sign-in failed.');
+}
+
 /** Signs in with an existing passkey; the email identifies the account. */
 export async function signInWithPasskey(email: string): Promise<void> {
   const start = await post('/auth/passkeys/login/start', { email });

@@ -1,0 +1,109 @@
+/* Your assets — white card rows on the extracted strip metrics. */
+
+.assets {
+  margin: 20px 16px 0;
+}
+
+.assets__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.assets__title {
+  margin: 0;
+  font: 700 14px/20px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  color: var(--text);
+}
+
+.assets__card {
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--ring);
+  overflow: hidden;
+}
+
+.assets__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.assets__row + .assets__row {
+  border-top: 1px solid var(--divider);
+}
+
+/* Colored chain logos are full circles themselves — no tile behind. */
+.assets__mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+
+.assets__mark img {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.assets__names,
+.assets__amounts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.assets__amounts {
+  margin-left: auto;
+  text-align: right;
+}
+
+.assets__symbol,
+.assets__fiat {
+  font: 700 14px/18px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  color: var(--text);
+}
+
+/* "All assets →" footer row of the home teaser. */
+.assets__all {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--divider);
+  font: 500 13px/18px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  color: var(--text-2);
+  text-decoration: none;
+}
+
+.assets__all:hover {
+  color: var(--text);
+}
+
+.assets__chain,
+.assets__qty {
+  font: 500 12px/16px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  color: var(--text-2);
+}
+
+@media (min-width: 900px) {
+  .assets {
+    margin: 24px 0 0;
+    padding-inline: max(32px, calc((100% - 1040px) / 2));
+  }
+
+  .assets__row {
+    padding: 16px 20px;
+  }
+}

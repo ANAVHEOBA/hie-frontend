@@ -1,0 +1,45 @@
+/* Design tokens extracted from Revolut iOS 10.162 (ipatool download,
+   ~/hie-ui/revolut-ipa) — RevolutUIKitAtom.bundle/Assets.car, 1,083 color
+   entries dumped via assetutil.
+   Fonts: Aeonik Pro (custom-licensed brand font — do NOT ship) +
+   Inter Variable (OFL). Themes: user-selectable accent families
+   (Cyberpunk, DeepBlue, Orange, Pink, Purple, Teal, People, …) that
+   re-skin the same semantic slots. */
+
+:root {
+  /* Accent (default theme) */
+  --rev-accent: #376cd5;            /* dark: #788dff */
+  --rev-on-accent: #fff;            /* dark: #1f1f1f */
+
+  /* Surface ladder — every surface has an Elevated twin (dark mode
+     lightens; light mode keeps white). */
+  --rev-background: #fff;           /* dark: #000 */
+  --rev-background-elevated: #fff;  /* dark: #111112 */
+  --rev-grouped-background: #f7f7f7;/* dark: #000, elevated #1c1c1e */
+  --rev-widget-background: #fff;    /* dark: #161618, elevated #242426 */
+  --rev-popover-background: #fff;   /* dark: #242426 */
+  --rev-search-background: #ebebf0; /* dark: #1c1c1e */
+  --rev-segmented-background: #ebebf0; /* active: #fff; dark #252526/#525254 */
+  --rev-divider: rgb(31 31 31 / 12%);  /* dark: rgb(255 255 255 / 14%) */
+  --rev-disabled-background: #e7e7e7;  /* dark: #202022 */
+
+  /* Text */
+  --rev-foreground: #191c1f;        /* dark: #f4f4f4 */
+  --rev-grey-50: #717173;
+  --rev-grey-20: #c9c9cd;
+  --rev-grey-10: #e2e2e7;
+  --rev-grey-5: #f4f5f6;
+
+  /* Status + performance (money up/down) */
+  --rev-status-success: #00916d;    /* dark: #1ac097 */
+  --rev-status-danger: #db2031;     /* dark: #ff5363 */
+  --rev-status-warning: #d37100;    /* dark: #ff9f0a */
+  --rev-status-inactive: #68727b;   /* dark: #8f8f92 */
+  --rev-performance-positive: #00916d;
+  --rev-performance-negative: #db2031;
+
+  /* Skeleton shimmer — dedicated tokens; loading is designed, not an
+     afterthought. */
+  --rev-shimmer: rgb(25 28 31 / 6%);   /* dark: rgb(255 255 255 / 20%) */
+  --rev-on-shimmer: rgb(255 255 255 / 50%);
+}

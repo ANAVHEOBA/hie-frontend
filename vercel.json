@@ -1,0 +1,13 @@
+{
+  "outputDirectory": "dist/client",
+  "rewrites": [
+    { "source": "/auth/:path*", "destination": "https://hiebackend-production.up.railway.app/auth/:path*" },
+    { "source": "/wallet/:path*", "destination": "https://hiebackend-production.up.railway.app/wallet/:path*" },
+    { "source": "/kyc", "destination": "https://hiebackend-production.up.railway.app/kyc" },
+    { "source": "/kyc/:path*", "destination": "https://hiebackend-production.up.railway.app/kyc/:path*" },
+    { "source": "/offramp/:path*", "destination": "https://hiebackend-production.up.railway.app/offramp/:path*" },
+    { "source": "/onramp/:path*", "destination": "https://hiebackend-production.up.railway.app/onramp/:path*" },
+    { "source": "/app/:path*", "destination": "/app/index.html" },
+    { "source": "/:path*", "destination": "/index.html" }
+  ]
+}

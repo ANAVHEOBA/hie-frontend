@@ -1,0 +1,507 @@
+/* Ult CryptoDepositPage — every value from the decompiled modules.
+   Type (module_888, Inter): captionLg 11/14 400; bodySm 12/16 400;
+   bodySmEmphasized 12/16 600; bodyMd 14/18 400; bodyMdEmphasized
+   14/18 600; bodyLg(Emphasized) 16/20. Spacing (module_892): xs4 sm6
+   md8 lg12 xl16 2xl20 3xl24. Surfaces (Ult): primary #1a1a1a,
+   secondary #272727, tertiary #404040. Text: default #FFF,
+   secondary #D3D3D3, tertiary #8E9899. Warning #FF981F.
+   border.alpha #72727233. Sheet bg = surface primary #1A1A1A. */
+
+/* The popup chrome behind this flow (9673 BottomsheetPopup config):
+   background surface primary, handle surface secondary. */
+.sheet__panel:has(.topup) {
+  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  background: #1a1a1a;
+}
+
+.sheet__panel:has(.topup) .sheet__grip {
+  background: #272727;
+}
+
+.topup {
+  /* Safety cap matches the real sheet chrome (~52px: grip + panel
+     padding). With the screenRatio zoom the content fits beneath it,
+     so the scroll never engages. */
+  max-height: calc(100dvh - 52px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+/* 9673 header: row, px16 pt8 pb12; back left; title centered 16/20. */
+.topup__head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px 12px;
+}
+
+.topup__back {
+  position: absolute;
+  left: 16px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.topup__title {
+  margin: 0;
+  font: 600 16px/20px 'Inter', system-ui, sans-serif;
+  color: var(--text);
+}
+
+/* 9673 body: gap 24, px 16; each section: gap 12. */
+.topup__body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 0 16px 12px;
+}
+
+.topup__section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 9674 StepIndicator: row gap 8; badge 24 r32 bg tertiary;
+   number bodyMdEmphasized; title bodyLgEmphasized. */
+.topup__step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 16px/20px 'Inter', system-ui, sans-serif;
+  color: var(--text);
+}
+
+.topup__num {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 32px;
+  background: #404040;
+  font: 600 14px/18px 'Inter', system-ui, sans-serif;
+  color: var(--text);
+}
+
+/* 9675 selector row: wrappers flex 1, connector 18x27 margin -5 z1. */
+.topup__fields {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.topup__selector-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.topup__connector {
+  z-index: 1;
+  display: flex;
+  flex: none;
+  margin: 0 -5px;
+}
+
+/* Pill: row center h52 r100 px12 py8 gap8 bg #272727. */
+.topup__pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 52px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 100px;
+  background: #272727;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* selectorIcon: 28x28 r6. */
+.topup__pill > img {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+}
+
+/* textContainer: flex 1 gap 2. */
+.topup__pill-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* label: captionLg 11/14, text tertiary. */
+.topup__pill-label {
+  font: 400 11px/14px 'Inter', system-ui, sans-serif;
+  color: #8e9899;
+}
+
+/* value: bodyMdEmphasized 14/18, text default. */
+.topup__pill-value {
+  overflow: hidden;
+  font: 600 14px/18px 'Inter', system-ui, sans-serif;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* chevron-down 16, tertiary. */
+.topup__pill > svg {
+  flex: none;
+  color: #8e9899;
+}
+
+/* Dropdown (anchored) — rows with 24 r4 icons, check on selected. */
+.topup__menu-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+}
+
+/* 1895_Dropdown: absolute, top anchor + 4, anchor width, radius 12,
+   bg secondary, elevation shadow, maxHeight 300; rows px16 py12 gap8,
+   label 14/18 (600 when selected), check 20. */
+.topup__menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 5;
+  width: calc(50% - 4px);
+  max-height: 300px;
+  overflow-y: auto;
+  border-radius: 12px;
+  background: #272727;
+  box-shadow: 0 8px 8px rgb(0 0 0 / 34%);
+}
+
+.topup__menu-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  background: none;
+  font: 500 14px/18px 'Inter', system-ui, sans-serif;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.topup__menu-row:has(.topup__menu-check) {
+  font-weight: 600;
+}
+
+.topup__menu-row:hover {
+  background: rgb(255 255 255 / 6%);
+}
+
+.topup__menu-row img {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+}
+
+.topup__menu-row--soon {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.topup__menu-soon {
+  font: 400 11px/14px 'Inter', system-ui, sans-serif;
+  color: #8e9899;
+}
+
+.topup__menu-check {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-left: auto;
+  color: var(--text);
+}
+
+/* 9676 card: relative r20 overflow-hidden bg #272727. */
+.topup__card {
+  position: relative;
+  border-radius: 20px;
+  background: #272727;
+  overflow: hidden;
+}
+
+/* headerBackground: absolute top0 l0 r0 h118, brandColor (USDC). */
+.topup__card-header {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 118px;
+  background: #2775ca;
+}
+
+/* content: p16 gap8. */
+.topup__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+}
+
+/* qrSection: centered. */
+.topup__qr-section {
+  display: flex;
+  justify-content: center;
+}
+
+/* qrWrapper: relative p8 r20 bg white (inverse). QR 194, ecl H. */
+.topup__qr-wrapper {
+  position: relative;
+  padding: 8px;
+  border-radius: 20px;
+  background: #fff;
+}
+
+.topup__qr {
+  width: 194px;
+  height: 194px;
+}
+
+.topup__qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* badgeContainer: absolute inset-0 centered. */
+.topup__badge-container {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+/* badge: 56 r16 bg primary; token icon 40; network badge 16 r4 at 6/6. */
+.topup__badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: #1a1a1a;
+}
+
+.topup__network-badge {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #1a1a1a;
+}
+
+.topup__network-badge img {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+
+/* warning: row flex-start gap8 px12 py10 r12; title 13/18 600 warning,
+   body 13/18 400 secondary. */
+.topup__warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgb(255 152 31 / 12.2%); /* #FF981F1F — warning + "1F" */
+}
+
+.topup__warning svg {
+  flex: none;
+  margin-top: 1px;
+  color: #ff981f;
+}
+
+.topup__warning p {
+  flex: 1;
+  margin: 0;
+  font: 400 13px/18px 'Inter', system-ui, sans-serif;
+  color: #d3d3d3;
+}
+
+.topup__warning strong {
+  font-weight: 600;
+  color: #ff981f;
+}
+
+/* addressContainer: py4 center; address bodyLgEmphasized 16/20,
+   maxWidth 250, bold ends default color, middle tertiary. */
+.topup__address-container {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0;
+}
+
+.topup__address {
+  max-width: 320px;
+  margin: 0;
+  font: 600 16px/20px 'Inter', system-ui, sans-serif;
+  color: #8e9899;
+  text-align: center;
+  word-break: break-all;
+}
+
+.topup__address b {
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* buttonGroup: row center gap80 py4; button: row gap4, text 600 13/18,
+   icons 20 default color. */
+.topup__button-group {
+  display: flex;
+  justify-content: center;
+  gap: 80px;
+  padding: 4px 0;
+}
+
+.topup__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 13px/18px 'Inter', system-ui, sans-serif;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.topup__button .uicon {
+  width: 20px;
+  height: 20px;
+}
+
+/* divider: h1 border.alpha my8. */
+.topup__divider {
+  height: 1px;
+  margin: 8px 0;
+  background: rgb(114 114 114 / 20%); /* #72727233 */
+}
+
+/* infoRow: row space-between; label bodyMdEmphasized tertiary,
+   value bodyMdEmphasized default. */
+.topup__info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.topup__info-label {
+  font: 600 14px/18px 'Inter', system-ui, sans-serif;
+  color: #8e9899;
+}
+
+.topup__info-value {
+  font: 600 14px/18px 'Inter', system-ui, sans-serif;
+  color: var(--text);
+}
+
+.topup__pending {
+  margin: 0;
+  font: 400 13px/18px 'Inter', system-ui, sans-serif;
+  color: var(--text-2);
+}
+
+.topup__pending a {
+  color: var(--text);
+}
+
+/* Compact screens (9672: height <= 700 -> qrSize 144, badgeSize 43,
+   tokenIconSize 31). A browser viewport with chrome is exactly this
+   case — their own rule keeps the whole modal on screen. */
+@media (max-height: 700px) {
+  .topup__qr {
+    width: 144px;
+    height: 144px;
+  }
+
+  .topup__badge {
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+  }
+
+  .topup__badge > img {
+    width: 31px;
+    height: 31px;
+  }
+
+  .topup__network-badge,
+  .topup__network-badge img {
+    width: 13px;
+    height: 13px;
+  }
+
+  .topup__card-header {
+    height: 96px;
+  }
+
+  .topup__body {
+    gap: 12px;
+    padding-bottom: 4px;
+  }
+
+  .topup__head {
+    padding-bottom: 8px;
+  }
+
+  .topup__content {
+    padding: 12px;
+  }
+
+  .topup__qr-wrapper {
+    padding: 6px;
+  }
+}
+
+/* Toast: "Wallet address copied!" / "QR code saved!". */
+.topup__toast {
+  position: fixed;
+  bottom: 96px;
+  left: 50%;
+  z-index: 60;
+  padding: 10px 18px;
+  border-radius: 20px;
+  background: #404040;
+  font: 500 13px/18px 'Inter', system-ui, sans-serif;
+  color: var(--text);
+  transform: translateX(-50%);
+  animation: topup-toast-in 0.16s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes topup-toast-in {
+  from {
+    transform: translate(-50%, 8px);
+    opacity: 0;
+  }
+}

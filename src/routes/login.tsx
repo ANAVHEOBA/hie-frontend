@@ -1,7 +1,12 @@
 import { Title } from '@solidjs/meta';
 import { createSignal, Match, Show, Switch } from 'solid-js';
 import { Icon } from '../components/ClaimCard/icons';
-import { createPasskey, signInWithPasskey, WebauthnError } from '../lib/webauthn';
+import {
+  createPasskey,
+  signInWithDiscoverablePasskey,
+  signInWithPasskey,
+  WebauthnError,
+} from '../lib/webauthn';
 import './login.css';
 
 // Page structure extracted from prediction-ui's auth page, restyled to Hie's
@@ -74,6 +79,29 @@ export default function LoginPage() {
     setBusy(true);
     setMessage('');
     window.location.href = '/auth/google/start';
+  }
+
+  // Usernameless one-tap (the Ult shape): no email asked — the browser offers
+  // the passkey it holds for this domain. Falls back to the email form when
+  // the device has no discoverable credential.
+  async function discoverableLogin() {
+    if (busy()) return;
+    setBusy(true);
+    setMessage('');
+    try {
+      await signInWithDiscoverablePasskey();
+      const me = await fetch('/auth/me');
+      setStep(me.ok ? stepAfterSignIn(await me.json()) : 'signed-out');
+    } catch (error) {
+      if (error instanceof WebauthnError && error.cancelled) {
+        setMessage('Passkey prompt was cancelled. Try again.');
+      } else {
+        setShowEmailForm(true);
+        setMessage('No passkey found on this device — enter your account email to look it up.');
+      }
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function passkeyLogin(email: string) {
@@ -281,10 +309,10 @@ export default function LoginPage() {
                       class="auth-page__sign-in-button auth-page__sign-in-button--outline"
                       type="button"
                       disabled={busy()}
-                      onClick={() => setShowEmailForm(true)}
+                      onClick={() => void discoverableLogin()}
                     >
                       <Icon name="passkey" size={20} />
-                      I already have a passkey
+                      {busy() ? 'Waiting for passkey…' : 'I already have a passkey'}
                     </button>
                   </Show>
                   <Show when={showEmailForm()}>
@@ -390,10 +418,17 @@ export default function LoginPage() {
                 Wallet {walletAddress().slice(0, 6)}…{walletAddress().slice(-6)} · live on Stellar
               </p>
             </Show>
-            {/* The app home lives in hie-ui during dev (3000–3005 are taken
-                on this machine, so its dev server sits on 3006). The session
-                cookie carries over: localhost cookies ignore the port. */}
-            <a class="auth-page__sign-in-button" href="http://localhost:3006/">
+            {/* The app (hie-ui) sits on its own port in dev (the session
+                carries over: localhost cookies ignore the port) and under
+                /app/ on this domain in production. */}
+            {/* rel="external": the app is a separate SPA under /app/, so the
+                landing router must NOT intercept this click — a real page
+                load lets the Vercel rewrite serve the app's own bundle. */}
+            <a
+              class="auth-page__sign-in-button"
+              href={import.meta.env.DEV ? 'http://localhost:3006/' : '/app/'}
+              rel="external"
+            >
               Continue to Hie
             </a>
             <button

@@ -1,0 +1,61 @@
+/* Design tokens extracted from terminal.ult.trade (saved site dump,
+   ~/terminal.ult.trade). Reference for Hie's desktop terminal + future
+   dark theme. Their font is Inter Variable; Hie keeps Satoshi/Roboto. */
+
+:root {
+  /* Surfaces (dark) */
+  --ult-surface-page: #121212;
+  --ult-surface-1: #1a1a1a;   /* cards */
+  --ult-surface-2: #272727;   /* raised / borders-1 */
+  --ult-surface-3: #404040;   /* borders-2 / strongest */
+
+  /* Glass layer — white alphas over dark */
+  --ult-gl-1: rgb(255 255 255 / 2.5%);
+  --ult-gl-2: rgb(255 255 255 / 4%);
+  --ult-gl-2-hover: rgb(255 255 255 / 6%);
+  --ult-gl-row-hover: rgb(255 255 255 / 5%);
+  --ult-gl-ctl: rgb(255 255 255 / 7%);
+  --ult-gl-ctl-hover: rgb(255 255 255 / 10%);
+  --ult-gl-ctl-press: rgb(255 255 255 / 12%);
+  --ult-gl-ring: inset 0 0 0 1px rgb(255 255 255 / 8%),
+    inset 0 1px 0 rgb(255 255 255 / 8%);
+
+  /* Text ramp */
+  --ult-text: #fff;
+  --ult-text-2: #d3d3d3;
+  --ult-text-3: #8e9899;
+  --ult-text-disabled: #727272;
+
+  /* Accents */
+  --ult-primary: #4cdbff;         /* cyan; hover #72e3ff, press #3fb6d4 */
+  --ult-positive: #1ee17f;
+  --ult-negative: #fa2961;        /* ink on dark: #ff5a83 */
+  --ult-live: #ceff7f;            /* lime "live" chips */
+  --ult-warning: #ff981f;
+  --ult-on-color: #121212;        /* text on accent fills */
+
+  /* Shape */
+  --ult-r-md: 12px;
+  --ult-r-card: 16px;
+  --ult-r-full: 9999px;
+
+  /* Elevation */
+  --ult-shadow-card: 0 8px 24px rgb(0 0 0 / 25%);
+  --ult-shadow-card-strong: 0 8px 24px rgb(0 0 0 / 35%);
+  --ult-shadow-pop: 0 18px 44px rgb(0 0 0 / 34%);
+  --ult-shadow-dock: 0 16px 24px -20px rgb(0 0 0 / 90%);
+  --ult-blur-dock: blur(16px) saturate(1.4);
+
+  /* Layout */
+  --ult-nav-h: 64px;
+  --ult-leftpanel-w: 325px;
+  --ult-leftpanel-collapsed: 58px;
+  --ult-z-nav: 30;
+  --ult-z-overlay: 60;
+
+  /* Motion */
+  --ult-duration-fast: 120ms;
+  --ult-ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Type scale: 10–40px, weights 400/500/600/700/800 */
+}

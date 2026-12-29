@@ -1,0 +1,79 @@
+/* Home page canvas — osdk_color_F8F8FB from OPay's values/colors.xml.
+   Section styles live with their components in src/components/home/.
+
+   Mobile: single column (OPay). Desktop ≥900px: terminal layout — left
+   icon rail (TabBar), fluid main column, 360px right sidebar. The
+   wrappers are display:contents on mobile so the phone layout is
+   untouched. */
+
+.home {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  /* Clears the fixed tab bar on mobile. */
+  padding-bottom: 96px;
+  background: var(--bg);
+}
+
+/* Theme header art — Revolut's People theme pattern: a human portrait
+   caged in the header zone under a scrim, dissolving into the black
+   page before body content. The photo itself is shot on black, so the
+   blend is seamless. */
+.home::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto 0;
+  height: 310px;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgb(0 0 0 / 15%), rgb(0 0 0 / 50%) 48%, #000 88%),
+    url('/themes/noir.jpg') center 24% / cover no-repeat;
+}
+
+@media (min-width: 900px) {
+  .home::before {
+    height: 380px;
+  }
+}
+
+.home__body,
+.home__main,
+.home__side {
+  display: contents;
+}
+
+@media (min-width: 900px) {
+  .home {
+    /* Floating rail: 16px edge + 58px card + 24px gutter. */
+    padding: 0 32px 48px 98px;
+  }
+
+  /* Header escapes the rail padding and runs full-bleed. */
+  .home > .home__action {
+    margin: 0 -32px 0 -98px;
+  }
+
+  .home__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 24px;
+    align-items: start;
+    max-width: 1480px;
+    margin: 0 auto;
+  }
+
+  .home__main,
+  .home__side {
+    display: block;
+    min-width: 0;
+  }
+
+  /* Inside the grid the columns are the container — strip the sections'
+     own self-centering padding and side margins. */
+  .home__main > section,
+  .home__side > section {
+    margin: 24px 0 0;
+    padding-inline: 0;
+  }
+}

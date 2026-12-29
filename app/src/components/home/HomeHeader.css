@@ -1,0 +1,185 @@
+/* "Hi, name" header — omain_fragment_new_pay.xml metrics, colors from
+   values/colors.xml (black_85 #d9000000, dot #ff6371). */
+
+/* Sticky action row: transparent over the theme header, glass once
+   scrolled past the balance (Revolut collapse). */
+.home__action {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 24px 16px 12px;
+  transition: background 0.2s ease, padding 0.2s ease;
+}
+
+.home__action--scrolled {
+  padding: 8px 16px;
+  background: rgb(0 0 0 / 72%);
+  backdrop-filter: blur(16px) saturate(1.4);
+  border-bottom: 1px solid var(--divider);
+}
+
+/* Mini balance shown in the collapsed bar. */
+.home__hi--mini {
+  min-width: 0;
+  margin: 0 0 0 12px;
+  font: 700 16px/1.2 'Satoshi', system-ui, sans-serif;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Greeting skeleton while the session is unknown. */
+.home__hi-skeleton {
+  width: 110px;
+  height: 14px;
+  margin-left: 12px;
+}
+
+/* 32px avatar slot: generated gradient avatar when signed in, logo mark
+   on the ash circle otherwise. */
+.home__avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--surface-2);
+  box-shadow: var(--ring);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.home__avatar img {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+
+/* pay_title: 14sp roboto_500 black_85, marginStart 12dp, 1 line ellipsized */
+.home__hi {
+  min-width: 0;
+  margin: 0 0 0 12px;
+  font: 500 14px/1.2 'Satoshi', 'Roboto', system-ui, sans-serif;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* pay_login: 71x29dp pill, cornerRadius 26dp, 14sp roboto_bold.
+   OPay colors it mint #00b876; Hie's accent is #101014. */
+.home__login {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 71px;
+  height: 29px;
+  margin-left: 12px;
+  border-radius: 26px;
+  background: #fff;
+  font: 700 14px/1 'Roboto', system-ui, sans-serif;
+  color: #101014;
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
+}
+
+.home__icons {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+/* pay_qrscan / pay_bell: 40dp buttons, glyph tinted black_85 like app:tint */
+.home__icon {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.home__icon::before {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 40px;
+  background: var(--text);
+  -webkit-mask: var(--glyph) center / 40px 40px no-repeat;
+  mask: var(--glyph) center / 40px 40px no-repeat;
+}
+
+/* qrscan sits before the bell with marginEnd 8dp */
+.home__icon--qr {
+  --glyph: url('/icons/ult/scan.png');
+  margin-right: 8px;
+}
+
+.home__icon--bell {
+  --glyph: url('/opay/bell.webp');
+}
+
+/* pay_bell_notice: 14dp min pill, 9sp white, #ff6371, top 8dp at row's end.
+   Anchored to the icon cluster so it tracks the bell at every width. */
+.home__bell-dot {
+  position: absolute;
+  top: -8px;
+  right: 0;
+  box-sizing: border-box;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 2px;
+  border-radius: 8px;
+  background: #ff6371;
+  font: 400 9px/14px 'Roboto', system-ui, sans-serif;
+  color: #fff;
+  text-align: center;
+}
+
+/* Desktop (≥900px): terminal top bar — full-bleed, contents pinned to
+   the edges like ult's terminal header. The page grid supplies the
+   negative margins that pull it across the left rail. */
+@media (min-width: 900px) {
+  .home__action {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: 64px;
+    margin: 0;
+    padding-inline: 24px;
+    background: rgb(0 0 0 / 72%);
+    backdrop-filter: blur(16px) saturate(1.4); /* ult dock glass */
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .home__hi {
+    font-size: 16px;
+  }
+}
+
+/* OPay's tier medal, bottom-right of the avatar. */
+.home__avatar {
+  position: relative;
+}
+
+.home__tier {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--positive);
+  border: 2px solid var(--surface);
+  font: 700 9px/1 'Satoshi', system-ui, sans-serif;
+  color: #06231b;
+}

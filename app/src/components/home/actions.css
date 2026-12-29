@@ -1,0 +1,266 @@
+/* Action strips on the dark ladder.
+   QuickActions (.actions__card--bare): Revolut placement — naked row of
+   round ash buttons under the balance headline, no card.
+   ServicesGrid (.actions__card--wrap): ash widget card (#161618, r16)
+   with tile rows. */
+
+.actions {
+  margin: 20px 16px 0;
+}
+
+.actions__card {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  height: 92px;
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+/* Services widget wraps to two rows of the same cells. */
+.actions__card--wrap {
+  grid-auto-rows: 92px;
+  height: auto;
+}
+
+/* Quick actions: no card at all. */
+.actions__card--bare {
+  background: none;
+  border-radius: 0;
+}
+
+.actions__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.actions__item:active .actions__tile {
+  transform: scale(0.94);
+}
+
+/* Glyph tiles: ash circles/squircles that lighten one rung on press. */
+.actions__tile {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--surface-3);
+  color: var(--text);
+  transition: transform 0.12s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Revolut round action buttons under the balance. */
+.actions__card--bare .actions__tile {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--surface-2);
+}
+
+.actions__label {
+  height: 20px;
+  margin-top: 8px;
+  font: 500 12px/20px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  color: var(--text-2);
+}
+
+.actions__card--bare .actions__label {
+  color: var(--text);
+}
+
+/* Bottom sheet — the More drawer. */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  background: rgb(0 0 0 / 60%);
+}
+
+.sheet__panel {
+  width: 100%;
+  padding: 8px 8px calc(16px + env(safe-area-inset-bottom, 0));
+  border-radius: 20px 20px 0 0;
+  background: var(--surface-3);
+  animation: sheet-up 0.16s cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* Dragging the sheet is ours; don't let the browser scroll instead. */
+  touch-action: none;
+  transition: transform 0.16s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+.sheet__grip {
+  width: 36px;
+  height: 4px;
+  margin: 4px auto 10px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 20%);
+}
+
+.sheet__row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sheet__row:hover {
+  background: rgb(255 255 255 / 6%);
+}
+
+a.sheet__row {
+  text-decoration: none;
+}
+
+.sheet__row--soon {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.sheet__tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.sheet__names {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sheet__label {
+  font: 700 15px/20px 'Satoshi', system-ui, sans-serif;
+  color: var(--text);
+}
+
+.sheet__hint {
+  font: 500 12px/16px 'Satoshi', system-ui, sans-serif;
+  color: var(--text-2);
+}
+
+.sheet__caption {
+  margin: 10px 12px 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--divider);
+  font: 700 12px/16px 'Satoshi', system-ui, sans-serif;
+  color: var(--text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.sheet__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.sheet__service {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  cursor: pointer;
+}
+
+.sheet__service:hover {
+  background: rgb(255 255 255 / 6%);
+}
+
+.sheet__service-label {
+  font: 500 12px/16px 'Satoshi', system-ui, sans-serif;
+  color: var(--text);
+}
+
+/* Desktop: the sheet becomes a centered modal. */
+@media (min-width: 900px) {
+  .sheet {
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sheet__panel {
+    width: 400px;
+    border-radius: 20px;
+    box-shadow: var(--ring), 0 18px 44px rgb(0 0 0 / 60%);
+  }
+}
+
+/* Desktop (≥900px): services become standalone hover cards; quick
+   actions stay a round-button row. */
+@media (min-width: 900px) {
+  .actions {
+    margin: 24px 0 0;
+  }
+
+  .actions__card--wrap {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    grid-auto-rows: auto;
+    height: auto;
+    background: none;
+  }
+
+  .actions__card--wrap .actions__item {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 18px 20px;
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: var(--ring);
+    transition:
+      transform 0.12s cubic-bezier(0.2, 0.7, 0.2, 1),
+      background 0.12s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .actions__card--wrap .actions__item:hover {
+    transform: translateY(-2px);
+    background: var(--surface-2);
+  }
+
+  .actions__card--wrap .actions__tile {
+    width: 44px;
+    height: 44px;
+  }
+
+  .actions__card--wrap .actions__label {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .actions__card--bare {
+    display: flex;
+    gap: 28px;
+    height: auto;
+  }
+}

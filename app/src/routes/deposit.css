@@ -1,0 +1,246 @@
+/* Receive USDC — Ult's ReceiveQRCodePage, measured from the recovered
+   RN styles: selector h44 r8 border1; QR card p11 r12 border3 on white;
+   logo tile 56 r8 border1.5 with 44 icon; centered address + copy;
+   warning row gap xs; Share at the bottom. */
+
+.deposit {
+  min-height: 100vh;
+  padding: 16px 16px 96px;
+  background: var(--bg);
+}
+
+.deposit__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.deposit__back {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  font-size: 22px;
+  line-height: 1;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.deposit__title {
+  margin: 0;
+  font: 700 18px/24px 'Satoshi', system-ui, sans-serif;
+  color: var(--text);
+}
+
+/* NetworkSelector: row h44, radius 8, border 1, label left value right. */
+.deposit__network {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 44px;
+  margin-top: 24px;
+  padding: 0 16px;
+  border: 1px solid var(--divider);
+  border-radius: 8px;
+  background: var(--surface-2);
+  cursor: pointer;
+}
+
+.deposit__network-label {
+  font: 500 13px/18px 'Satoshi', system-ui, sans-serif;
+  color: var(--text-2);
+}
+
+.deposit__network-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 14px/20px 'Satoshi', system-ui, sans-serif;
+  color: var(--text);
+}
+
+.deposit__network-value img {
+  border-radius: 50%;
+}
+
+.deposit__network-value svg {
+  color: var(--text-2);
+}
+
+/* QRCodeSection: white card, padding 11, radius 12, border 3. */
+.deposit__qr-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 36px;
+}
+
+.deposit__qr-card {
+  position: relative;
+  padding: 11px;
+  border: 3px solid rgb(255 255 255 / 14%);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.deposit__qr {
+  width: 170px;
+  height: 170px;
+}
+
+.deposit__qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Logo tile overlay: 56, radius 8, border 1.5, icon 44. */
+.deposit__qr-logo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 1.5px solid rgb(0 0 0 / 8%);
+  border-radius: 8px;
+  background: #fff;
+  transform: translate(-50%, -50%);
+}
+
+/* AddressDisplay: centered caption + address/copy row. */
+.deposit__caption {
+  margin: 24px 0 0;
+  font: 500 13px/18px 'Satoshi', system-ui, sans-serif;
+  color: var(--text-2);
+  text-align: center;
+}
+
+.deposit__address-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.deposit__address {
+  font: 500 14px/20px ui-monospace, 'SF Mono', monospace;
+  color: var(--text);
+}
+
+.deposit__copy-btn {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: #4cdbff; /* Ult content.status.active */
+  cursor: pointer;
+}
+
+.deposit__copy-btn .uicon {
+  width: 20px;
+  height: 20px;
+}
+
+/* DepositWarning: centered subtitle + info icon, gap xs. */
+.deposit__warning {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 28px 0 0;
+  font: 500 13px/18px 'Satoshi', system-ui, sans-serif;
+  color: var(--text-2);
+  text-align: center;
+}
+
+.deposit__warning svg {
+  flex: none;
+  color: #4cdbff;
+}
+
+/* Share: primary pill at the bottom. */
+.deposit__share {
+  display: block;
+  width: 100%;
+  height: 48px;
+  margin-top: 32px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--accent);
+  font: 700 15px/48px 'Satoshi', system-ui, sans-serif;
+  color: var(--on-accent);
+  cursor: pointer;
+}
+
+.deposit__share:active {
+  transform: scale(0.98);
+}
+
+.deposit__picked {
+  margin-left: auto;
+  font-size: 16px;
+  color: var(--positive);
+}
+
+.deposit__empty {
+  margin-top: 36px;
+  padding: 40px 24px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--ring);
+}
+
+.deposit__empty-text {
+  margin: 0;
+  font: 500 13px/20px 'Satoshi', system-ui, sans-serif;
+  color: var(--text-2);
+  text-align: center;
+}
+
+.deposit__empty-text a {
+  color: var(--text);
+}
+
+/* "Copied to clipboard" toast. */
+.deposit__toast {
+  position: fixed;
+  bottom: 96px;
+  left: 50%;
+  z-index: 50;
+  padding: 10px 18px;
+  border-radius: 20px;
+  background: var(--surface-press);
+  font: 500 13px/18px 'Satoshi', system-ui, sans-serif;
+  color: var(--text);
+  transform: translateX(-50%);
+  animation: toast-in 0.16s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes toast-in {
+  from {
+    transform: translate(-50%, 8px);
+    opacity: 0;
+  }
+}
+
+@media (min-width: 900px) {
+  .deposit {
+    padding: 32px 32px 48px 98px;
+  }
+
+  .deposit__network,
+  .deposit__qr-wrap,
+  .deposit__caption,
+  .deposit__address-row,
+  .deposit__warning,
+  .deposit__share,
+  .deposit__empty {
+    max-width: 420px;
+  }
+}

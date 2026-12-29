@@ -1,0 +1,148 @@
+/* Bottom tab bar on mobile; sliding left rail on desktop. */
+
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  background: rgb(0 0 0 / 72%);
+  backdrop-filter: blur(16px) saturate(1.4);
+  border-top: 1px solid var(--divider);
+}
+
+.tab-bar__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 0 6px;
+  color: var(--text-3);
+  text-decoration: none;
+}
+
+.tab-bar__item--active {
+  color: var(--text);
+}
+
+.tab-bar__label {
+  font: 500 10px/14px 'Satoshi', 'Roboto', system-ui, sans-serif;
+}
+
+/* The slide toggle only exists on the desktop rail. */
+.tab-bar__toggle {
+  display: none;
+}
+
+/* Desktop ≥900px: ult's .rail_rail pattern — a floating rounded card,
+   NOT an edge strip. Sticky 12px below the 64px top bar, 16px off the
+   left edge, 16px short of the bottom; radius 16 with an inset 1px
+   hairline ring. Collapsed 58px (40px icon buttons), expands to 220px
+   with labels. Light-theme adaptation of their dark tokens. */
+@media (min-width: 900px) {
+  .tab-bar {
+    top: 76px;
+    bottom: 16px;
+    left: 16px;
+    right: auto;
+    width: 58px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 9px 12px;
+    border-top: 0;
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: var(--ring);
+    overflow: hidden;
+    /* ult terminal motion: 120ms, cubic-bezier(0.2, 0.7, 0.2, 1). */
+    transition: width 0.12s cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 0.12s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .tab-bar--open {
+    width: 220px;
+    align-items: stretch;
+    box-shadow: var(--ring), 0 18px 44px rgb(0 0 0 / 60%);
+  }
+
+  /* rail_head: 44px band holding the 32px toggle. */
+  .tab-bar__toggle {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    margin: 0 0 6px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-2);
+    cursor: pointer;
+  }
+
+  .tab-bar__toggle:hover {
+    background: var(--surface-3);
+    color: var(--text);
+  }
+
+  .tab-bar__toggle svg {
+    display: block;
+    transition: transform 0.12s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .tab-bar--open .tab-bar__toggle {
+    margin: 0 0 6px auto;
+  }
+
+  .tab-bar--open .tab-bar__toggle svg {
+    transform: rotate(180deg);
+  }
+
+  /* rail_group buttons: 40x40, radius 8. */
+  .tab-bar__item {
+    flex: none;
+    flex-direction: row;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    gap: 0;
+    padding: 0;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+
+  .tab-bar__item:hover {
+    background: var(--surface-3);
+    color: var(--text);
+  }
+
+  .tab-bar__item--active,
+  .tab-bar__item--active:hover {
+    background: var(--surface-3);
+    color: var(--text);
+  }
+
+  /* Collapsed: icon-only. */
+  .tab-bar__label {
+    display: none;
+  }
+
+  .tab-bar--open .tab-bar__item {
+    width: auto;
+    height: 40px;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 0 12px;
+  }
+
+  .tab-bar--open .tab-bar__label {
+    display: block;
+    font: 500 13px/18px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  }
+}

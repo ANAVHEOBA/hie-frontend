@@ -12,6 +12,8 @@ app.config.timestamp_*.js
 
 # dependencies
 /node_modules
+app/node_modules
+app/dist
 
 # IDEs and editors
 /.idea
