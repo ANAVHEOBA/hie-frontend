@@ -62,7 +62,7 @@
   padding: 0;
 }
 .gate .pinpad__title {
-  font: 750 32px/40px 'Satoshi', system-ui, sans-serif;
+  font: 750 34px/42px 'Satoshi', system-ui, sans-serif;
   color: #111;
   letter-spacing: -0.3px;
 }
@@ -71,13 +71,13 @@
 }
 .gate .pinpad__caption {
   margin-top: 8px;
-  font: 450 16px/22px 'Satoshi', system-ui, sans-serif;
+  font: 450 17px/23px 'Satoshi', system-ui, sans-serif;
   color: #8e8e93;
 }
 /* Hollow rings that fill in black. */
 .gate .pinpad__dots {
   gap: 22px;
-  margin: 46px 0 0;
+  margin: 40px 0 0;
 }
 .gate .pinpad__dot {
   width: 15px;
@@ -98,36 +98,36 @@
 }
 /* Chromeless keypad: no key chips, just big digits with air. */
 .gate .pinpad__keys {
-  margin-top: 54px;
-  gap: 28px 24px;
+  margin-top: 48px;
+  gap: 8px 24px;
 }
 .gate .pinpad__key {
-  height: 64px;
+  height: 60px;
   background: transparent;
   border-radius: 16px;
   color: #111;
-  font: 500 32px/38px 'Satoshi', system-ui, sans-serif;
+  font: 500 34px/40px 'Satoshi', system-ui, sans-serif;
 }
 .gate .pinpad__key:active {
   background: #f2f2f4;
 }
 .gate .pinpad__key--erase {
-  font-size: 26px;
+  font-size: 28px;
 }
 .gate .pinpad__key--face {
   color: #111;
 }
 .gate .pinpad__key--face svg {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
 }
 
 .gate__forgot {
-  margin: 40px auto 0;
+  margin: 36px auto 0;
   border: 0;
   background: transparent;
   color: #111;
-  font: 600 17px/22px 'Satoshi', system-ui, sans-serif;
+  font: 600 18px/24px 'Satoshi', system-ui, sans-serif;
   cursor: pointer;
 }
 

@@ -46,6 +46,21 @@ export default function SecurityGate() {
   const needsPin = () => signedIn() === true && pinStatus() !== undefined && !pinStatus()!.set;
   const locked = () => signedIn() === true && pinStatus()?.set === true && !unlocked();
 
+  // Spenda is passkey-first on this screen: the moment the lock lands on
+  // a device that holds one, Face ID fires by itself — the pad is the
+  // fallback. One attempt per mount; a cancel or a browser that insists
+  // on a tap just leaves the pad (and its Face ID key) waiting.
+  let autoFaceTried = false;
+  createEffect(
+    () => locked() && hasLocalPasskey(),
+    (ready) => {
+      if (ready && !autoFaceTried) {
+        autoFaceTried = true;
+        void faceId();
+      }
+    },
+  );
+
   function pass() {
     setError('');
     setUnlocked(true);
