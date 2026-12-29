@@ -19,13 +19,15 @@ import {
 import { withBase } from '../../lib/base';
 import './bank.css';
 
-// Transfer to Bank Account — OPay's flow as full pages, one route with
-// swapped steps (their activity_money_transfer fragment container):
-// recipient home (account number first, recents below) -> Select Bank
-// (search + popular grid + lettered list + A-Z bar) -> amount (payee
-// header, amount card, fee tip) -> done. The PIN cashier step is our
-// passkey ceremony; verification is Spenda's: the typed account resolves
-// to its bank-verified name before anything moves.
+// Transfer to Bank Account — OPay's live flow (layouts + the real screen),
+// on Hie's dark/ash tokens. One route, swapped steps (their fragment
+// container). The recipient form is OPay's exact anatomy: account number
+// + "Select Bank ›" in one card; when both are set the typed account
+// syncs against the bank in the background (our backend resolves it
+// through Linq and returns the bank-verified name — Spenda's
+// verify-beneficiary), the name prints under the form in green, and only
+// then does Next arm. Recents ride below under the mint tab indicator.
+// The PIN cashier step is our passkey ceremony.
 
 type Step = 'home' | 'selectBank' | 'amount' | 'done';
 
@@ -40,6 +42,10 @@ const initials = (name: string) =>
     .map((part) => part[0]!.toUpperCase())
     .join('');
 
+/** OPay prints account numbers in 3-3-4 groups, e.g. "123 456 7890". */
+const spacedAcct = (digits: string) =>
+  [digits.slice(0, 3), digits.slice(3, 6), digits.slice(6)].filter(Boolean).join(' ');
+
 export default function TransferToBank() {
   const navigate = useNavigate();
   const [step, setStep] = createSignal<Step>('home');
@@ -49,8 +55,9 @@ export default function TransferToBank() {
   const [saved, setSaved] = createSignal<Beneficiary[] | undefined>(undefined);
   const [banks, setBanks] = createSignal<Bank[]>([]);
   const [acct, setAcct] = createSignal('');
+  const [bank, setBank] = createSignal<Bank | undefined>(undefined);
   const [bankQuery, setBankQuery] = createSignal('');
-  const [resolving, setResolving] = createSignal<string | null>(null);
+  const [resolving, setResolving] = createSignal(false);
   const [payee, setPayee] = createSignal<Beneficiary | undefined>(undefined);
 
   const [usdcInput, setUsdcInput] = createSignal('');
@@ -65,6 +72,42 @@ export default function TransferToBank() {
     void listBeneficiaries().then(setSaved, () => setSaved([]));
     void listBanks().then(setBanks, () => {});
   }
+
+  // The sync: the moment the form holds a bank + 10 digits, look the
+  // account up (OPay fires the lookup in the background; our backend call
+  // is POST /offramp/beneficiaries, which resolves through Linq and saves
+  // the destination). Sequence-guarded so edits can't land a stale name.
+  let resolveSeq = 0;
+  createEffect(
+    () =>
+      step() === 'home' && bank() && acct().length === 10
+        ? `${bank()!.bank_code}:${acct()}`
+        : '',
+    (key) => {
+      const seq = ++resolveSeq;
+      setPayee(undefined);
+      setMessage('');
+      if (!key) {
+        setResolving(false);
+        return;
+      }
+      const [code, number] = key.split(':');
+      setResolving(true);
+      createBeneficiary(code!, number!).then(
+        (created) => {
+          if (seq !== resolveSeq) return;
+          setResolving(false);
+          setSaved((list) => [created, ...(list ?? []).filter((x) => x.id !== created.id)]);
+          setPayee(created);
+        },
+        (error: unknown) => {
+          if (seq !== resolveSeq) return;
+          setResolving(false);
+          setMessage(error instanceof Error ? error.message : 'Could not confirm that account.');
+        },
+      );
+    },
+  );
 
   // Live sell-side quote while typing (shown in OPay's fee_tip slot).
   let quoteSeq = 0;
@@ -92,7 +135,7 @@ export default function TransferToBank() {
     return q ? banks().filter((b) => b.name.toLowerCase().includes(q)) : banks();
   };
 
-  /** Lettered sections for the Select Bank list (bank_item_bank_choose). */
+  /** Lettered sections for the Select Bank list. */
   const grouped = () => {
     const groups: { letter: string; banks: Bank[] }[] = [];
     for (const b of filteredBanks()) {
@@ -108,24 +151,6 @@ export default function TransferToBank() {
     setPayee(beneficiary);
     setMessage('');
     setStep('amount');
-  }
-
-  /** Bank picked: resolve the typed account to its bank-verified name. */
-  function pickBank(b: Bank) {
-    if (resolving()) return;
-    setResolving(b.bank_code);
-    setMessage('');
-    createBeneficiary(b.bank_code, acct()).then(
-      (created) => {
-        setResolving(null);
-        setSaved((list) => [created, ...(list ?? []).filter((x) => x.id !== created.id)]);
-        choose(created);
-      },
-      (error: unknown) => {
-        setResolving(null);
-        setMessage(error instanceof Error ? error.message : 'Could not confirm that account.');
-      },
-    );
   }
 
   async function confirm() {
@@ -170,8 +195,7 @@ export default function TransferToBank() {
 
   function back() {
     setMessage('');
-    if (step() === 'selectBank') setStep('home');
-    else if (step() === 'amount') setStep('home');
+    if (step() === 'selectBank' || step() === 'amount') setStep('home');
     else navigate(withBase('/send'));
   }
 
@@ -183,18 +207,24 @@ export default function TransferToBank() {
     <main class="ob">
       <Title>Transfer to Bank · Hie</Title>
       <div class="ob__inner">
-        {/* OpayActionBar */}
+        {/* OpayActionBar: back ‹ · centered title · History */}
         <header class="ob__bar">
           <button class="ob__back" type="button" onClick={() => back()} aria-label="Back">
-            ←
+            ‹
           </button>
           <h1 class="ob__bar-title">
-            {step() === 'selectBank' ? 'Select Bank' : 'Transfer to Bank Account'}
+            {step() === 'selectBank' ? 'Select Bank' : 'Transfer To Bank Account'}
           </h1>
+          <Show when={step() === 'home'}>
+            <a class="ob__history" href={withBase('/activity')}>
+              History
+            </a>
+          </Show>
         </header>
 
         <Switch>
-          {/* ---- Recipient home: account number first, recents below. ---- */}
+          {/* ---- Recipient home: account + Select Bank in one card,
+                name syncs in under the form, then Next arms. ---- */}
           <Match when={step() === 'home'}>
             <div class="ob__card">
               <p class="ob__label">Recipient Account</p>
@@ -207,32 +237,55 @@ export default function TransferToBank() {
                 onInput={(e) => setAcct(e.currentTarget.value.replace(/\D/g, '').slice(0, 10))}
               />
               <button
+                class={{ 'ob__bank-select': true, 'ob__bank-select--set': Boolean(bank()) }}
+                type="button"
+                onClick={() => setStep('selectBank')}
+              >
+                {bank()?.name ?? 'Select Bank'}
+                <span class="ob__chev">›</span>
+              </button>
+              <Show when={resolving()}>
+                <p class="ob__resolving">Confirming account name…</p>
+              </Show>
+              <Show when={payee()}>
+                {(to) => <p class="ob__resolved">{to().account_name}</p>}
+              </Show>
+              <Show when={message()}>
+                <p class="ob__error" style={{ margin: '12px 16px 0' }}>
+                  {message()}
+                </p>
+              </Show>
+              <button
                 class="ob__btn"
                 type="button"
-                disabled={acct().length !== 10}
-                onClick={() => setStep('selectBank')}
+                disabled={!payee() || resolving()}
+                onClick={() => setStep('amount')}
               >
                 Next
               </button>
             </div>
-            <Show when={message()}>
-              <p class="ob__error">{message()}</p>
-            </Show>
+
+            {/* Recents / Connections tabs (content_bg + TabLayout) */}
             <Show when={(saved()?.length ?? 0) > 0}>
               <div class="ob__recents">
-                <span class="ob__tab">Recents</span>
+                <div class="ob__tabs">
+                  <button class="ob__tab" type="button">
+                    Recents
+                  </button>
+                  <button class="ob__tab ob__tab--off" type="button">
+                    Beneficiaries
+                  </button>
+                </div>
                 <For each={saved()}>
                   {(b) => (
                     <button class="ob__recent-row" type="button" onClick={() => choose(b)}>
-                      <span class="ob__avatar" style={{ width: '40px', height: '40px' }}>
-                        {initials(b.account_name)}
-                      </span>
-                      <span class="ob__payee-names">
-                        <p class="ob__payee-name">{b.account_name}</p>
-                        <p class="ob__payee-bank">
-                          {b.bank_name} ····{b.account_number.slice(-4)}
+                      <span class="ob__recent-main">
+                        <p class="ob__recent-name">{b.account_name}</p>
+                        <p class="ob__recent-sub">
+                          {spacedAcct(b.account_number)} | {b.bank_name}
                         </p>
                       </span>
+                      <span class="ob__recent-ic">{(b.bank_name[0] ?? 'B').toUpperCase()}</span>
                     </button>
                   )}
                 </For>
@@ -242,7 +295,7 @@ export default function TransferToBank() {
 
           {/* ---- Select Bank: search + popular grid + lettered list + A-Z. ---- */}
           <Match when={step() === 'selectBank'}>
-            <div class="ob__bank-page">
+            <div>
               <input
                 class="ob__search"
                 placeholder="Enter search content"
@@ -253,7 +306,14 @@ export default function TransferToBank() {
                 <div class="ob__popular">
                   <For each={banks().slice(0, 8)}>
                     {(b) => (
-                      <button class="ob__popular-cell" type="button" onClick={() => pickBank(b)}>
+                      <button
+                        class="ob__popular-cell"
+                        type="button"
+                        onClick={() => {
+                          setBank(b);
+                          setStep('home');
+                        }}
+                      >
                         <span class="ob__bank-ic">
                           <PhIcon name="bank" size={18} />
                         </span>
@@ -263,12 +323,6 @@ export default function TransferToBank() {
                   </For>
                 </div>
               </Show>
-              <Show when={resolving()}>
-                <p class="ob__hint">Confirming account name…</p>
-              </Show>
-              <Show when={message()}>
-                <p class="ob__error">{message()}</p>
-              </Show>
               <For each={grouped()}>
                 {(group) => (
                   <>
@@ -277,7 +331,14 @@ export default function TransferToBank() {
                     </div>
                     <For each={group.banks}>
                       {(b) => (
-                        <button class="ob__bank-row" type="button" onClick={() => pickBank(b)}>
+                        <button
+                          class="ob__bank-row"
+                          type="button"
+                          onClick={() => {
+                            setBank(b);
+                            setStep('home');
+                          }}
+                        >
                           <span class="ob__bank-ic">
                             <PhIcon name="bank" size={18} />
                           </span>
@@ -309,7 +370,7 @@ export default function TransferToBank() {
                   <span class="ob__payee-names">
                     <p class="ob__payee-name">{to().account_name}</p>
                     <p class="ob__payee-bank">
-                      {to().bank_name} ····{to().account_number.slice(-4)}
+                      {spacedAcct(to().account_number)} | {to().bank_name}
                     </p>
                   </span>
                 </div>

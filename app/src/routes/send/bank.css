@@ -1,101 +1,146 @@
-/* Transfer to Bank Account — OPay's screens transcribed 1:1 from the
-   decompiled layouts (opay-android-8.6.0.453). Sources per block:
-   fragment_opay_bank_transfer_beneficiary_home.xml (recipient),
-   bank_fragment_bank_choose.xml + bank_item_bank_choose[_header].xml
-   (select bank), fragment_transfer_to_bank_v2.xml (amount).
-   dp/sp carried over as px. This flow keeps OPay's light skin. */
+/* Transfer to Bank Account — OPay's screens (opay-android-8.6.0.453
+   layouts + the live app screenshot) carried over metric-for-metric, with
+   the palette mapped onto Hie's dark/ash tokens:
+     #f8f8fb page bg      -> var(--bg)
+     white cards r12      -> var(--surface) + var(--ring)
+     black_85 / 45 / 25   -> var(--text) / var(--text-2) / var(--text-3)
+     opb_black_5 dividers -> var(--divider)
+     mint #00b876         -> var(--positive) (indicators, quote, resolved)
+     mint button          -> var(--accent) pill (the app's primary button)
+     #b4ead5 disabled     -> opacity .45 (our disabled grammar)
+     #ff9100 on #fff5e8   -> #ff9100 on 14% orange (tips box, dark-adjusted)
+   dp/sp carried over as px. */
 
 .ob {
-  /* OPay palette, resolved from res/values/colors.xml */
-  --op-bg: #f8f8fb; /* color_f8f8fb */
-  --op-white: #fff; /* osdk_color_white */
-  --op-t85: rgb(0 0 0 / 85%); /* black_85 (#d9000000) */
-  --op-t65: rgb(0 0 0 / 65%); /* black_65 */
-  --op-t45: rgb(0 0 0 / 45%); /* black_45 */
-  --op-t25: rgb(0 0 0 / 25%); /* black_25 (hints) */
-  --op-t5: rgb(0 0 0 / 5%); /* opb_black_5 (dividers) */
-  --op-mint: #00b876; /* mint / color_00B876 */
-  --op-mint-disabled: #b4ead5; /* osdk_btn_disable_bg */
-  --op-fee-bg: #e2f5eb; /* color_e2f5eb */
-  --op-tip-fg: #ff9100; /* omain_color_ff9100 */
-  --op-tip-bg: #fff5e8; /* osdk_FFF5E8 */
-  --op-font: 'Roboto', 'Satoshi', system-ui, sans-serif; /* roboto_400/500 */
+  --ob-font: 'Satoshi', 'Roboto', system-ui, sans-serif;
 
   min-height: 100dvh;
-  background: var(--op-bg);
-  font-family: var(--op-font);
+  background: var(--bg);
+  font-family: var(--ob-font);
   padding-bottom: 96px;
 }
 
-/* OpayActionBar: white, ?actionBarSize (56dp), title text_22 -> black_85 */
+/* OpayActionBar: h56, centered title, History action right. */
 .ob__bar {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
   height: 56px;
-  padding: 0 8px;
-  background: var(--op-white);
+  padding: 0 48px;
 }
 
 .ob__back {
+  position: absolute;
+  left: 8px;
   display: grid;
   place-items: center;
   width: 40px;
   height: 40px;
   border: 0;
   background: none;
-  color: var(--op-t85);
+  color: var(--text);
   font-size: 22px;
   cursor: pointer;
-  text-decoration: none;
 }
 
 .ob__bar-title {
   margin: 0;
-  font: 500 17px/22px var(--op-font);
-  color: var(--op-t85);
+  font: 700 17px/22px var(--ob-font);
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* ---- Recipient screen (beneficiary home) ---- */
+/* "History" — top right, OPay colors it mint; ours takes --positive. */
+.ob__history {
+  position: absolute;
+  right: 16px;
+  font: 500 14px/20px var(--ob-font);
+  color: var(--positive);
+  text-decoration: none;
+}
 
-/* top_bg: shape_corner_white_12, margins 16/12 */
+/* ---- Recipient card (top_bg: r12, margins 16/12) ---- */
+
 .ob__card {
   margin: 12px 16px 0;
-  background: var(--op-white);
+  background: var(--surface);
+  box-shadow: var(--ring);
   border-radius: 12px;
   padding-bottom: 20px;
 }
 
-/* account_label: 16sp black_85 roboto_500, marginStart 16 top 16 */
+/* account_label: 16sp, 85% -> --text, medium; 16/16 inset */
 .ob__label {
   margin: 0;
   padding: 16px 16px 0;
-  font: 500 16px/22px var(--op-font);
-  color: var(--op-t85);
+  font: 700 16px/22px var(--ob-font);
+  color: var(--text);
 }
 
-/* BankAccountInputText: 16sp, hint black_25, margins 16 */
+/* BankAccountInputText: 16sp, hint 25% -> --text-3, underline divider */
 .ob__acct-input {
   display: block;
   width: calc(100% - 32px);
   margin: 10px 16px 0;
   padding: 12px 0;
   border: 0;
-  border-bottom: 1px solid var(--op-t5);
+  border-bottom: 1px solid var(--divider);
   background: none;
-  font: 400 16px/22px var(--op-font);
-  color: var(--op-t85);
+  font: 500 16px/22px var(--ob-font);
+  color: var(--text);
   letter-spacing: 1px;
   outline: none;
 }
 
 .ob__acct-input::placeholder {
-  color: var(--op-t25);
+  color: var(--text-3);
   letter-spacing: 0;
 }
 
-/* btn_next / send_money: h48, cornerRadius 30, 16sp white roboto_500;
-   enabled mint, disabled #b4ead5 (color_material_button_selector) */
+/* "Select Bank ›" row inside the form (live screenshot), same underline */
+.ob__bank-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: calc(100% - 32px);
+  margin: 0 16px;
+  padding: 14px 0;
+  border: 0;
+  border-bottom: 1px solid var(--divider);
+  background: none;
+  font: 500 16px/22px var(--ob-font);
+  color: var(--text-3);
+  cursor: pointer;
+  text-align: left;
+}
+
+.ob__bank-select--set {
+  color: var(--text);
+}
+
+.ob__chev {
+  color: var(--text-3);
+  font-size: 18px;
+}
+
+/* Resolved name line — OPay prints the bank-verified name in mint under
+   the form once the lookup lands. */
+.ob__resolved {
+  margin: 12px 16px 0;
+  font: 700 14px/19px var(--ob-font);
+  color: var(--positive);
+}
+
+.ob__resolving {
+  margin: 12px 16px 0;
+  font: 500 13px/18px var(--ob-font);
+  color: var(--text-2);
+}
+
+/* btn_next / send_money: h48, r30, 16sp medium; our accent pill */
 .ob__btn {
   display: block;
   width: calc(100% - 48px);
@@ -103,42 +148,60 @@
   margin: 20px 24px 0;
   border: 0;
   border-radius: 30px;
-  background: var(--op-mint);
-  color: var(--op-white);
-  font: 500 16px/48px var(--op-font);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 700 16px/48px var(--ob-font);
   cursor: pointer;
 }
 
 .ob__btn:disabled {
-  background: var(--op-mint-disabled);
+  opacity: 0.45;
   cursor: default;
 }
 
-/* content_bg: shape_white_top_12 + TabLayout (indicator mint, selected
-   mint, unselected black_65, tab text 14sp) */
+/* ---- Recents card (content_bg + TabLayout) ---- */
+
 .ob__recents {
   margin: 12px 16px 0;
-  background: var(--op-white);
-  border-radius: 12px 12px 0 0;
+  background: var(--surface);
+  box-shadow: var(--ring);
+  border-radius: 12px;
   overflow: hidden;
 }
 
-.ob__tab {
-  display: inline-block;
-  margin: 8px 0 0 16px;
-  padding: 10px 4px;
-  font: 500 14px/18px var(--op-font);
-  color: var(--op-mint);
-  border-bottom: 3px solid var(--op-mint); /* indicator_00b876_20 */
-  border-radius: 1.5px;
+.ob__tabs {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 8px 16px 0;
+  border-bottom: 1px solid var(--divider);
 }
 
+/* tab: 14sp; selected mint with the short rounded indicator */
+.ob__tab {
+  padding: 10px 4px;
+  border: 0;
+  background: none;
+  font: 700 14px/18px var(--ob-font);
+  color: var(--positive);
+  border-bottom: 3px solid var(--positive); /* indicator_00b876_20 */
+  cursor: default;
+}
+
+.ob__tab--off {
+  color: var(--text-2);
+  border-bottom-color: transparent;
+  font-weight: 500;
+}
+
+/* Recent row — live screenshot grammar: name on top, "digits | Bank"
+   under, provider mark on the right. */
 .ob__recent-row {
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 12px 16px;
+  padding: 14px 16px;
   border: 0;
   background: none;
   text-align: left;
@@ -146,10 +209,43 @@
 }
 
 .ob__recent-row + .ob__recent-row {
-  border-top: 0.5px solid var(--op-t5); /* divider_line */
+  border-top: 0.5px solid var(--divider);
 }
 
-/* ---- Select Bank screen ---- */
+.ob__recent-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.ob__recent-name {
+  margin: 0;
+  font: 700 14px/19px var(--ob-font);
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ob__recent-sub {
+  margin: 6px 0 0;
+  font: 500 13px/18px var(--ob-font);
+  color: var(--text-2);
+}
+
+/* provider mark, right side, 40dp circle */
+.ob__recent-ic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--text-2);
+  font: 700 13px/1 var(--ob-font);
+}
+
+/* ---- Select Bank page ---- */
 
 .ob__search {
   display: block;
@@ -158,24 +254,17 @@
   padding: 10px 14px;
   border: 0;
   border-radius: 8px;
-  background: var(--op-bg);
-  font: 400 14px/20px var(--op-font);
-  color: var(--op-t85);
+  background: var(--surface-2);
+  font: 500 14px/20px var(--ob-font);
+  color: var(--text);
   outline: none;
 }
 
 .ob__search::placeholder {
-  color: var(--op-t25); /* bank_filter_search_hint */
+  color: var(--text-3);
 }
 
-.ob__bank-page {
-  position: relative;
-  background: var(--op-white);
-  min-height: calc(100dvh - 56px);
-}
-
-/* bankHeaders: popular banks grid (bank_item_bank_choose_header:
-   icon 40 centered, name 12sp black_85 top 8, cell padding 4) */
+/* popular grid: cells icon 40 + 12sp name, top 8 */
 .ob__popular {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -192,24 +281,23 @@
   border: 0;
   background: none;
   cursor: pointer;
-  font: 400 12px/16px var(--op-font);
-  color: var(--op-t85);
+  font: 500 12px/16px var(--ob-font);
+  color: var(--text);
   text-align: center;
 }
 
-/* letter header: h32, bg f8f8fb, 14sp text_84 -> black_45, padding 16 */
+/* letter header: h32, 14sp, section bg one step up from page */
 .ob__letter {
   display: flex;
   align-items: center;
   height: 32px;
   padding: 0 16px;
-  background: var(--op-bg);
-  font: 400 14px/32px var(--op-font);
-  color: var(--op-t45);
+  background: var(--surface-2);
+  font: 500 14px/32px var(--ob-font);
+  color: var(--text-2);
 }
 
-/* bank row: icon 40x40 (marginStart 16, end 24 in source; text 12 after),
-   name 12sp black_85, divider 0.5dp black_5 starting at the text */
+/* bank row: icon 40, name 12sp, 0.5dp divider starting at the text */
 .ob__bank-row {
   position: relative;
   display: flex;
@@ -229,16 +317,15 @@
   right: 0;
   bottom: 0;
   height: 0.5px;
-  background: var(--op-t5);
+  background: var(--divider);
 }
 
 .ob__bank-name {
   margin-left: 12px;
-  font: 400 12px/18px var(--op-font);
-  color: var(--op-t85);
+  font: 500 13px/18px var(--ob-font);
+  color: var(--text);
 }
 
-/* bank_icon: 40x40 round */
 .ob__bank-ic {
   display: grid;
   place-items: center;
@@ -246,11 +333,11 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--op-bg);
-  color: var(--op-t45);
+  background: var(--surface-3);
+  color: var(--text-2);
 }
 
-/* CorpSlideBar: A-Z, 12sp, right edge, paddingVertical 4 */
+/* CorpSlideBar: A-Z, 12sp, right edge */
 .ob__az {
   position: fixed;
   right: 2px;
@@ -266,15 +353,14 @@
   border: 0;
   background: none;
   padding: 1px 2px;
-  font: 400 12px/14px var(--op-font);
-  color: var(--op-t45);
+  font: 500 12px/14px var(--ob-font);
+  color: var(--text-2);
   cursor: pointer;
 }
 
-/* ---- Amount screen (transfer_to_bank_v2) ---- */
+/* ---- Amount page ---- */
 
-/* payee header on the f8f8fb scroll bg: avatar 48, name 14sp roboto_500
-   black_85 (start 12 from icon, top 19), bank line 14sp black_45 gap 4 */
+/* payee header: avatar 48, name 14sp/500, bank line 14sp secondary */
 .ob__payee {
   display: flex;
   align-items: center;
@@ -288,9 +374,9 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: var(--op-fee-bg);
-  color: var(--op-mint);
-  font: 500 16px/1 var(--op-font);
+  background: var(--surface-3);
+  color: var(--positive);
+  font: 700 16px/1 var(--ob-font);
 }
 
 .ob__payee-names {
@@ -301,20 +387,21 @@
 
 .ob__payee-name {
   margin: 0;
-  font: 500 14px/19px var(--op-font);
-  color: var(--op-t85);
+  font: 700 14px/19px var(--ob-font);
+  color: var(--text);
 }
 
 .ob__payee-bank {
   margin: 4px 0 0;
-  font: 400 14px/19px var(--op-font);
-  color: var(--op-t45);
+  font: 500 14px/19px var(--ob-font);
+  color: var(--text-2);
 }
 
 /* amount_bg card */
 .ob__amount-card {
   margin: 16px 16px 0;
-  background: var(--op-white);
+  background: var(--surface);
+  box-shadow: var(--ring);
   border-radius: 12px;
   padding-bottom: 16px;
 }
@@ -325,25 +412,23 @@
   padding: 16px 16px 0;
 }
 
-/* amount_label: 14sp black_85 roboto_500 */
 .ob__amount-label {
   margin: 0;
-  font: 500 14px/19px var(--op-font);
-  color: var(--op-t85);
+  font: 700 14px/19px var(--ob-font);
+  color: var(--text);
 }
 
-/* fee_tip: 10sp mint on e2f5eb, padding 6/4, marginStart 8 */
+/* fee_tip: 10sp on the mint chip, padding 6/4, marginStart 8 */
 .ob__fee-tip {
   margin-left: 8px;
   padding: 4px 6px;
   border-radius: 4px;
-  background: var(--op-fee-bg);
-  font: 400 10px/13px var(--op-font);
-  color: var(--op-mint);
+  background: rgb(26 192 151 / 14%);
+  font: 700 10px/13px var(--ob-font);
+  color: var(--positive);
 }
 
-/* input_amount: margins l/r 20 top 10, height 62, bg f8f8fb r8
-   (amount_input_line), text black_85, hint black_25 */
+/* input_amount: l/r 20 top 10, h62, r8, field one step up from the card */
 .ob__amount-input-wrap {
   display: flex;
   align-items: center;
@@ -351,12 +436,12 @@
   margin: 10px 20px 0;
   padding: 0 16px;
   border-radius: 8px;
-  background: var(--op-bg);
+  background: var(--surface-2);
 }
 
 .ob__amount-prefix {
-  font: 500 20px/26px var(--op-font);
-  color: var(--op-t85);
+  font: 700 20px/26px var(--ob-font);
+  color: var(--text-2);
   margin-right: 8px;
 }
 
@@ -365,18 +450,18 @@
   min-width: 0;
   border: 0;
   background: none;
-  font: 500 24px/30px var(--op-font);
-  color: var(--op-t85);
+  font: 700 24px/30px var(--ob-font);
+  color: var(--text);
   font-variant-numeric: tabular-nums;
   outline: none;
 }
 
 .ob__amount-input::placeholder {
-  color: var(--op-t25); /* osdk_amount_hint_limit_default */
+  color: var(--text-3);
   font-size: 14px;
 }
 
-/* amount_list: quick amount chips, margins 12, top 16 */
+/* amount_list chips: margins 12, top 16 */
 .ob__chips {
   display: flex;
   gap: 8px;
@@ -388,23 +473,23 @@
   padding: 8px 0;
   border: 0;
   border-radius: 8px;
-  background: var(--op-bg);
-  font: 400 13px/18px var(--op-font);
-  color: var(--op-t65);
+  background: var(--surface-2);
+  font: 500 13px/18px var(--ob-font);
+  color: var(--text-2);
   cursor: pointer;
 }
 
-/* tv_bank_tips: 12sp #ff9100 on #fff5e8 r12 padding 12, margins 16 */
+/* tv_bank_tips: 12sp #ff9100, r12, padding 12 — dark-adjusted backing */
 .ob__tips {
   margin: 16px 16px 0;
   padding: 12px;
   border-radius: 12px;
-  background: var(--op-tip-bg);
-  font: 400 12px/17px var(--op-font);
-  color: var(--op-tip-fg);
+  background: rgb(255 145 0 / 14%);
+  font: 500 12px/17px var(--ob-font);
+  color: #ff9100;
 }
 
-/* Confirm: h48 r30, margins l/r 40 bottom 40 (send_money) */
+/* Confirm: h48 r30, l/r 40 (send_money) */
 .ob__confirm {
   display: block;
   width: calc(100% - 80px);
@@ -412,14 +497,14 @@
   margin: 40px 40px 0;
   border: 0;
   border-radius: 30px;
-  background: var(--op-mint);
-  color: var(--op-white);
-  font: 500 16px/48px var(--op-font);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 700 16px/48px var(--ob-font);
   cursor: pointer;
 }
 
 .ob__confirm:disabled {
-  background: var(--op-mint-disabled);
+  opacity: 0.45;
   cursor: default;
 }
 
@@ -431,7 +516,8 @@
   gap: 10px;
   margin: 12px 16px 0;
   padding: 32px 24px;
-  background: var(--op-white);
+  background: var(--surface);
+  box-shadow: var(--ring);
   border-radius: 12px;
   text-align: center;
 }
@@ -442,33 +528,33 @@
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: var(--op-fee-bg);
-  color: var(--op-mint);
+  background: rgb(26 192 151 / 14%);
+  color: var(--positive);
   font-size: 26px;
 }
 
 .ob__done-title {
   margin: 0;
-  font: 500 17px/22px var(--op-font);
-  color: var(--op-t85);
+  font: 700 17px/22px var(--ob-font);
+  color: var(--text);
 }
 
 .ob__done-sub {
   margin: 0;
-  font: 400 14px/20px var(--op-font);
-  color: var(--op-t45);
+  font: 500 14px/20px var(--ob-font);
+  color: var(--text-2);
 }
 
 .ob__error {
   margin: 12px 16px 0;
-  font: 400 13px/18px var(--op-font);
-  color: #e5484d;
+  font: 500 13px/18px var(--ob-font);
+  color: var(--negative);
 }
 
 .ob__hint {
   margin: 8px 16px 0;
-  font: 400 13px/18px var(--op-font);
-  color: var(--op-t45);
+  font: 500 13px/18px var(--ob-font);
+  color: var(--text-2);
 }
 
 @media (min-width: 900px) {

@@ -28,3 +28,7 @@ gitignore
 # System Files
 .DS_Store
 Thumbs.db
+
+# Never commit phone screenshots — they carry real account data
+IMG_*.png
+IMG_*.PNG
