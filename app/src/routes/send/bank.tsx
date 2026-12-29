@@ -1,6 +1,7 @@
 import { Title } from '@solidjs/meta';
 import { For, Match, Show, Switch, createEffect, createSignal } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
+import { Portal } from '@solidjs/web';
 import Sheet from '../../components/Sheet';
 import { PhIcon, type IconName } from '../../components/home/icons';
 import { kyc, setKycSheetOpen } from '../../lib/kyc';
@@ -626,46 +627,64 @@ export default function TransferToBank() {
           </Match>
         </Switch>
 
-        {/* ---- "Transfer to" review modal (IMG_1169) ---- */}
-        <Sheet open={reviewOpen()} onClose={() => setReviewOpen(false)}>
-          <div class="ob__review">
-            <p class="ob__review-title">Transfer to</p>
-            <div class="ob__review-card">
-              <span class="ob__review-tab">Name</span>
-              <p class="ob__review-name">{payee()?.account_name.toUpperCase()}</p>
-              <div class="ob__review-dash" />
-              <span class="ob__review-tab">Bank</span>
-              <p class="ob__review-bank">
-                <Show when={payee()}>
-                  <BankLogo code={payee()!.bank_code} small />
-                </Show>
-                {payee()?.bank_name}
-              </p>
-              <div class="ob__review-dash" />
-              <span class="ob__review-tab">Account No.</span>
-              <p class="ob__review-acct">{spacedAcct(payee()?.account_number ?? '')}</p>
+        {/* ---- "Transfer to" review (IMG_1169): a centered dialog, not a
+              bottom sheet — the card floats mid-screen with the label tabs
+              hanging off the dashed dividers. ---- */}
+        <Show when={reviewOpen()}>
+          <Portal>
+            <div class="ob__scrim" onClick={() => setReviewOpen(false)}>
+              <div class="ob__modal" onClick={(event) => event.stopPropagation()}>
+                <button
+                  class="ob__modal-x"
+                  type="button"
+                  aria-label="Close"
+                  onClick={() => setReviewOpen(false)}
+                >
+                  ×
+                </button>
+                <p class="ob__review-title">Transfer to</p>
+                <div class="ob__review-card">
+                  <div class="ob__rev-sec">
+                    <span class="ob__review-tab">Name</span>
+                    <p class="ob__review-name">{payee()?.account_name.toUpperCase()}</p>
+                  </div>
+                  <div class="ob__rev-sec ob__rev-sec--dash">
+                    <span class="ob__review-tab">Bank</span>
+                    <p class="ob__review-bank">
+                      <Show when={payee()}>
+                        <BankLogo code={payee()!.bank_code} small />
+                      </Show>
+                      {payee()?.bank_name}
+                    </p>
+                  </div>
+                  <div class="ob__rev-sec ob__rev-sec--dash">
+                    <span class="ob__review-tab">Account No.</span>
+                    <p class="ob__review-acct">{spacedAcct(payee()?.account_number ?? '')}</p>
+                  </div>
+                </div>
+                <p class="ob__review-warn">
+                  Kindly review the details before proceeding. Please note that successful
+                  transfers cannot be reversed.
+                </p>
+                <div class="ob__review-actions">
+                  <button class="ob__recheck" type="button" onClick={() => setReviewOpen(false)}>
+                    Recheck
+                  </button>
+                  <button
+                    class="ob__continue"
+                    type="button"
+                    onClick={() => {
+                      setReviewOpen(false);
+                      setStep('amount');
+                    }}
+                  >
+                    Continue
+                  </button>
+                </div>
+              </div>
             </div>
-            <p class="ob__review-warn">
-              Kindly review the details before proceeding. Please note that successful transfers
-              cannot be reversed.
-            </p>
-            <div class="ob__review-actions">
-              <button class="ob__recheck" type="button" onClick={() => setReviewOpen(false)}>
-                Recheck
-              </button>
-              <button
-                class="ob__continue"
-                type="button"
-                onClick={() => {
-                  setReviewOpen(false);
-                  setStep('amount');
-                }}
-              >
-                Continue
-              </button>
-            </div>
-          </div>
-        </Sheet>
+          </Portal>
+        </Show>
 
         {/* ---- Select Category sheet (IMG_1171) ---- */}
         <Sheet open={categoryOpen()} onClose={() => setCategoryOpen(false)}>
