@@ -30,7 +30,7 @@ async function makeReader(): Promise<(video: HTMLVideoElement) => string | undef
 export default function ScanSheet(props: {
   open: boolean;
   onClose: () => void;
-  /** What the code held: a Hie tag, or an address when `wallet` is set. */
+  /** What the code held: a Hie tag, or the whole code when `wallet` is set. */
   onRead: (found: string) => void;
   /** Look for a wallet address instead of a Hie code. */
   wallet?: boolean;
@@ -63,7 +63,7 @@ export default function ScanSheet(props: {
           const look = () => {
             if (stopped) return;
             const text = read(element);
-            const found = text && (props.wallet ? readAddress(text) : readTag(text));
+            const found = text && (props.wallet ? readAddress(text) && text : readTag(text));
             if (found) {
               props.onRead(found);
               return;

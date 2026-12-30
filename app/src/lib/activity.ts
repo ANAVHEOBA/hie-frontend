@@ -145,7 +145,8 @@ function fromTransfer(transfer: TagTransfer): Tx {
     receiptId: `t-${transfer.id}`,
     title: `${sent ? 'To' : 'From'} ${transferName(transfer)}`,
     sub: badge.text,
-    state: badge.tone === 'done' ? 'done' : 'pending',
+    state:
+      transfer.state === 'returned' ? 'failed' : badge.tone === 'done' ? 'done' : 'pending',
     sign: sent ? '-' : '+',
     usdc: num(transfer.amount_usdc),
     timeUnix: transfer.created_at_unix,

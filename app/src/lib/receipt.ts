@@ -110,6 +110,7 @@ const TAG_BADGES: Record<TagTransfer['state'], Badge> = {
   sent: { text: 'Successful', tone: 'done' },
   sending: { text: 'Processing', tone: 'pending' },
   unsent: { text: 'Not sent', tone: 'neutral' },
+  returned: { text: 'Returned', tone: 'neutral' },
 };
 
 export const tagBadge = (transfer: TagTransfer) => TAG_BADGES[transfer.state];
@@ -121,6 +122,7 @@ export function tagTicket(transfer: TagTransfer): Ticket {
     ...(transfer.address
       ? [
           { label: 'Wallet', value: `${transfer.address.slice(0, 8)}…${transfer.address.slice(-8)}` },
+          ...(transfer.memo ? [{ label: 'Memo', value: transfer.memo }] : []),
           { label: 'Network', value: 'Stellar' },
         ]
       : [{ label: 'Hie Tag', value: who }]),
@@ -144,6 +146,7 @@ export function tagTicket(transfer: TagTransfer): Ticket {
         : `The money is in ${who}'s wallet.`,
     sending: 'Confirming with the network. This page updates by itself.',
     unsent: 'No money left your wallet for this transfer.',
+    returned: "This wallet couldn't take the payment, so the money is back in yours.",
   };
   return {
     id: transfer.id,
@@ -153,7 +156,7 @@ export function tagTicket(transfer: TagTransfer): Ticket {
     time: receiptTime(transfer.created_at_unix),
     rows,
     note: notes[transfer.state],
-    final: transfer.state === 'sent',
+    final: transfer.state === 'sent' || transfer.state === 'returned',
   };
 }
 

@@ -4,7 +4,17 @@
 export type Person = { tag: string };
 
 /** Someone to pay: a Hie user, or a wallet outside Hie. */
-export type Payee = { tag?: string; address?: string; label?: string };
+export type Payee = {
+  tag?: string;
+  address?: string;
+  label?: string;
+  /** How an exchange knows whose deposit it is. */
+  memo?: string;
+  memoType?: MemoType;
+};
+
+/** 'muxed' is the number inside an `M…` address. */
+export type MemoType = 'text' | 'id' | 'muxed';
 
 export const shortAddress = (address: string) => `${address.slice(0, 4)}…${address.slice(-4)}`;
 
@@ -27,11 +37,13 @@ export type Contact = Person & {
 export type TagTransfer = {
   id: string;
   direction: 'sent' | 'received';
-  state: 'unsent' | 'sending' | 'sent';
+  /** 'returned': an exchange couldn't be paid, and the money is back. */
+  state: 'unsent' | 'sending' | 'sent' | 'returned';
   /** The other person, when they are on Hie. */
   tag: string | null;
   /** The wallet paid, when it is outside Hie. */
   address?: string | null;
+  memo?: string | null;
   amount_usdc: string;
   note: string | null;
   category: string | null;
@@ -55,7 +67,10 @@ const ERRORS: Record<string, string> = {
   address_own: "That's your own wallet.",
   address_not_active: "This wallet isn't active yet. Its owner has to set it up first.",
   address_no_usdc: "This wallet can't receive USDC yet. Its owner has to add USDC first.",
-  address_has_memo: "This address needs a memo, like an exchange. Hie can't send to those yet.",
+  address_hie: "This is Hie's own address. To pay someone on Hie, use their tag.",
+  memo_required: 'This wallet needs a memo. Copy it from where you got the address.',
+  memo_invalid: "This memo isn't correct. Copy it again.",
+  memo_not_supported: "This kind of wallet can't take a memo. Leave it empty.",
   address_not_wallet: "This is a token's address, not a wallet.",
   label_invalid: 'Use a name of 1 to 30 characters.',
   too_many_saved: 'You have saved the most addresses you can.',
@@ -121,7 +136,11 @@ export async function prepareTransfer(input: {
 }): Promise<PreparedTransfer> {
   return parse(
     await post(input.to.tag ? '/transfers/prepare' : '/crypto/intents', {
-      ...(input.to.tag ? { tag: input.to.tag } : { address: input.to.address }),
+      ...(input.to.tag ? { tag: input.to.tag } : {
+            address: input.to.address,
+            memo: input.to.memo,
+            memo_type: input.to.memoType,
+          }),
       amount_usdc: input.amountUsdc,
       note: input.note,
       category: input.category,

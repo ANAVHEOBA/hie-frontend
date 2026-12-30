@@ -42,13 +42,15 @@ const TOP_CATEGORIES = ['Food & Dining', 'Groceries', 'Bills & Utilities', 'Fami
 
 type Outcome =
   | { kind: 'sending' | 'sent' | 'checking'; transfer: TagTransfer }
-  | { kind: 'failed'; reason: string };
+  | { kind: 'failed'; reason: string; transfer?: undefined }
+  | { kind: 'returned'; transfer: TagTransfer };
 
 const OUTCOME_TITLES: Record<Outcome['kind'], string> = {
   sending: 'Sending your money',
   sent: 'Transfer successful',
   checking: 'Checking your transfer',
   failed: 'Transfer failed',
+  returned: 'Your money came back',
 };
 
 /** Digits and one point, at most two decimals: what a person means by money. */
@@ -130,7 +132,7 @@ export default function TransferPage(props: {
     setAmount(cleanAmount(key === 'back' ? amount().slice(0, -1) : amount() + key));
   }
 
-  const paymentKey = () => JSON.stringify([payee()?.tag, payee()?.address, amount(), remark(), category()]);
+  const paymentKey = () => JSON.stringify([payee()?.tag, payee()?.address, payee()?.memo, payee()?.memoType, amount(), remark(), category()]);
   let prepareSeq = 0;
   let preparedFor = '';
   let preparedAt = 0;
@@ -195,7 +197,8 @@ export default function TransferPage(props: {
       setOutcome({ kind: 'sending', transfer: ready.transfer });
       if (props.payee) props.onApproved?.(props.payee);
       const transfer = await sendTransfer(ready.transfer, credential);
-      finish({ kind: transfer.state === 'sent' ? 'sent' : 'checking', transfer });
+      const { state } = transfer;
+      finish({ kind: state === 'sent' || state === 'returned' ? state : 'checking', transfer });
     } catch (error) {
       if (error instanceof PasskeyCancelled) {
         setMessage('Cancelled. Nothing was sent.');
@@ -227,8 +230,8 @@ export default function TransferPage(props: {
       const look = async () => {
         const seen = await getTransfer(id).catch(() => undefined);
         if (stopped) return;
-        if (seen?.state === 'sent') {
-          setOutcome({ kind: 'sent', transfer: seen });
+        if (seen?.state === 'sent' || seen?.state === 'returned') {
+          setOutcome({ kind: seen.state, transfer: seen });
           void refreshBalance();
           void refreshActivity();
           return;
@@ -463,6 +466,18 @@ export default function TransferPage(props: {
                   <>
                     <p class="tg__address">{address()}</p>
                     <div class="ob__crow">
+                      <span class="ob__clabel">
+                        {payee()?.memoType === 'id' ? 'Memo (ID)' : 'Memo'}
+                      </span>
+                      <span class="ob__cvalue tg__memo-value">{payee()?.memo || 'None'}</span>
+                    </div>
+                    <Show when={!payee()?.memo && address().startsWith('G')}>
+                      <p class="tg__check">
+                        Sending to an exchange? Go back and add its memo, or your money could get
+                        stuck.
+                      </p>
+                    </Show>
+                    <div class="ob__crow">
                       <span class="ob__clabel">Network</span>
                       <span class="ob__cvalue">Stellar</span>
                     </div>
@@ -621,14 +636,21 @@ export default function TransferPage(props: {
   );
 }
 
-const markOf = (kind: Outcome['kind']) => (kind === 'sending' ? 'checking' : kind);
+const markOf = (kind: Outcome['kind']) =>
+  kind === 'sending' ? 'checking' : kind === 'returned' ? 'failed' : kind;
 
 const placed = (result: Outcome) => (result.kind === 'failed' ? undefined : result.transfer);
 
 function outcomeText(result: Outcome): string {
   if (result.kind === 'failed') return `${result.reason} No money left your wallet.`;
   if (result.kind === 'sending') {
-    return `${Number(result.transfer.amount_usdc).toFixed(2)} USDC is on its way to ${transferName(result.transfer)}. It usually takes 5 to 10 seconds. You can leave this page.`;
+    return `${Number(result.transfer.amount_usdc).toFixed(2)} USDC is on its way to ${transferName(result.transfer)}. It usually takes ${result.transfer.memo ? '10 to 20' : '5 to 10'} seconds. You can leave this page.`;
+  }
+  if (result.kind === 'returned') {
+    return `${transferName(result.transfer)} couldn't take this payment, so your USDC is back in your wallet.`;
+  }
+  if (result.kind === 'checking' && result.transfer.memo) {
+    return "It's on its way with your memo. This can take a minute. Don't send it again. The receipt will show when it arrives.";
   }
   if (result.kind === 'checking') {
     return "The network hasn't answered yet. Don't send it again. The receipt will show what happened.";
