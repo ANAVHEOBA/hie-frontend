@@ -59,8 +59,9 @@ async function parse<T>(response: Response): Promise<T> {
   throw new Error('Something went wrong. Try again.');
 }
 
-const post = (path: string, body: unknown) =>
+const post = (path: string, body: unknown, options?: RequestInit) =>
   fetch(path, {
+    ...options,
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
@@ -111,7 +112,10 @@ export async function sendTransfer(
   credential: Record<string, unknown>,
 ): Promise<TagTransfer> {
   try {
-    return await parse(await post(`/transfers/${transfer.id}/send`, { credential }));
+    // `keepalive`: closing the page right after approving must not stop it.
+    return await parse(
+      await post(`/transfers/${transfer.id}/send`, { credential }, { keepalive: true }),
+    );
   } catch (error) {
     // `registration_failed` is the server's own storage error: not a "no".
     if (error instanceof TransferApiError && error.code !== 'registration_failed') throw error;

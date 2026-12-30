@@ -59,10 +59,11 @@ const TOP_CATEGORIES = ['Food & Dining', 'Groceries', 'Bills & Utilities', 'Fami
 );
 
 type Outcome =
-  | { kind: 'sent' | 'checking'; transfer: TagTransfer }
+  | { kind: 'sending' | 'sent' | 'checking'; transfer: TagTransfer }
   | { kind: 'failed'; reason: string };
 
 const OUTCOME_TITLES: Record<Outcome['kind'], string> = {
+  sending: 'Sending your money',
   sent: 'Transfer successful',
   checking: 'Checking your transfer',
   failed: 'Transfer failed',
@@ -255,6 +256,11 @@ export default function TransferToTag() {
     if (!isFresh()) void prepare();
   }
 
+  /** Shows how it ended, unless the user closed the pop-up in the meantime. */
+  function finish(result: Outcome) {
+    if (outcome()?.kind === 'sending') setOutcome(result);
+  }
+
   async function pay() {
     if (busy()) return;
     const ready = prepared();
@@ -267,18 +273,18 @@ export default function TransferToTag() {
     setMessage('');
     try {
       const credential = await signChallenge(ready.publicKey);
+      // Approved: nothing left for the user to do, so don't hold them here.
       setSending(true);
-      const transfer = await sendTransfer(ready.transfer, credential);
       setPrepared(undefined);
       setCashierOpen(false);
-      setOutcome({ kind: transfer.state === 'sent' ? 'sent' : 'checking', transfer });
+      setOutcome({ kind: 'sending', transfer: ready.transfer });
+      const transfer = await sendTransfer(ready.transfer, credential);
+      finish({ kind: transfer.state === 'sent' ? 'sent' : 'checking', transfer });
     } catch (error) {
       if (error instanceof PasskeyCancelled) {
         setMessage('Cancelled. Nothing was sent.');
       } else if (error instanceof TransferApiError) {
-        setPrepared(undefined);
-        setCashierOpen(false);
-        setOutcome({ kind: 'failed', reason: error.message });
+        finish({ kind: 'failed', reason: error.message });
       } else {
         setMessage(error instanceof Error ? error.message : 'Something went wrong. Try again.');
       }
@@ -787,7 +793,7 @@ export default function TransferToTag() {
           <Show when={outcome()}>
             {(result) => (
               <div class="ob__outcome" role="status">
-                <OutcomeMark kind={result().kind} />
+                <OutcomeMark kind={markOf(result().kind)} />
                 <p class="ob__outcome-title">{OUTCOME_TITLES[result().kind]}</p>
                 <p class="ob__outcome-text">{outcomeText(result())}</p>
                 <div class="ob__outcome-actions">
@@ -824,10 +830,15 @@ export default function TransferToTag() {
   );
 }
 
+const markOf = (kind: Outcome['kind']) => (kind === 'sending' ? 'checking' : kind);
+
 const placed = (result: Outcome) => (result.kind === 'failed' ? undefined : result.transfer);
 
 function outcomeText(result: Outcome): string {
   if (result.kind === 'failed') return `${result.reason} No money left your wallet.`;
+  if (result.kind === 'sending') {
+    return `${Number(result.transfer.amount_usdc).toFixed(2)} USDC is on its way to @${result.transfer.tag}. It usually takes 5 to 10 seconds. You can leave this page.`;
+  }
   if (result.kind === 'checking') {
     return "The network hasn't answered yet. Don't send it again. The receipt will show what happened.";
   }
