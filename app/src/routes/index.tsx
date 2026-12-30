@@ -2,6 +2,7 @@ import { Title } from '@solidjs/meta';
 import HomeHeader from '../components/home/HomeHeader';
 import BalanceCard from '../components/home/BalanceCard';
 import QuickActions from '../components/home/QuickActions';
+import FamilyCard from '../components/family/FamilyCard';
 import SetupNudge from '../components/home/SetupNudge';
 import KycSheet from '../components/kyc/KycSheet';
 import AssetsSection from '../components/home/AssetsSection';
@@ -25,6 +26,7 @@ export default function Home() {
           <BalanceCard />
           <QuickActions />
           <SetupNudge />
+          <FamilyCard />
           <InvestWidget />
         </div>
         <aside class="home__side">

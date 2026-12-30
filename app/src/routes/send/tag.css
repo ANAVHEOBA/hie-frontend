@@ -258,12 +258,12 @@
   font: 450 13px/18px var(--ob-font);
 }
 /* Five equal chips in one row, like theirs. */
-.tg__chips {
+.ob__chips.tg__chips {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   margin-top: 10px;
 }
-.tg__chips .ob__chip {
+.ob__chips.tg__chips .ob__chip {
   min-width: 0;
   height: 36px;
   padding: 0;

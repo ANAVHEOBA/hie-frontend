@@ -11,6 +11,8 @@
     { "source": "/crypto/:path*", "destination": "https://hiebackend-production.up.railway.app/crypto/:path*" },
     { "source": "/transfers", "destination": "https://hiebackend-production.up.railway.app/transfers" },
     { "source": "/transfers/:path*", "destination": "https://hiebackend-production.up.railway.app/transfers/:path*" },
+    { "source": "/family", "destination": "https://hiebackend-production.up.railway.app/family" },
+    { "source": "/family/:path*", "destination": "https://hiebackend-production.up.railway.app/family/:path*" },
     { "source": "/app", "destination": "/app/index.html" },
     { "source": "/app/((?!assets/).*)", "destination": "/app/index.html" },
     { "source": "/((?!assets/|app/assets/).*)", "destination": "/index.html" }

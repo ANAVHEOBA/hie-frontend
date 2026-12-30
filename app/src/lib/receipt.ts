@@ -126,6 +126,7 @@ export function tagTicket(transfer: TagTransfer): Ticket {
           { label: 'Network', value: 'Stellar' },
         ]
       : [{ label: 'Hie Tag', value: who }]),
+    ...(transfer.family ? [{ label: 'Type', value: 'Family access' }] : []),
     { label: 'Fee', value: 'Free' },
     ...(transfer.note ? [{ label: 'Remark', value: transfer.note }] : []),
     { label: 'Reference ID', value: transfer.id.replaceAll('-', '').slice(0, 16).toUpperCase() },
@@ -150,7 +151,9 @@ export function tagTicket(transfer: TagTransfer): Ticket {
   };
   return {
     id: transfer.id,
-    heading: `${sent ? 'Sent to' : 'Received from'} ${who}`,
+    heading: transfer.family
+      ? `Taken ${sent ? 'by' : 'from'} ${who}`
+      : `${sent ? 'Sent to' : 'Received from'} ${who}`,
     amount: dollars(transfer.amount_usdc),
     badge: tagBadge(transfer),
     time: receiptTime(transfer.created_at_unix),

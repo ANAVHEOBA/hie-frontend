@@ -1,0 +1,419 @@
+/* Family access: the home widget, the list, one person, and taking money.
+   Cards, inputs and sheets are the transfer flow's (bank.css, tag.css). */
+
+.fam-card {
+  margin: 20px 16px 0;
+}
+.fam__list {
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--ring);
+}
+.fam-take + .fam__list {
+  margin-top: 10px;
+}
+.fam__row,
+.fam__took {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  color: var(--text);
+  text-decoration: none;
+}
+.fam__row + .fam__row,
+.fam__took + .fam__took {
+  border-top: 1px solid var(--divider);
+}
+.fam__row:active,
+.fam__took:active {
+  background: var(--surface-press);
+}
+.fam__names {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.fam__line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fam__name {
+  overflow: hidden;
+  color: var(--text);
+  font: 700 15px/20px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  text-overflow: ellipsis;
+}
+.fam__sub {
+  margin: 0;
+  color: var(--text-2);
+  font: 500 13px/18px 'Satoshi', 'Roboto', system-ui, sans-serif;
+}
+.fam__chev {
+  color: var(--text-3);
+  font-size: 20px;
+}
+.fam__pill {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(255 145 0 / 14%);
+  color: #ff9100;
+  font: 650 12px/16px 'Satoshi', 'Roboto', system-ui, sans-serif;
+}
+
+/* What is left: full at first, emptying as they take. */
+.fam__bar {
+  height: 6px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--surface-press);
+}
+.fam__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--positive);
+  transition: width 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.fam__bar--off > span {
+  background: var(--text-3);
+}
+
+/* ---- money shared with me ---- */
+.fam-take {
+  padding: 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #0c4a3b, #0a2a23);
+  box-shadow: var(--ring);
+}
+.fam-take + .fam-take {
+  margin-top: 10px;
+}
+.fam-take--off {
+  background: var(--surface);
+}
+.fam-take__from {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: var(--text);
+  font: 600 13px/18px 'Satoshi', 'Roboto', system-ui, sans-serif;
+}
+.fam-take__main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.fam-take .fam__sub {
+  color: rgb(255 255 255 / 70%);
+}
+.fam-take__amount {
+  color: var(--text);
+  font: 800 30px/36px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.fam-take__amount small {
+  margin-left: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.fam-take__btn {
+  flex: none;
+  padding: 12px 24px;
+  border-radius: 24px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 700 15px/20px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  text-decoration: none;
+}
+.fam-take__btn--off {
+  background: rgb(255 255 255 / 12%);
+  color: var(--text-2);
+}
+
+/* ---- nobody yet ---- */
+.fam-card__intro {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #0c4a3b, #0a2a23);
+  box-shadow: var(--ring);
+  color: var(--text);
+  text-decoration: none;
+}
+.fam-card__intro .fam__sub {
+  color: rgb(255 255 255 / 70%);
+}
+.fam-card__intro-ic,
+.fam__point-ic {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 12%);
+}
+.fam__hero {
+  padding: 24px 8px 0;
+  text-align: center;
+}
+.fam__hero-ic {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0c4a3b, #0a2a23);
+}
+.fam__hero-title {
+  margin: 0;
+  font: 800 24px/30px var(--ob-font);
+}
+.fam__hero-text {
+  margin: 8px auto 0;
+  max-width: 300px;
+  color: var(--text-2);
+  font: 500 15px/22px var(--ob-font);
+}
+.fam__points {
+  display: grid;
+  gap: 18px;
+  margin: 28px 0 0;
+  padding: 18px 16px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--ring);
+  list-style: none;
+  text-align: left;
+}
+.fam__points li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.fam__point-ic {
+  background: var(--surface-3);
+}
+
+/* ---- pages ---- */
+.fam .ob__inner {
+  padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
+}
+.fam.tg--pad .ob__inner {
+  padding-bottom: calc(320px + env(safe-area-inset-bottom, 0px));
+}
+.fam a.ob__back {
+  line-height: 36px;
+  text-decoration: none;
+}
+.ob__confirm.fam__link-btn {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
+.fam__caption {
+  margin: 24px 0 10px;
+  font: 700 14px/20px var(--ob-font);
+}
+.fam__foot {
+  margin: 20px 8px 0;
+  color: var(--text-2);
+  font: 450 13px/19px var(--ob-font);
+  text-align: center;
+}
+.fam__foot a {
+  color: var(--text);
+}
+.fam__none {
+  margin: 0;
+  padding: 24px 16px;
+  color: var(--text-2);
+  font: 450 14px/20px var(--ob-font);
+  text-align: center;
+}
+
+/* ---- limit ---- */
+/* Doubled up, because bank.css may load after this file. */
+.ob__chip.fam__chip--on {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.fam__cap:disabled {
+  opacity: 0.35;
+}
+.fam__periods {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 16px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface-3);
+}
+.fam__period {
+  height: 36px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--text-2);
+  font: 600 13px/18px var(--ob-font);
+  cursor: pointer;
+}
+.fam__period--on {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+/* 16px or iOS zooms the page on focus. */
+.ob__field-input.fam__name-input {
+  font-size: 16px;
+}
+.fam__allow {
+  margin: 14px 4px 0;
+  color: var(--text-2);
+  font: 550 14px/20px var(--ob-font);
+  text-align: center;
+}
+.fam__allow--over {
+  color: #ff9100;
+}
+
+/* ---- one person ---- */
+.fam__ring-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 16px 20px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--ring);
+}
+.fam__ring {
+  position: relative;
+  width: 200px;
+  height: 200px;
+}
+.fam__ring svg {
+  width: 100%;
+  height: 100%;
+  rotate: -90deg;
+}
+.fam__ring circle {
+  fill: none;
+  stroke: var(--surface-press);
+  stroke-width: 12;
+}
+.fam__ring .fam__ring-on {
+  stroke: var(--positive);
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.fam__ring--off .fam__ring-on {
+  stroke: var(--text-3);
+}
+.fam__ring-in {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.fam__ring-amount {
+  font: 800 32px/38px var(--ob-font);
+  font-variant-numeric: tabular-nums;
+}
+.fam__rename {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text);
+  font: 600 13px/18px var(--ob-font);
+  cursor: pointer;
+}
+.fam__notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: rgb(255 145 0 / 10%);
+  text-align: left;
+  cursor: pointer;
+}
+.fam__controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+.fam__controls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 52px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--surface-2);
+  box-shadow: var(--ring);
+  color: var(--text);
+  font: 650 15px/20px var(--ob-font);
+  cursor: pointer;
+}
+.fam__controls button:disabled {
+  opacity: 0.35;
+}
+.fam__remove,
+.fam__cancel {
+  display: block;
+  width: 100%;
+  height: 48px;
+  margin-top: 16px;
+  border: 0;
+  background: none;
+  color: var(--negative);
+  font: 650 15px/20px var(--ob-font);
+  cursor: pointer;
+}
+
+/* ---- agreeing to a change ---- */
+.fam__approve {
+  padding: 4px 8px 4px;
+}
+.fam__approve > .ob__review-title {
+  margin-bottom: 8px;
+}
+.fam__sentence {
+  margin: 0 auto 20px;
+  max-width: 330px;
+  color: var(--text-2);
+  font: 500 15px/22px var(--ob-font);
+  text-align: center;
+}
+.fam__cancel {
+  margin-top: 4px;
+  color: var(--text-2);
+}
+.ob__confirm.fam__danger-btn {
+  background: var(--negative);
+  color: #fff;
+}

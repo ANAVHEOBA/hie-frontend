@@ -8,13 +8,13 @@ import { PhIcon, type IconName } from './icons';
 import './actions.css';
 import { withBase } from '../../lib/base';
 
-// Round action row — Revolut's exact set and order: Add money leads,
-// then the payment verbs, then More. Swap and Withdraw live in the More
+// Round action row — Revolut's order: Add money leads, then Send, then
+// More, with Family where they have Request. Swap and Withdraw live in the More
 // bottom sheet, keeping the row at four.
 const ACTIONS: { key: string; label: string; icon: IconName }[] = [
   { key: 'add', label: 'Add money', icon: 'plus' },
   { key: 'send', label: 'Send', icon: 'paper-plane-tilt' },
-  { key: 'request', label: 'Request', icon: 'hand-coins' },
+  { key: 'family', label: 'Family', icon: 'users-three' },
   { key: 'more', label: 'More', icon: 'dots-three' },
 ];
 
@@ -49,6 +49,7 @@ export default function QuickActions() {
     more: () => setSheetOpen(true),
     add: () => setAddOpen(true),
     send: () => navigate(withBase('/send')),
+    family: () => navigate(withBase('/my-family')),
   };
 
   // OPay's before-checker, mirrored client-side: money moves below the

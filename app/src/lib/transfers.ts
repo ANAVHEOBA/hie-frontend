@@ -49,6 +49,8 @@ export type TagTransfer = {
   category: string | null;
   tx_hash: string | null;
   created_at_unix: number;
+  /** Taken by a family member, who approved it; not sent by the owner. */
+  family?: boolean;
 };
 
 export type PreparedTransfer = {
@@ -74,6 +76,20 @@ const ERRORS: Record<string, string> = {
   address_not_wallet: "This is a token's address, not a wallet.",
   label_invalid: 'Use a name of 1 to 30 characters.',
   too_many_saved: 'You have saved the most addresses you can.',
+  family_limit_invalid: 'The smallest limit is $1.',
+  family_period_invalid: 'Choose a day, a week or a month.',
+  family_name_invalid: 'Keep the name under 20 characters.',
+  family_already_added: 'You have already added this person.',
+  family_full: 'You can add up to 5 people.',
+  family_no_passkey: "They haven't set up a passkey yet. Ask them to open Hie and set one up.",
+  family_busy: 'Your last change is still going through. Try again in a moment.',
+  family_paused: 'This is paused for now.',
+  family_not_paused: 'This is already on.',
+  family_no_new_passkey: 'There is no new phone to allow.',
+  family_passkey_not_allowed: "This phone isn't allowed yet. Ask them to allow it in their Hie app.",
+  family_balance_low: "There isn't enough money in their wallet right now.",
+  family_limit_reached: "That's more than you can take right now.",
+  family_access_ended: 'You can no longer take money from this wallet.',
   sign_in_required: 'Your session expired. Log in again.',
   wallet_not_linked: 'Set up your wallet before you pay.',
   payment_authorization_required: 'Set up a passkey before you pay.',
@@ -123,6 +139,11 @@ export async function listPeople(): Promise<Contact[]> {
   return parse(await fetch('/transfers/people'));
 }
 
+/** Every payment in and out, latest first. */
+export async function listTransfers(): Promise<TagTransfer[]> {
+  return parse(await fetch('/transfers'));
+}
+
 export async function getTransfer(id: string): Promise<TagTransfer> {
   return parse(await fetch(`/transfers/${id}`));
 }
@@ -170,6 +191,26 @@ export async function sendTransfer(
       () => ({ ...transfer, state: 'sending' as const }),
     );
   }
+}
+
+/**
+ * Follows a payment the network was slow to confirm. Gives back how it ended,
+ * or undefined once `stopped` says nobody is waiting.
+ */
+export async function followTransfer(
+  id: string,
+  stopped: () => boolean,
+): Promise<TagTransfer | undefined> {
+  // `unsent` only means "it failed" once the server has had it as sending.
+  let seenSending = false;
+  while (!stopped()) {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    const seen = await getTransfer(id).catch(() => undefined);
+    if (seen?.state === 'sent' || seen?.state === 'returned') return seen;
+    if (seen?.state === 'sending') seenSending = true;
+    if (seen?.state === 'unsent' && seenSending) return seen;
+  }
+  return undefined;
 }
 
 const TAG = /^[A-Za-z][A-Za-z0-9_]{2,19}$/;
