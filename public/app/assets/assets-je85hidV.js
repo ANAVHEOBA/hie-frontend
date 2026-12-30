@@ -1,0 +1,1 @@
+import{A as e,R as t,t as n,v as r}from"./dist-qG--Evot.js";import{n as i}from"./AssetsSection-CG7MNFXQ.js";/* empty css             */var a=e(`<main class=stub><h1 class=stub__title>Assets</h1><!>`);function o(){var e=a(),o=e.firstChild,s=o.nextSibling;return r(e,t(n,{children:`Assets · Hie`}),o),r(e,t(i,{}),s),e}export{o as default};
