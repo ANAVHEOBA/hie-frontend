@@ -6,7 +6,6 @@ import FamilyCard from '../components/family/FamilyCard';
 import SetupNudge from '../components/home/SetupNudge';
 import KycSheet from '../components/kyc/KycSheet';
 import AssetsSection from '../components/home/AssetsSection';
-import InvestWidget from '../components/home/InvestWidget';
 import ActivitySection from '../components/home/ActivitySection';
 import './home.css';
 
@@ -27,7 +26,6 @@ export default function Home() {
           <QuickActions />
           <SetupNudge />
           <FamilyCard />
-          <InvestWidget />
         </div>
         <aside class="home__side">
           <AssetsSection limit={3} />

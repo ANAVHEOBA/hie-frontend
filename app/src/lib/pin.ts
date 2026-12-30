@@ -1,4 +1,5 @@
 import { createSignal } from 'solid-js';
+import { ACCOUNT_CACHES } from './me';
 
 // Spenda's transaction PIN, client side: status cache + set/change.
 // The PIN itself never touches storage — it rides one request and dies.
@@ -91,7 +92,7 @@ export async function signOutEverywhere(): Promise<void> {
   }
   try {
     sessionStorage.removeItem('hie-unlocked');
-    for (const key of ['hie-me', 'hie-balance', 'hie-activity', 'hie-kyc']) {
+    for (const key of ['hie-me', ...ACCOUNT_CACHES]) {
       localStorage.removeItem(key);
     }
   } catch {
