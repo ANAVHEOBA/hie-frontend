@@ -1,1 +1,34 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="/favicon.ico"><title>Solid App</title><link rel="stylesheet" href="/app/assets/virtual_solid-ssr-entry-client-CcpzRb15.css"><link rel="modulepreload" href="/app/assets/dist-qG--Evot.js"><script type="module" src="/app/assets/virtual_solid-ssr-entry-client-BxoX1CPP.js"></script></head><body></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><script>(function () {
+  var KEY = 'hie-open-again', touched = false, failed = false;
+  addEventListener('click', function () { touched = true; }, true);
+  function again() {
+    if (touched || failed || performance.now() > 20000) return false;
+    failed = true;
+    try {
+      if (Date.now() - Number(sessionStorage.getItem(KEY)) > 20000) {
+        sessionStorage.setItem(KEY, String(Date.now()));
+        location.reload();
+        return true;
+      }
+    } catch (error) {}
+    var show = function () {
+      var box = document.createElement('div');
+      box.setAttribute('role', 'alert');
+      box.style.cssText = 'position:fixed;inset:0;z-index:99999;display:grid;place-content:center;gap:20px;justify-items:center;padding:24px;background:#0b0b0c;color:#fff;font:500 17px/24px system-ui,sans-serif;text-align:center';
+      box.textContent = 'Hie could not load. Check your connection.';
+      var button = document.createElement('button');
+      button.textContent = 'Try again';
+      button.style.cssText = 'padding:14px 32px;border:0;border-radius:28px;background:#fff;color:#000;font:700 16px/20px system-ui,sans-serif';
+      button.onclick = function () { location.reload(); };
+      box.appendChild(button);
+      document.body.appendChild(box);
+    };
+    if (document.body) show(); else addEventListener('DOMContentLoaded', show);
+    return true;
+  }
+  addEventListener('error', function (event) {
+    var file = event.target, rel = file && file.rel;
+    if (file && (file.tagName === 'SCRIPT' || rel === 'stylesheet' || rel === 'modulepreload')) again();
+  }, true);
+  addEventListener('vite:preloadError', function (event) { if (again()) event.preventDefault(); });
+})()</script><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="/favicon.ico"><title>Hie</title><link rel="stylesheet" href="/app/assets/virtual_solid-ssr-entry-client-CcpzRb15.css"><link rel="modulepreload" href="/app/assets/dist-qG--Evot.js"><link rel="modulepreload" href="/app/assets/me-BZD4L-nI.js"><script type="module" src="/app/assets/virtual_solid-ssr-entry-client-CUZfl9uW.js"></script></head><body></body></html>
