@@ -279,3 +279,90 @@ export async function signInWithPasskey(email: string): Promise<void> {
   if (!finish.ok) throw new WebauthnError('Passkey sign-in failed.');
   markUnlocked();
 }
+
+// ---------------------------------------------------------------------------
+// One-time wallet signer-rule recovery.
+//
+// Fixes a wallet whose Default rule became 2-of-2 so each key can pay alone.
+// It runs across two origins: the original key approves in Brave (localhost),
+// the phone key approves at the prod site. Each browser POSTs to its own
+// backend; the backends share one stored transaction per step through the
+// database. The page just reports the step and collects one approval at a time.
+// ---------------------------------------------------------------------------
+
+export type ReconfigState = {
+  step: number;
+  done: boolean;
+  publicKey?: {
+    challenge: string;
+    rpId?: string;
+    timeout?: number;
+    userVerification?: string;
+    allowCredentials?: { type: string; id: string }[];
+  };
+  needed: string[];
+  message: string;
+  tx_hash?: string;
+};
+
+/** Current recovery step and the challenge this device should sign (if any). */
+export async function reconfigPrepare(): Promise<ReconfigState> {
+  const res = await post('/wallet/reconfig/prepare');
+  if (!res.ok) {
+    throw new WebauthnError(
+      res.status === 401
+        ? 'Please sign in first, then reopen this page.'
+        : `Could not load the recovery status (${res.status}).`,
+    );
+  }
+  return res.json();
+}
+
+/**
+ * Approve the current step with whichever passkey this device holds. The
+ * browser is handed both keys' ids; it can only produce an assertion for the
+ * one bound to this origin. Returns the updated recovery state.
+ */
+export async function reconfigApprove(
+  publicKey: NonNullable<ReconfigState['publicKey']>,
+): Promise<ReconfigState> {
+  let credential: PublicKeyCredential | null;
+  try {
+    credential = (await navigator.credentials.get({
+      publicKey: {
+        ...publicKey,
+        challenge: toBuffer(publicKey.challenge),
+        allowCredentials: publicKey.allowCredentials?.map(
+          (entry: { id: string }) => ({ ...entry, id: toBuffer(entry.id) }),
+        ),
+      },
+    })) as PublicKeyCredential | null;
+  } catch (error) {
+    throw asWebauthnError(error);
+  }
+  if (!credential) throw new WebauthnError('No passkey was provided.');
+
+  const response = credential.response as AuthenticatorAssertionResponse;
+  const res = await post('/wallet/reconfig/sign', {
+    credential: {
+      id: credential.id,
+      rawId: toBase64Url(credential.rawId),
+      type: 'public-key',
+      extensions: {},
+      response: {
+        authenticatorData: toBase64Url(response.authenticatorData),
+        clientDataJSON: toBase64Url(response.clientDataJSON),
+        signature: toBase64Url(response.signature),
+        userHandle: response.userHandle ? toBase64Url(response.userHandle) : null,
+      },
+    },
+  });
+  if (!res.ok) {
+    throw new WebauthnError(
+      res.status === 403
+        ? 'This key is not one of the wallet keys for this step.'
+        : `Approval was not accepted (${res.status}).`,
+    );
+  }
+  return res.json();
+}
