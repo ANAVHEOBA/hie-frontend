@@ -3,14 +3,12 @@ import { useNavigate } from '@solidjs/router';
 import Sheet from '../Sheet';
 import TopUpSheet from './TopUpSheet';
 import BankTransferSheet from '../deposit/BankTransferSheet';
-import { kyc, setKycSheetOpen } from '../../lib/kyc';
 import { PhIcon, type IconName } from './icons';
 import './actions.css';
 import { withBase } from '../../lib/base';
 
 // Round action row — Revolut's order: Add money leads, then Send, then
-// More, with Family where they have Request. Swap and Withdraw live in the More
-// bottom sheet, keeping the row at four.
+// More, with Family where they have Request.
 const ACTIONS: { key: string; label: string; icon: IconName }[] = [
   { key: 'add', label: 'Add money', icon: 'plus' },
   { key: 'send', label: 'Send', icon: 'paper-plane-tilt' },
@@ -18,20 +16,18 @@ const ACTIONS: { key: string; label: string; icon: IconName }[] = [
   { key: 'more', label: 'More', icon: 'dots-three' },
 ];
 
-const SHEET: { key: string; label: string; hint: string; icon: IconName }[] = [
-  { key: 'swap', label: 'Swap', hint: 'Move value between chains', icon: 'arrows-left-right' },
-  { key: 'withdraw', label: 'Withdraw', hint: 'Cash out to a bank', icon: 'bank' },
-];
-
-// The hub: everything that used to be the home services grid lives
-// behind More now (Revolut keeps home a summary, not a catalog).
-const SERVICES: { key: string; label: string; icon: IconName }[] = [
-  { key: 'split', label: 'Split Pay', icon: 'arrows-split' },
-  { key: 'agent', label: 'AI Agent', icon: 'robot' },
-  { key: 'airtime', label: 'Airtime', icon: 'phone-call' },
-  { key: 'data', label: 'Data', icon: 'wifi-high' },
-  { key: 'betting', label: 'Betting', icon: 'soccer-ball' },
-  { key: 'tv', label: 'TV', icon: 'television-simple' },
+// Behind More. The ones without a page are on their way: they need Linq's
+// bill payments.
+const SERVICES: { label: string; hint: string; icon: IconName; page?: string }[] = [
+  {
+    label: 'Split Pay',
+    hint: 'One link, everyone who joins gets a share',
+    icon: 'arrows-split',
+    page: '/split',
+  },
+  { label: 'Airtime', hint: 'Coming soon', icon: 'phone-call' },
+  { label: 'Data', hint: 'Coming soon', icon: 'wifi-high' },
+  { label: 'TV', hint: 'Coming soon', icon: 'television-simple' },
 ];
 
 export default function QuickActions() {
@@ -39,9 +35,6 @@ export default function QuickActions() {
   const [addOpen, setAddOpen] = createSignal(false);
   const [topUpOpen, setTopUpOpen] = createSignal(false);
   const [bankOpen, setBankOpen] = createSignal(false);
-  // One Send flow, two doors (OPay's dispatch shell): "send" opens the rail
-  // chooser page (Spenda's Transfer screen), "withdraw" deep-links into the
-  // bank rail sheet directly.
   const navigate = useNavigate();
   const close = () => setSheetOpen(false);
 
@@ -50,17 +43,6 @@ export default function QuickActions() {
     add: () => setAddOpen(true),
     send: () => navigate(withBase('/send')),
     family: () => navigate(withBase('/my-family')),
-  };
-
-  // OPay's before-checker, mirrored client-side: money moves below the
-  // required tier are intercepted with the KYC sheet. The server enforces
-  // the same gate (require_tier -> kyc_upgrade_required) regardless.
-  const sheetHandlers: Record<string, (() => void) | undefined> = {
-    withdraw: () => {
-      close();
-      if (kyc() && !kyc()?.verified) setKycSheetOpen(true);
-      else navigate(withBase('/send/bank'));
-    },
   };
 
   return (
@@ -126,32 +108,25 @@ export default function QuickActions() {
       </Sheet>
 
       <Sheet open={sheetOpen()} onClose={close}>
-        {SHEET.map((item) => (
+        {SERVICES.map((service) => (
           <button
-            class="sheet__row"
+            class={{ sheet__row: true, 'sheet__row--soon': !service.page }}
             type="button"
-            onClick={() => (sheetHandlers[item.key] ?? close)()}
+            disabled={!service.page}
+            onClick={() => {
+              close();
+              if (service.page) navigate(withBase(service.page));
+            }}
           >
             <span class="sheet__tile">
-              <PhIcon name={item.icon} />
+              <PhIcon name={service.icon} />
             </span>
             <span class="sheet__names">
-              <span class="sheet__label">{item.label}</span>
-              <span class="sheet__hint">{item.hint}</span>
+              <span class="sheet__label">{service.label}</span>
+              <span class="sheet__hint">{service.hint}</span>
             </span>
           </button>
         ))}
-        <p class="sheet__caption">Services</p>
-        <div class="sheet__grid">
-          {SERVICES.map((service) => (
-            <button class="sheet__service" type="button" onClick={close}>
-              <span class="sheet__tile">
-                <PhIcon name={service.icon} />
-              </span>
-              <span class="sheet__service-label">{service.label}</span>
-            </button>
-          ))}
-        </div>
       </Sheet>
 
       <TopUpSheet open={topUpOpen()} onClose={() => setTopUpOpen(false)} />

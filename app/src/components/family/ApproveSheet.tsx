@@ -1,13 +1,13 @@
 import { For, Show, createEffect, createSignal } from 'solid-js';
 import Sheet from '../Sheet';
 import { OutcomeMark } from '../send/parts';
-import { approveChange, type PreparedChange } from '../../lib/family';
+import type { Ready } from '../../lib/family';
 import { PasskeyCancelled } from '../../lib/webauthn';
 import '../../routes/send/bank.css';
 import '../../routes/send/tag.css';
 import './family.css';
 
-// Every change to who can take my money ends here: what will happen, in one
+// Every change to who can take my money, family or a split link, ends here: what will happen, in one
 // sentence, then one passkey tap, then how it went.
 
 export type Approval = {
@@ -17,7 +17,7 @@ export type Approval = {
   rows?: { label: string; value: string }[];
   button: string;
   danger?: boolean;
-  prepare: () => Promise<PreparedChange>;
+  prepare: () => Promise<Ready>;
   doing: string;
   done: { title: string; text: string };
   /** One more thing to offer once it is done. */
@@ -38,7 +38,7 @@ export default function ApproveSheet(props: {
   onDone?: () => void;
 }) {
   const [step, setStep] = createSignal<Step>({ kind: 'review' });
-  const [ready, setReady] = createSignal<PreparedChange | undefined>(undefined);
+  const [ready, setReady] = createSignal<Ready | undefined>(undefined);
   const [message, setMessage] = createSignal('');
   let readyAt = 0;
   // Goes up when a sheet opens or closes, so late answers are dropped.
@@ -80,7 +80,7 @@ export default function ApproveSheet(props: {
     setMessage('');
     setStep({ kind: 'asking' });
     try {
-      const done = await approveChange(change, () => {
+      const done = await change.approve(() => {
         if (mine === run) setStep({ kind: 'doing' });
       });
       if (mine === run) setStep({ kind: done ? 'done' : 'checking' });

@@ -3,6 +3,7 @@ import { Loading } from 'solid-js';
 import { Router } from './router';
 import TabBar from './components/TabBar';
 import SecurityGate from './components/SecurityGate';
+import ResumeJoin from './components/split/ResumeJoin';
 import { recoverFromDeploys } from './lib/update';
 import './App.css';
 
@@ -21,6 +22,7 @@ export default function App() {
           <TabBar />
           {/* Security wall: PIN then device passkey, before the app opens. */}
           <SecurityGate />
+          <ResumeJoin />
         </>
       )}
     </Router>

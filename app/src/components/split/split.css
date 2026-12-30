@@ -1,0 +1,129 @@
+/* Split links. Cards, rows and buttons are the Family pages' (family.css). */
+
+.spl__people {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.spl__stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.spl__stepper button {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--text);
+  font: 600 22px/1 var(--ob-font);
+  cursor: pointer;
+}
+.spl__stepper button:disabled {
+  opacity: 0.35;
+}
+.spl__count {
+  width: 56px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 800 24px/30px var(--ob-font);
+  text-align: center;
+  outline: none;
+}
+.spl__each {
+  margin: 12px 0 0;
+  padding: 18px 16px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #0c4a3b, #0a2a23);
+  text-align: center;
+}
+.spl__each-amount {
+  margin: 2px 0 0;
+  color: #fff;
+  font: 800 32px/38px var(--ob-font);
+  font-variant-numeric: tabular-nums;
+}
+.spl__each .fam__sub {
+  color: rgb(255 255 255 / 75%);
+}
+.spl__block {
+  margin-top: 12px;
+}
+.spl__state {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text-2);
+  font: 650 12px/16px var(--ob-font);
+}
+.spl__state--active,
+.spl__state--processing,
+.spl__state--activating {
+  background: rgb(0 200 140 / 16%);
+  color: var(--positive);
+}
+.spl__link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--ring);
+  color: var(--text);
+  font: 500 14px/20px var(--ob-font);
+  text-align: left;
+  cursor: pointer;
+}
+.spl__link > span:first-child {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- the page people land on ---- */
+.spl-join {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 8px 0;
+  text-align: center;
+}
+.spl-join__who {
+  margin: 16px 0 0;
+  color: var(--text-2);
+  font: 550 16px/22px var(--ob-font);
+}
+.spl-join__note {
+  margin: 4px 0 0;
+  font: 700 18px/24px var(--ob-font);
+  overflow-wrap: anywhere;
+}
+.spl-join__amount {
+  margin: 20px 0 0;
+  font: 800 64px/70px var(--ob-font);
+  font-variant-numeric: tabular-nums;
+}
+.spl-join__places {
+  width: 100%;
+  max-width: 300px;
+  margin: 24px 0 8px;
+}
+.spl-join .ob__confirm {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
+
+/* Someone who hasn't signed in has nowhere to go from the tabs. */
+.app-shell:has(.spl-visitor) ~ .tab-bar {
+  display: none;
+}

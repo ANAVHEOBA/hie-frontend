@@ -27,6 +27,7 @@ export default defineConfig(({ command }) => ({
       '/users': 'http://127.0.0.1:8080',
       '/transfers': 'http://127.0.0.1:8080',
       '/family': 'http://127.0.0.1:8080',
+      '/split-links': 'http://127.0.0.1:8080',
       '/crypto': 'http://127.0.0.1:8080',
       '/kyc': 'http://127.0.0.1:8080',
       '/offramp': 'http://127.0.0.1:8080',

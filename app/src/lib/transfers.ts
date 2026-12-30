@@ -51,6 +51,8 @@ export type TagTransfer = {
   created_at_unix: number;
   /** Taken by a family member, who approved it; not sent by the owner. */
   family?: boolean;
+  /** A share of a split link. */
+  split?: boolean;
 };
 
 export type PreparedTransfer = {
@@ -90,6 +92,17 @@ const ERRORS: Record<string, string> = {
   family_balance_low: "There isn't enough money in their wallet right now.",
   family_limit_reached: "That's more than you can take right now.",
   family_access_ended: 'You can no longer take money from this wallet.',
+  split_people_invalid: 'Choose 2 to 50 people.',
+  split_share_too_small: 'Each person should get at least $0.10.',
+  split_period_invalid: 'Choose 1 to 7 days.',
+  split_already_made: 'You have already made this link.',
+  split_too_many: 'You can have 5 open links at once. Stop one first.',
+  split_money_promised: 'Your other split links still need some of your balance.',
+  split_not_open: 'This link has already ended.',
+  split_own_link: "This is your own link, so you can't join it.",
+  split_full: 'Someone just took the last place.',
+  split_expired: 'This link has ended.',
+  split_cancelled: 'This link was stopped.',
   sign_in_required: 'Your session expired. Log in again.',
   wallet_not_linked: 'Set up your wallet before you pay.',
   payment_authorization_required: 'Set up a passkey before you pay.',

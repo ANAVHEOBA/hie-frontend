@@ -34,7 +34,20 @@ type Change = {
   state: 'unsent' | 'sending' | 'done';
 };
 
-export type PreparedChange = { change: Change; publicKey: PreparedTransfer['publicKey'] };
+type PreparedChange = { change: Change; publicKey: PreparedTransfer['publicKey'] };
+
+/** Something the server has prepared, waiting for my passkey. */
+export type Ready = {
+  /**
+   * `onApproved` runs once nothing is left for me to do. Throws when it did not
+   * happen; gives back false when the network still hasn't said.
+   */
+  approve: (onApproved: () => void) => Promise<boolean>;
+};
+
+const toApprove = (change: PreparedChange): Ready => ({
+  approve: (onApproved) => approveChange(change, onApproved),
+});
 
 /** The page of family screens. Not /family, which is the server's. */
 export const FAMILY_PAGE = '/my-family';
@@ -165,22 +178,22 @@ export const prepareAdd = async (input: {
   name: string;
   limitUsdc: string;
   periodDays: number;
-}): Promise<PreparedChange> =>
-  parse(
+}): Promise<Ready> =>
+  toApprove(await parse(
     await post('/family/prepare', {
       tag: input.tag,
       name: input.name,
       limit_usdc: input.limitUsdc,
       period_days: input.periodDays,
     }),
-  );
+  ));
 
 export const prepareChange = async (
   id: string,
   kind: Exclude<ChangeKind, 'add'>,
   limitUsdc?: string,
-): Promise<PreparedChange> =>
-  parse(await post(`/family/${id}/changes`, { kind, limit_usdc: limitUsdc }));
+): Promise<Ready> =>
+  toApprove(await parse(await post(`/family/${id}/changes`, { kind, limit_usdc: limitUsdc })));
 
 export async function renameMember(id: string, name: string): Promise<void> {
   const response = await post(`/family/${id}/name`, { name });
@@ -193,7 +206,7 @@ export async function renameMember(id: string, name: string): Promise<void> {
  * `onApproved` runs once nothing is left for them to do. Throws when it did
  * not happen; gives back false when the network still hasn't said.
  */
-export async function approveChange(
+async function approveChange(
   { change, publicKey }: PreparedChange,
   onApproved: () => void,
 ): Promise<boolean> {

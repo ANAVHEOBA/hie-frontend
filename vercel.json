@@ -13,6 +13,8 @@
     { "source": "/transfers/:path*", "destination": "https://hiebackend-production.up.railway.app/transfers/:path*" },
     { "source": "/family", "destination": "https://hiebackend-production.up.railway.app/family" },
     { "source": "/family/:path*", "destination": "https://hiebackend-production.up.railway.app/family/:path*" },
+    { "source": "/split-links", "destination": "https://hiebackend-production.up.railway.app/split-links" },
+    { "source": "/split-links/:path*", "destination": "https://hiebackend-production.up.railway.app/split-links/:path*" },
     { "source": "/app", "destination": "/app/index.html" },
     { "source": "/app/((?!assets/).*)", "destination": "/app/index.html" },
     { "source": "/((?!assets/|app/assets/).*)", "destination": "/index.html" }

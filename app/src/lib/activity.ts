@@ -143,7 +143,7 @@ function fromTransfer(transfer: TagTransfer): Tx {
     id: `tag-${transfer.id}`,
     kind: 'tag',
     receiptId: `t-${transfer.id}`,
-    title: `${transfer.family ? 'Family · ' : sent ? 'To ' : 'From '}${transferName(transfer)}`,
+    title: `${transfer.split ? 'Split · ' : transfer.family ? 'Family · ' : sent ? 'To ' : 'From '}${transferName(transfer)}`,
     sub: badge.text,
     state:
       transfer.state === 'returned' ? 'failed' : badge.tone === 'done' ? 'done' : 'pending',

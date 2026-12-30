@@ -10,6 +10,7 @@ import {
 import { hasLocalPasskey } from '../lib/passkeyDevice';
 import { PasskeyCancelled, addDevicePasskey, promptOpen, unlockWithPasskey } from '../lib/webauthn';
 import { isUpdating } from '../lib/update';
+import { onJoinPage } from '../lib/split';
 import PinPad from './send/PinPad';
 import './SecurityGate.css';
 
@@ -95,7 +96,7 @@ export default function SecurityGate() {
     () => signedIn(),
     (live) => {
       if (live === true) void refreshPinStatus();
-      if (live === false) {
+      if (live === false && !onJoinPage()) {
         window.location.replace(import.meta.env.DEV ? 'http://localhost:3005/login' : '/login');
       }
     },

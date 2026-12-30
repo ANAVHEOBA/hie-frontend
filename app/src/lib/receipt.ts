@@ -127,6 +127,7 @@ export function tagTicket(transfer: TagTransfer): Ticket {
         ]
       : [{ label: 'Hie Tag', value: who }]),
     ...(transfer.family ? [{ label: 'Type', value: 'Family access' }] : []),
+    ...(transfer.split ? [{ label: 'Type', value: 'Split Pay' }] : []),
     { label: 'Fee', value: 'Free' },
     ...(transfer.note ? [{ label: 'Remark', value: transfer.note }] : []),
     { label: 'Reference ID', value: transfer.id.replaceAll('-', '').slice(0, 16).toUpperCase() },

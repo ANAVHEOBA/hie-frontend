@@ -7,6 +7,9 @@ import { PERIODS, inNaira } from '../../lib/family';
 const CHIPS = ['10', '20', '50', '100', '200'];
 
 export default function LimitPicker(props: {
+  /** The question, and the field's name, when it isn't a family limit. */
+  label?: string;
+  name?: string;
   amount: string;
   onAmount: (amount: string) => void;
   /** Left out when it can't change. */
@@ -15,12 +18,12 @@ export default function LimitPicker(props: {
 }) {
   return (
     <div class="ob__amount-card">
-      <p class="ob__amount-label">They can take up to</p>
+      <p class="ob__amount-label">{props.label ?? 'They can take up to'}</p>
       <div class="ob__amount-input-wrap">
         <span class="ob__amount-prefix">$</span>
         <input
           class="ob__amount-input"
-          aria-label="Limit in dollars"
+          aria-label={props.name ?? 'Limit in dollars'}
           inputmode="decimal"
           placeholder="0"
           value={props.amount}
