@@ -3,7 +3,13 @@ import { For, Match, Show, Switch, createEffect, createSignal } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
 import { Portal } from '@solidjs/web';
 import Sheet from '../../components/Sheet';
-import { PhIcon, type IconName } from '../../components/home/icons';
+import { PhIcon } from '../../components/home/icons';
+import {
+  CATEGORIES,
+  CategorySheet,
+  OutcomeMark,
+  magnitude,
+} from '../../components/send/parts';
 import { kyc, setKycSheetOpen } from '../../lib/kyc';
 import { refreshBalance, usdcAmount } from '../../lib/balance';
 import { refreshActivity } from '../../lib/activity';
@@ -66,42 +72,6 @@ const initials = (name: string) =>
 /** OPay prints account numbers in 3-3-4 groups, e.g. "123 456 7890". */
 const spacedAcct = (digits: string) =>
   [digits.slice(0, 3), digits.slice(3, 6), digits.slice(6)].filter(Boolean).join(' ');
-
-/** OPay's anti-fat-finger magnitude tag over the amount ("Hundreds"). */
-function magnitude(value: number): string {
-  if (value >= 1_000_000) return 'Millions';
-  if (value >= 100_000) return 'Hundred thousands';
-  if (value >= 10_000) return 'Ten thousands';
-  if (value >= 1_000) return 'Thousands';
-  if (value >= 100) return 'Hundreds';
-  if (value >= 10) return 'Tens';
-  return '';
-}
-
-/** OPay's Select Category sheet (IMG_1171), with our icon set. */
-const CATEGORIES: { group: string; items: { label: string; icon: IconName }[] }[] = [
-  {
-    group: 'Daily Life',
-    items: [
-      { label: 'Food & Dining', icon: 'receipt' },
-      { label: 'Groceries', icon: 'squares-four' },
-      { label: 'Transport', icon: 'map-pin' },
-      { label: 'Airtime & Data', icon: 'phone-call' },
-      { label: 'Bills & Utilities', icon: 'wifi-high' },
-    ],
-  },
-  {
-    group: 'Personal Spending',
-    items: [
-      { label: 'Shopping', icon: 'credit-card' },
-      { label: 'Rent & Housing', icon: 'house' },
-      { label: 'Healthcare', icon: 'plus' },
-      { label: 'Education', icon: 'chart-line-up' },
-      { label: 'Entertainment', icon: 'television-simple' },
-      { label: 'Family & Friends', icon: 'user' },
-    ],
-  },
-];
 
 export default function TransferToBank() {
   const navigate = useNavigate();
@@ -730,41 +700,12 @@ export default function TransferToBank() {
           </Portal>
         </Show>
 
-        {/* ---- Select Category sheet (IMG_1171) ---- */}
-        <Sheet open={categoryOpen()} onClose={() => setCategoryOpen(false)}>
-          <div class="ob__catsheet">
-            <p class="ob__review-title">Select Category</p>
-            <For each={CATEGORIES}>
-              {(group) => (
-                <>
-                  <p class="ob__cat-group">{group.group}</p>
-                  <div class="ob__cat-grid">
-                    <For each={group.items}>
-                      {(c) => (
-                        <button
-                          class={{
-                            'ob__cat-cell': true,
-                            'ob__cat-cell--on': category() === c.label,
-                          }}
-                          type="button"
-                          onClick={() => setCategory(category() === c.label ? '' : c.label)}
-                        >
-                          <span class="ob__cat-ic">
-                            <PhIcon name={c.icon} size={20} />
-                          </span>
-                          {c.label}
-                        </button>
-                      )}
-                    </For>
-                  </div>
-                </>
-              )}
-            </For>
-            <button class="ob__confirm ob__confirm--sheet" type="button" onClick={() => setCategoryOpen(false)}>
-              Confirm
-            </button>
-          </div>
-        </Sheet>
+        <CategorySheet
+          open={categoryOpen()}
+          value={category()}
+          onPick={setCategory}
+          onClose={() => setCategoryOpen(false)}
+        />
 
         {/* ---- Cashier (IMG_1172): the review before the money ceremony;
               OPay's Face ID is our passkey. ---- */}
@@ -908,24 +849,6 @@ function outcomeText(result: Outcome): string {
     return "The network hasn't answered yet. Don't send it again. The receipt will show what happened.";
   }
   return `${naira(result.order.amount_ngn)} is on its way to ${result.order.account_name}.`;
-}
-
-/** Tick, clock or cross, drawn stroke by stroke. */
-function OutcomeMark(props: { kind: Outcome['kind'] }) {
-  return (
-    <svg class={`ob__mark ob__mark--${props.kind}`} viewBox="0 0 72 72" aria-hidden="true">
-      <circle cx="36" cy="36" r="36" />
-      <path
-        d={
-          props.kind === 'sent'
-            ? 'M22 37.5 32 47 51 27'
-            : props.kind === 'failed'
-              ? 'M26 26 46 46M46 26 26 46'
-              : 'M36 22v15l10 6'
-        }
-      />
-    </svg>
-  );
 }
 
 /** Bank mark: the real logo from our assets, generic icon as fallback. */

@@ -2,6 +2,7 @@
 // Nothing is uploaded: the image is drawn here and handed to the share sheet.
 
 import type { OfframpOrder } from './offramp';
+import type { TagTransfer } from './transfers';
 
 export type Badge = { text: string; tone: 'pending' | 'done' | 'neutral' };
 
@@ -22,7 +23,7 @@ export function badgeOf(order: OfframpOrder): Badge {
 }
 
 /** True once nothing about the receipt can change any more. */
-export const isFinal = (order: OfframpOrder) =>
+const isFinal = (order: OfframpOrder) =>
   ['completed', 'failed', 'refunded', 'expired'].includes(order.state);
 
 export const naira = (value: string | null) =>
@@ -35,7 +36,7 @@ export const dollars = (value: string | null) =>
     ? '—'
     : `${Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 })} USDC`;
 
-export const receiptTime = (unix: number) =>
+const receiptTime = (unix: number) =>
   new Date(unix * 1000).toLocaleString('en-GB', {
     day: 'numeric',
     month: 'short',
@@ -44,7 +45,7 @@ export const receiptTime = (unix: number) =>
     minute: '2-digit',
   });
 
-export function receiptRows(order: OfframpOrder): { label: string; value: string }[] {
+function receiptRows(order: OfframpOrder): { label: string; value: string }[] {
   const rows = [
     { label: 'Bank', value: order.bank_name },
     { label: 'Account Number', value: order.bank_account },
@@ -63,6 +64,91 @@ export function receiptRows(order: OfframpOrder): { label: string; value: string
   return rows;
 }
 
+/** Everything a receipt shows, whichever rail the money rode. */
+export type Ticket = {
+  id: string;
+  heading: string;
+  amount: string;
+  badge: Badge;
+  time: string;
+  rows: { label: string; value: string }[];
+  note: string;
+  /** Nothing about it can change any more. */
+  final: boolean;
+};
+
+export function bankTicket(order: OfframpOrder): Ticket {
+  return {
+    id: order.id,
+    heading: `Sent to ${order.account_name}`,
+    amount: naira(order.amount_ngn),
+    badge: badgeOf(order),
+    time: receiptTime(order.created_at_unix),
+    rows: receiptRows(order),
+    note: bankNote(order),
+    final: isFinal(order),
+  };
+}
+
+function bankNote(order: OfframpOrder): string {
+  switch (order.state) {
+    case 'completed':
+      return 'The bank has confirmed this transfer.';
+    case 'failed':
+      return "The bank couldn't complete this transfer. Contact support with the Reference ID above.";
+    case 'refunded':
+      return 'This transfer was returned by the bank. Contact support with the Reference ID above.';
+    default:
+      break;
+  }
+  if (order.deposit_state === 'unsent') return 'No money left your wallet for this transfer.';
+  if (order.deposit_state === 'sending') return 'Confirming with the network. This page updates by itself.';
+  return 'Your money is on its way to the bank. This page updates by itself.';
+}
+
+const TAG_BADGES: Record<TagTransfer['state'], Badge> = {
+  sent: { text: 'Successful', tone: 'done' },
+  sending: { text: 'Processing', tone: 'pending' },
+  unsent: { text: 'Not sent', tone: 'neutral' },
+};
+
+export const tagBadge = (transfer: TagTransfer) => TAG_BADGES[transfer.state];
+
+export function tagTicket(transfer: TagTransfer): Ticket {
+  const sent = transfer.direction === 'sent';
+  const who = transfer.tag ? `@${transfer.tag}` : 'a Hie user';
+  const rows = [
+    { label: 'Hie Tag', value: who },
+    ...(transfer.name ? [{ label: 'Name', value: transfer.name }] : []),
+    { label: 'Fee', value: 'Free' },
+    ...(transfer.note ? [{ label: 'Remark', value: transfer.note }] : []),
+    { label: 'Reference ID', value: transfer.id.replaceAll('-', '').slice(0, 16).toUpperCase() },
+    ...(transfer.tx_hash
+      ? [
+          {
+            label: 'Transaction Hash',
+            value: `${transfer.tx_hash.slice(0, 8)}…${transfer.tx_hash.slice(-8)}`,
+          },
+        ]
+      : []),
+  ];
+  const notes: Record<TagTransfer['state'], string> = {
+    sent: sent ? `The money is in ${who}'s wallet.` : 'The money is in your wallet.',
+    sending: 'Confirming with the network. This page updates by itself.',
+    unsent: 'No money left your wallet for this transfer.',
+  };
+  return {
+    id: transfer.id,
+    heading: `${sent ? 'Sent to' : 'Received from'} ${who}`,
+    amount: dollars(transfer.amount_usdc),
+    badge: tagBadge(transfer),
+    time: receiptTime(transfer.created_at_unix),
+    rows,
+    note: notes[transfer.state],
+    final: transfer.state === 'sent',
+  };
+}
+
 const TONES = {
   done: ['#D0E1BD', '#385717'],
   pending: ['#FFD1B0', '#8C3B00'],
@@ -73,11 +159,11 @@ const WIDTH = 720;
 const PAD = 52;
 const FONT = "'Satoshi', 'Roboto', system-ui, sans-serif";
 
-async function draw(order: OfframpOrder): Promise<HTMLCanvasElement> {
+async function draw(ticket: Ticket): Promise<HTMLCanvasElement> {
   await Promise.allSettled(
     [500, 700, 900].map((weight) => document.fonts.load(`${weight} 28px Satoshi`)),
   );
-  const rows = receiptRows(order);
+  const { rows, badge } = ticket;
   const height = 424 + rows.length * 64;
   const canvas = document.createElement('canvas');
   canvas.width = WIDTH * 2;
@@ -126,10 +212,9 @@ async function draw(order: OfframpOrder): Promise<HTMLCanvasElement> {
   };
 
   text('Hie', WIDTH / 2, 100, '900 34px', '#010100', 'center');
-  fitted(`Sent to ${order.account_name}`, 160, 700, 24, '#444443');
-  text(naira(order.amount_ngn), WIDTH / 2, 218, '900 48px', '#010100', 'center');
+  fitted(ticket.heading, 160, 700, 24, '#444443');
+  fitted(ticket.amount, 218, 900, 48, '#010100');
 
-  const badge = badgeOf(order);
   const [fill, ink] = TONES[badge.tone];
   g.font = `700 20px ${FONT}`;
   const badgeWidth = g.measureText(badge.text).width + 36;
@@ -138,12 +223,19 @@ async function draw(order: OfframpOrder): Promise<HTMLCanvasElement> {
   g.roundRect((WIDTH - badgeWidth) / 2, 244, badgeWidth, 38, 19);
   g.fill();
   text(badge.text, WIDTH / 2, 270, '700 20px', ink, 'center');
-  text(receiptTime(order.created_at_unix), WIDTH / 2, 318, '500 20px', '#565655', 'center');
+  text(ticket.time, WIDTH / 2, 318, '500 20px', '#565655', 'center');
 
   rows.forEach((row, i) => {
     const y = 392 + i * 64;
     text(row.label, PAD, y, '500 21px', '#565655', 'left');
-    text(row.value, WIDTH - PAD, y, '700 21px', '#010100', 'right');
+    let px = 21;
+    do {
+      g.font = `700 ${px}px ${FONT}`;
+      px -= 1;
+    } while (g.measureText(row.value).width > WIDTH - PAD * 2 - 200 && px > 11);
+    g.fillStyle = '#010100';
+    g.textAlign = 'right';
+    g.fillText(row.value, WIDTH - PAD, y);
     if (i < rows.length - 1) {
       g.strokeStyle = '#DADAD9';
       g.setLineDash([2, 6]);
@@ -205,8 +297,8 @@ function pdfOf(jpeg: Uint8Array<ArrayBuffer>, width: number, height: number): Bl
 }
 
 /** Opens the phone's share sheet, or downloads where there isn't one. */
-export async function shareReceipt(order: OfframpOrder, kind: 'image' | 'pdf'): Promise<void> {
-  const canvas = await draw(order);
+export async function shareReceipt(ticket: Ticket, kind: 'image' | 'pdf'): Promise<void> {
+  const canvas = await draw(ticket);
   const blob =
     kind === 'image'
       ? await toBlob(canvas, 'image/png')
@@ -215,7 +307,7 @@ export async function shareReceipt(order: OfframpOrder, kind: 'image' | 'pdf'): 
           canvas.width,
           canvas.height,
         );
-  const name = `hie-receipt-${order.id.slice(0, 8)}.${kind === 'image' ? 'png' : 'pdf'}`;
+  const name = `hie-receipt-${ticket.id.slice(0, 8)}.${kind === 'image' ? 'png' : 'pdf'}`;
   const file = new File([blob], name, { type: blob.type });
   if (window.matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
     try {

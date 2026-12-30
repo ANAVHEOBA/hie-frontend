@@ -1,0 +1,427 @@
+/* Transfer To Hie Tag — OPay's "Transfer To OPay Account"
+   (opayflowusername/IMG_1181-1185) on Hie's tokens. The amount, category,
+   cashier and outcome pieces are the bank page's (bank.css); this file holds
+   only what this flow adds. Sizes read off the 440pt-wide screenshots:
+   page gutter 20, cards r12, input box h48 r10, QR tile 48 r10, suggested
+   pill h74 r20, keys h60 with 8 gaps, banner h45. */
+
+.tg__banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 45px;
+  margin: 0 0 14px;
+  padding: 0 18px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--positive) 14%, transparent);
+  color: var(--positive);
+  font: 550 16px/22px var(--ob-font);
+}
+.tg__banner-ic {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--positive);
+  color: #06241c;
+  font: 800 12px/18px var(--ob-font);
+}
+
+.tg__card {
+  position: relative;
+  margin-bottom: 16px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--ring);
+}
+/* Holds the results, which hang over the cards below. */
+.tg__card--find {
+  z-index: 3;
+}
+.tg__heading {
+  margin: 0 0 16px;
+  font: 700 16px/22px var(--ob-font);
+}
+
+/* ---- recipient box ---- */
+.tg__find {
+  display: flex;
+  gap: 14px;
+}
+.tg__box {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.tg__input {
+  width: 100%;
+  height: 48px;
+  padding: 0 40px 0 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--surface-3);
+  color: var(--text);
+  /* 16px or iOS zooms the page on focus. */
+  font: 550 16px/22px var(--ob-font);
+  outline: none;
+}
+.tg__input:focus {
+  border-color: var(--positive);
+}
+.tg__input::placeholder {
+  color: var(--text-3);
+  font-weight: 450;
+}
+.tg__clear {
+  right: 10px;
+  background: var(--text-3);
+  color: var(--surface);
+}
+.tg__qr {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface-3);
+  color: var(--text);
+  cursor: pointer;
+}
+.tg__line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- results (IMG_1182) ---- */
+.tg__results {
+  position: absolute;
+  top: calc(100% - 12px);
+  right: 0;
+  left: 0;
+  overflow: hidden;
+  border-radius: 0 0 16px 16px;
+  background: var(--surface-2);
+  box-shadow: 0 14px 30px rgb(0 0 0 / 45%);
+}
+.tg__result,
+.tg__row,
+.tg__suggested {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+}
+.tg__result {
+  min-height: 74px;
+  padding: 12px 20px;
+}
+.tg__result:active,
+.tg__row:active {
+  background: var(--surface-press);
+}
+.tg__results-note {
+  margin: 0;
+  padding: 20px;
+  color: var(--text-2);
+  font: 450 14px/20px var(--ob-font);
+}
+.tg__who {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.tg__name {
+  overflow: hidden;
+  font: 650 15px/20px var(--ob-font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tg__tag {
+  color: var(--text-2);
+  font: 450 13px/18px var(--ob-font);
+}
+.tg__mark {
+  background: none;
+  color: var(--positive);
+}
+
+/* ---- suggested, recents, connections ---- */
+.tg__suggested {
+  min-height: 74px;
+  padding: 12px 18px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--positive) 14%, transparent);
+}
+.tg__card--list {
+  min-height: 220px;
+  padding: 0 0 8px;
+}
+.tg__tabs {
+  display: flex;
+  align-items: center;
+  height: 58px;
+  padding: 0 12px 0 20px;
+  border-bottom: 1px solid var(--divider);
+}
+.tg__tab {
+  position: relative;
+  height: 58px;
+  margin-right: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font: 550 15px/20px var(--ob-font);
+  cursor: pointer;
+}
+.tg__tab--on {
+  color: var(--text);
+  font-weight: 700;
+}
+.tg__tab--on::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - 12px);
+  width: 24px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--positive);
+}
+.tg__search-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.tg__filter {
+  width: calc(100% - 40px);
+  margin: 12px 20px 4px;
+  font-size: 16px;
+}
+.tg__row {
+  min-height: 74px;
+  padding: 10px 20px;
+}
+.tg__empty {
+  margin: 0;
+  padding: 52px 20px;
+  color: var(--text-2);
+  font: 450 14px/20px var(--ob-font);
+  text-align: center;
+}
+
+/* ---- amount (IMG_1183) ---- */
+.tg__amount-card {
+  position: relative;
+  overflow: hidden;
+}
+/* The tab in the card's top corner. */
+.tg__free {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 4px 10px 4px 14px;
+  border-radius: 0 0 0 14px;
+  background: color-mix(in srgb, var(--positive) 16%, transparent);
+  color: var(--positive);
+  font: 550 12px/16px var(--ob-font);
+}
+.tg__magnitude {
+  margin-top: 8px;
+}
+.tg__amount--on {
+  border-bottom-color: var(--positive);
+}
+.tg__naira {
+  min-height: 18px;
+  margin: 8px 0 0;
+  color: var(--text-2);
+  font: 450 13px/18px var(--ob-font);
+}
+/* Five equal chips in one row, like theirs. */
+.tg__chips {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin-top: 10px;
+}
+.tg__chips .ob__chip {
+  min-width: 0;
+  height: 36px;
+  padding: 0;
+}
+.tg__picked {
+  margin: 14px 0 0;
+  color: var(--text-2);
+  font: 550 13px/18px var(--ob-font);
+}
+
+/* ---- number pad ---- */
+.tg--pad .ob__inner {
+  padding-bottom: calc(320px + env(safe-area-inset-bottom, 0px));
+}
+.tg__pad {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  /* Over the tab bar, under the sheets. */
+  z-index: 35;
+  display: grid;
+  grid-template: repeat(4, 60px) / repeat(4, 1fr);
+  gap: 8px;
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: var(--surface-2);
+}
+.tg__key {
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: var(--surface-press);
+  color: var(--text);
+  font: 700 24px/30px var(--ob-font);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.tg__key:active {
+  opacity: 0.6;
+}
+.tg__key:nth-child(3n + 1) {
+  grid-column: 1;
+}
+.tg__key:nth-child(3n + 2) {
+  grid-column: 2;
+}
+.tg__key:nth-child(3n) {
+  grid-column: 3;
+}
+.tg__key--zero {
+  grid-column: 2 / span 2 !important;
+}
+.tg__key--back {
+  grid-area: 1 / 4 !important;
+}
+.tg__key--confirm {
+  grid-area: 2 / 4 / span 3 !important;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 650 16px/22px var(--ob-font);
+}
+.tg__key--confirm:disabled {
+  opacity: 0.35;
+}
+
+/* ---- Reminder (IMG_1184) and cashier (IMG_1185) ---- */
+.tg__reminder {
+  padding: 8px 12px 8px;
+}
+.tg__reminder-text {
+  margin: 0 0 20px;
+  color: var(--text-2);
+  font: 450 14px/21px var(--ob-font);
+  text-align: center;
+}
+.tg__reminder-head {
+  margin: 10px 0 4px;
+  font: 700 16px/22px var(--ob-font);
+}
+.tg__mini-mag {
+  margin-right: 8px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--positive) 16%, transparent);
+  color: var(--positive);
+  font: 550 12px/16px var(--ob-font);
+}
+.tg__close {
+  width: 40px;
+  height: 40px;
+  margin: -6px 0 -6px -8px;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* ---- scan / my code ---- */
+.tg__scan {
+  padding: 4px 12px 12px;
+  text-align: center;
+}
+.tg__scan-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 260px;
+  margin: 0 auto 18px;
+  padding: 4px;
+  border-radius: 22px;
+  background: var(--surface);
+}
+.tg__scan-tab {
+  height: 36px;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  color: var(--text-2);
+  font: 600 14px/20px var(--ob-font);
+  cursor: pointer;
+}
+.tg__scan-tab--on {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.tg__camera,
+.tg__code {
+  width: min(100%, 280px);
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 20px;
+  aspect-ratio: 1;
+}
+.tg__camera {
+  background: #000;
+}
+.tg__camera video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tg__code {
+  padding: 8px;
+  background: #fff;
+}
+.tg__code svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.tg__scan-name {
+  margin: 14px 0 0;
+  font: 700 18px/24px var(--ob-font);
+}
+.tg__scan-text {
+  margin: 14px 0 0;
+  color: var(--text-2);
+  font: 450 14px/20px var(--ob-font);
+}

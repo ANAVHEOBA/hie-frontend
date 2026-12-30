@@ -61,7 +61,7 @@ export default function HomeHeader() {
       </Show>
 
       <div class="home__icons">
-        <button class="home__icon home__icon--qr" type="button" aria-label="Scan to pay" />
+        <a class="home__icon home__icon--qr" href={withBase('/send/tag?scan=1')} aria-label="Scan to pay" />
         <button class="home__icon home__icon--bell" type="button" aria-label="Notifications" />
         <Show when={signedIn()}>
           <span class="home__bell-dot">1</span>

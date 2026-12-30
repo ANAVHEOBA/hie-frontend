@@ -61,9 +61,10 @@ export default function Send() {
             class="send__card"
             type="button"
             onClick={() => {
-              // The bank rail is a full page (OPay's flow); the others open
-              // their rail sheet until their pages land.
+              // Bank and Hie tag are full pages (OPay's flow); stablecoins
+              // opens its rail sheet until its page lands.
               if (rail.scope === 'bank') navigate(withBase('/send/bank'));
+              else if (rail.scope === 'user') navigate(withBase('/send/tag'));
               else {
                 setScope(rail.scope);
                 setOpen(true);

@@ -1,17 +1,11 @@
 import { Title } from '@solidjs/meta';
 import { For, Show, createEffect, createSignal } from 'solid-js';
 import { useNavigate, useParams } from '@solidjs/router';
-import { getOfframp, refreshOfframp, type OfframpOrder } from '../../lib/offramp';
+import { getOfframp, refreshOfframp } from '../../lib/offramp';
+import { getTransfer } from '../../lib/transfers';
 import { refreshActivity } from '../../lib/activity';
 import { withBase } from '../../lib/base';
-import {
-  badgeOf,
-  isFinal,
-  naira,
-  receiptRows,
-  receiptTime,
-  shareReceipt,
-} from '../../lib/receipt';
+import { bankTicket, shareReceipt, tagTicket, type Ticket } from '../../lib/receipt';
 import './receipt.css';
 
 // Spenda's receipt: a torn ticket with a live badge, and Share as image /
@@ -22,10 +16,19 @@ const POLL_MS = 3000;
 /** Every few polls, have the server ask the payout partner directly. */
 const ASK_EVERY = 4;
 
+/** Hie tag payments carry this prefix in the address; the rest are bank payouts. */
+const TAG_PREFIX = 't-';
+
+/** Loads the receipt. `ask` has the server check with the payout partner. */
+async function loadTicket(id: string, ask: boolean): Promise<Ticket> {
+  if (id.startsWith(TAG_PREFIX)) return tagTicket(await getTransfer(id.slice(TAG_PREFIX.length)));
+  return bankTicket(await (ask ? refreshOfframp(id) : getOfframp(id)));
+}
+
 export default function Receipt() {
   const params = useParams();
   const navigate = useNavigate();
-  const [order, setOrder] = createSignal<OfframpOrder | undefined>(undefined);
+  const [ticket, setTicket] = createSignal<Ticket | undefined>(undefined);
   const [problem, setProblem] = createSignal('');
   const [sharing, setSharing] = createSignal(false);
 
@@ -36,22 +39,22 @@ export default function Receipt() {
       let stopped = false;
       let timer: ReturnType<typeof setTimeout> | undefined;
       let polls = 0;
-      let last: OfframpOrder | undefined;
+      let last: Ticket | undefined;
 
       const poll = async () => {
         clearTimeout(timer);
         if (stopped || document.hidden) return;
         polls += 1;
         try {
-          const ask = last?.deposit_state === 'sent' && polls % ASK_EVERY === 0;
-          const next = await (ask ? refreshOfframp(id) : getOfframp(id));
+          const ask = last?.badge.tone === 'pending' && polls % ASK_EVERY === 0;
+          const next = await loadTicket(id, ask);
           if (stopped) return;
-          const settled = last && last.state !== next.state;
+          const settled = last && last.badge.text !== next.badge.text;
           last = next;
-          setOrder(next);
+          setTicket(next);
           setProblem('');
           if (settled) void refreshActivity();
-          if (isFinal(next)) return;
+          if (next.final) return;
         } catch (error) {
           if (stopped) return;
           if (!last) setProblem(error instanceof Error ? error.message : 'Could not load this receipt.');
@@ -59,7 +62,7 @@ export default function Receipt() {
         timer = setTimeout(() => void poll(), POLL_MS);
       };
       const onVisible = () => {
-        if (!document.hidden && !(last && isFinal(last))) void poll();
+        if (!document.hidden && !last?.final) void poll();
       };
       document.addEventListener('visibilitychange', onVisible);
       void poll();
@@ -72,7 +75,7 @@ export default function Receipt() {
   );
 
   async function share(kind: 'image' | 'pdf') {
-    const current = order();
+    const current = ticket();
     if (!current || sharing()) return;
     setSharing(true);
     setProblem('');
@@ -104,7 +107,7 @@ export default function Receipt() {
       </header>
 
       <Show
-        when={order()}
+        when={ticket()}
         fallback={<p class="rc__wait">{problem() || 'Loading receipt…'}</p>}
       >
         {(current) => (
@@ -114,18 +117,18 @@ export default function Receipt() {
                 <img src={withBase('/logo-mark.svg')} alt="" width="26" height="26" />
                 Hie
               </p>
-              <p class="rc__to">Sent to {current().account_name}</p>
-              <p class="rc__amount">{naira(current().amount_ngn)}</p>
+              <p class="rc__to">{current().heading}</p>
+              <p class="rc__amount">{current().amount}</p>
               <p
-                class={`rc__badge rc__badge--${badgeOf(current()).tone}`}
+                class={`rc__badge rc__badge--${current().badge.tone}`}
                 role="status"
                 aria-live="polite"
               >
-                {badgeOf(current()).text}
+                {current().badge.text}
               </p>
-              <p class="rc__time">{receiptTime(current().created_at_unix)}</p>
+              <p class="rc__time">{current().time}</p>
               <dl class="rc__rows">
-                <For each={receiptRows(current())}>
+                <For each={current().rows}>
                   {(row) => (
                     <div class="rc__row">
                       <dt>{row.label}</dt>
@@ -136,7 +139,7 @@ export default function Receipt() {
               </dl>
             </section>
 
-            <p class="rc__note">{noteFor(current())}</p>
+            <p class="rc__note">{current().note}</p>
             <Show when={problem()}>
               <p class="rc__note rc__note--error">{problem()}</p>
             </Show>
@@ -154,20 +157,4 @@ export default function Receipt() {
       </Show>
     </main>
   );
-}
-
-function noteFor(order: OfframpOrder): string {
-  switch (order.state) {
-    case 'completed':
-      return 'The bank has confirmed this transfer.';
-    case 'failed':
-      return "The bank couldn't complete this transfer. Contact support with the Reference ID above.";
-    case 'refunded':
-      return 'This transfer was returned by the bank. Contact support with the Reference ID above.';
-    default:
-      break;
-  }
-  if (order.deposit_state === 'unsent') return 'No money left your wallet for this transfer.';
-  if (order.deposit_state === 'sending') return 'Confirming with the network. This page updates by itself.';
-  return 'Your money is on its way to the bank. This page updates by itself.';
 }

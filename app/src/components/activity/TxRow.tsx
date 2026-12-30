@@ -15,12 +15,14 @@ const ICONS: Record<Tx['kind'], IconName> = {
   'bank-deposit': 'bank',
   'crypto-deposit': 'plus',
   withdrawal: 'hand-coins',
+  tag: 'user',
 };
 
 const CHIP: Record<Tx['kind'], string> = {
   'bank-deposit': 'Bank transfer',
   'crypto-deposit': 'Crypto deposit',
   withdrawal: 'Withdrawal',
+  tag: 'Hie tag',
 };
 
 const amount = (tx: Tx) =>

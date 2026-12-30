@@ -742,6 +742,11 @@
   color: var(--on-accent);
 }
 
+/* Sheets are as light as the button itself; lift it off them. */
+.sheet .ob__recheck {
+  background: rgb(255 255 255 / 12%);
+}
+
 /* ---- cashier (IMG_1172): rows + payment method + Pay ---- */
 .ob__cashier {
   padding: 4px 2px 8px;

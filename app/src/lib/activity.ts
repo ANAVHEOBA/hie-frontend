@@ -1,19 +1,21 @@
 // Unified transaction feed — Spenda's grammar: one row model for every money
-// event, whatever rail it rode. Merges three backend lists client-side:
+// event, whatever rail it rode. Merges four backend lists client-side:
 //   GET /onramp/orders    — naira -> USDC bank deposits
 //   GET /offramp/orders   — USDC -> naira withdrawals
 //   GET /wallet/deposits  — CCTP crypto deposits (22 chains)
+//   GET /transfers        — Hie tag payments, both directions
 // Cache-first like balance.ts; refreshActivity() after any money event
 // (Spenda's refreshPostTransactionHomeData move).
 
 import { createSignal } from 'solid-js';
-import { badgeOf } from './receipt';
+import { badgeOf, tagBadge } from './receipt';
+import type { TagTransfer } from './transfers';
 
 export type TxState = 'pending' | 'done' | 'failed';
 
 export type Tx = {
   id: string;
-  kind: 'bank-deposit' | 'crypto-deposit' | 'withdrawal';
+  kind: 'bank-deposit' | 'crypto-deposit' | 'withdrawal' | 'tag';
   /** Row title, e.g. "Bank deposit", "Deposit · Base", "Withdrawal · GTBank". */
   title: string;
   /** OPay's trick: the status line lives under the title. */
@@ -25,7 +27,7 @@ export type Tx = {
   timeUnix: number;
   /** Details-sheet rows (Spenda's TransactionDetails meta). */
   meta: { label: string; value: string }[];
-  /** Withdrawals open their live receipt instead of the details sheet. */
+  /** Withdrawals and tag payments open their live receipt instead of the details sheet. */
   receiptId?: string;
 };
 
@@ -134,6 +136,23 @@ function fromCctp(deposit: any): Tx {
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
+function fromTransfer(transfer: TagTransfer): Tx {
+  const sent = transfer.direction === 'sent';
+  const badge = tagBadge(transfer);
+  return {
+    id: `tag-${transfer.id}`,
+    kind: 'tag',
+    receiptId: `t-${transfer.id}`,
+    title: `${sent ? 'To' : 'From'} ${transfer.tag ? `@${transfer.tag}` : 'a Hie user'}`,
+    sub: badge.text,
+    state: badge.tone === 'done' ? 'done' : 'pending',
+    sign: sent ? '-' : '+',
+    usdc: num(transfer.amount_usdc),
+    timeUnix: transfer.created_at_unix,
+    meta: [],
+  };
+}
+
 async function list(path: string): Promise<unknown> {
   const response = await fetch(path);
   if (!response.ok) throw new Error(String(response.status));
@@ -146,17 +165,19 @@ export function refreshActivity(): Promise<void> {
   if (inflight) return inflight;
   inflight = (async () => {
     try {
-      const [onramp, offramp, cctp] = await Promise.allSettled([
+      const [onramp, offramp, cctp, tags] = await Promise.allSettled([
         list('/onramp/orders'),
         list('/offramp/orders'),
         list('/wallet/deposits'),
+        list('/transfers'),
       ]);
       // Signed out (all rejected): keep whatever is cached.
-      if (onramp.status !== 'fulfilled' && offramp.status !== 'fulfilled' && cctp.status !== 'fulfilled') return;
+      if ([onramp, offramp, cctp, tags].every((result) => result.status !== 'fulfilled')) return;
       const txs: Tx[] = [
         ...(onramp.status === 'fulfilled' ? (onramp.value as any[]).map(fromOnramp) : []),
         ...(offramp.status === 'fulfilled' ? (offramp.value as any[]).filter(wasSent).map(fromOfframp) : []),
         ...(cctp.status === 'fulfilled' ? ((cctp.value as any).deposits as any[]).map(fromCctp) : []),
+        ...(tags.status === 'fulfilled' ? (tags.value as TagTransfer[]).map(fromTransfer) : []),
       ].sort((a, b) => b.timeUnix - a.timeUnix);
       setActivity(txs);
       localStorage.setItem(CACHE_KEY, JSON.stringify(txs));
