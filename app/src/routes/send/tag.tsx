@@ -67,8 +67,6 @@ const OUTCOME_TITLES: Record<Outcome['kind'], string> = {
   failed: 'Transfer failed',
 };
 
-const nameOf = (person: Person) => person.name || `@${person.tag}`;
-
 /** Digits and one point, at most two decimals: what a person means by money. */
 function cleanAmount(text: string): string {
   const [whole = '', ...rest] = text.replace(/[^0-9.]/g, '').split('.');
@@ -139,10 +137,7 @@ export default function TransferToTag() {
   const known = () => {
     const text = typed().trim().replace(/^@/, '').toLowerCase();
     if (!text) return [];
-    return people().filter(
-      (person) =>
-        person.tag.toLowerCase().includes(text) || person.name?.toLowerCase().includes(text),
-    );
+    return people().filter((person) => person.tag.toLowerCase().includes(text));
   };
   /** People you know first, then whoever owns exactly this tag. */
   const results = (): Person[] => {
@@ -191,15 +186,10 @@ export default function TransferToTag() {
 
   const listed = () => {
     const text = filter().trim().replace(/^@/, '').toLowerCase();
-    const matches = people().filter(
-      (person) =>
-        !text ||
-        person.tag.toLowerCase().includes(text) ||
-        person.name?.toLowerCase().includes(text),
-    );
+    const matches = people().filter((person) => person.tag.toLowerCase().includes(text));
     return tab() === 'recents'
       ? matches.slice(0, RECENTS)
-      : matches.toSorted((a, b) => nameOf(a).localeCompare(nameOf(b)));
+      : matches.toSorted((a, b) => a.tag.localeCompare(b.tag));
   };
 
   function choose(person: Person) {
@@ -338,8 +328,8 @@ export default function TransferToTag() {
                 <div class="tg__box">
                   <input
                     class="tg__input"
-                    aria-label="Hie tag or name"
-                    placeholder="Hie Tag/Name"
+                    aria-label="Hie tag"
+                    placeholder="Enter Hie tag"
                     autocapitalize="none"
                     autocomplete="off"
                     autocorrect="off"
@@ -375,14 +365,12 @@ export default function TransferToTag() {
                   <For each={results()}>
                     {(person) => (
                       <button class="tg__result" type="button" onClick={() => choose(person)}>
-                        <Avatar name={person.name ?? person.tag} seed={person.tag} size={44} />
+                        <Avatar name={person.tag} seed={person.tag} size={44} />
                         <span class="tg__who">
                           <span class="tg__name">
-                            <Marked text={nameOf(person)} find={typed()} />
-                          </span>
-                          <span class="tg__tag">
                             <Marked text={`@${person.tag}`} find={typed()} />
                           </span>
+                          <span class="tg__tag">Hie user</span>
                         </span>
                       </button>
                     )}
@@ -403,10 +391,10 @@ export default function TransferToTag() {
                 <section class="tg__card">
                   <p class="tg__heading">Suggested Recipient</p>
                   <button class="tg__suggested" type="button" onClick={() => choose(person())}>
-                    <Avatar name={person().name ?? person().tag} seed={person().tag} size={44} />
+                    <Avatar name={person().tag} seed={person().tag} size={44} />
                     <span class="tg__who">
-                      <span class="tg__name">{nameOf(person())}</span>
-                      <span class="tg__tag">@{person().tag}</span>
+                      <span class="tg__name">@{person().tag}</span>
+                      <span class="tg__tag">Hie user</span>
                     </span>
                   </button>
                 </section>
@@ -454,10 +442,10 @@ export default function TransferToTag() {
               <For each={listed()}>
                 {(person) => (
                   <button class="tg__row" type="button" onClick={() => choose(person)}>
-                    <Avatar name={person.name ?? person.tag} seed={person.tag} size={40} />
+                    <Avatar name={person.tag} seed={person.tag} size={40} />
                     <span class="tg__who">
-                      <span class="tg__name">{nameOf(person)}</span>
-                      <span class="tg__tag">@{person.tag}</span>
+                      <span class="tg__name">@{person.tag}</span>
+                      <span class="tg__tag">Hie user</span>
                     </span>
                   </button>
                 )}
@@ -475,10 +463,10 @@ export default function TransferToTag() {
             <Show when={payee()}>
               {(to) => (
                 <div class="ob__payee">
-                  <Avatar name={to().name ?? to().tag} seed={to().tag} size={56} />
+                  <Avatar name={to().tag} seed={to().tag} size={56} />
                   <span class="ob__payee-names">
-                    <p class="ob__payee-name">{nameOf(to())}</p>
-                    <p class="ob__payee-bank">@{to().tag}</p>
+                    <p class="ob__payee-name">@{to().tag}</p>
+                    <p class="ob__payee-bank">Hie user</p>
                   </span>
                 </div>
               )}
@@ -649,10 +637,6 @@ export default function TransferToTag() {
             <div class="ob__cashier-card">
               <p class="tg__reminder-head">Transaction Details</p>
               <div class="ob__crow">
-                <span class="ob__clabel">Name</span>
-                <span class="ob__cvalue">{payee() ? nameOf(payee()!) : ''}</span>
-              </div>
-              <div class="ob__crow">
                 <span class="ob__clabel">Hie Tag</span>
                 <span class="ob__cvalue">@{payee()?.tag}</span>
               </div>
@@ -711,13 +695,8 @@ export default function TransferToTag() {
             <div class="ob__cashier-card">
               <div class="ob__crow">
                 <span class="ob__clabel">Hie Tag</span>
-                <span class="ob__cvalue">@{payee()?.tag}</span>
-              </div>
-              <div class="ob__crow">
-                <span class="ob__clabel">Name</span>
                 <span class="ob__cvalue ob__cvalue--bank">
-                  <Avatar name={payee()?.name ?? payee()?.tag} seed={payee()?.tag} size={24} />
-                  {payee() ? nameOf(payee()!) : ''}
+                  <Avatar name={payee()?.tag} seed={payee()?.tag} size={24} />@{payee()?.tag}
                 </span>
               </div>
               <div class="ob__crow">

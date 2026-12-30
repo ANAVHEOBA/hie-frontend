@@ -119,7 +119,6 @@ export function tagTicket(transfer: TagTransfer): Ticket {
   const who = transfer.tag ? `@${transfer.tag}` : 'a Hie user';
   const rows = [
     { label: 'Hie Tag', value: who },
-    ...(transfer.name ? [{ label: 'Name', value: transfer.name }] : []),
     { label: 'Fee', value: 'Free' },
     ...(transfer.note ? [{ label: 'Remark', value: transfer.note }] : []),
     { label: 'Reference ID', value: transfer.id.replaceAll('-', '').slice(0, 16).toUpperCase() },

@@ -1,0 +1,1 @@
+import{D as e,N as t,m as n,x as r}from"./virtual_solid-ssr-entry-client-d0V3pZa1.js";import{n as i}from"./AssetsSection-B-xGCyhi.js";/* empty css             */var a=e(`<main class=stub><h1 class=stub__title>Assets</h1><!>`);function o(){var e=a(),o=e.firstChild,s=o.nextSibling;return r(e,t(n,{children:`Assets · Hie`}),o),r(e,t(i,{}),s),e}export{o as default};

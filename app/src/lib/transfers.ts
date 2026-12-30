@@ -1,7 +1,7 @@
 // Hie tag payments: USDC from this wallet to another Hie user's, approved with
 // one passkey tap. Prepared while the user reads the review, like bank sends.
 
-export type Person = { tag: string; name: string | null };
+export type Person = { tag: string };
 
 export type Contact = Person & {
   /** How many times the user has paid them. */
@@ -15,7 +15,6 @@ export type TagTransfer = {
   state: 'unsent' | 'sending' | 'sent';
   /** The other person. */
   tag: string | null;
-  name: string | null;
   amount_usdc: string;
   note: string | null;
   category: string | null;
