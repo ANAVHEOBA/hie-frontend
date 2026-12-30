@@ -21,6 +21,7 @@ import {
   listPeople,
   prepareTransfer,
   readTag,
+  getTransfer,
   sendTransfer,
   type Contact,
   type Person,
@@ -288,6 +289,42 @@ export default function TransferToTag() {
       void refreshActivity();
     }
   }
+
+  // Follow a payment the network hasn't confirmed yet until it has.
+  createEffect(
+    () => {
+      const current = outcome();
+      return current?.kind === 'checking' ? current.transfer.id : undefined;
+    },
+    (id) => {
+      if (!id) return;
+      let stopped = false;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      // `unsent` only means "it failed" once the server has had it as sending.
+      let seenSending = false;
+      const look = async () => {
+        const seen = await getTransfer(id).catch(() => undefined);
+        if (stopped) return;
+        if (seen?.state === 'sent') {
+          setOutcome({ kind: 'sent', transfer: seen });
+          void refreshBalance();
+          void refreshActivity();
+          return;
+        }
+        if (seen?.state === 'sending') seenSending = true;
+        if (seen?.state === 'unsent' && seenSending) {
+          setOutcome({ kind: 'failed', reason: 'The network did not take this payment.' });
+          return;
+        }
+        timer = setTimeout(() => void look(), 1000);
+      };
+      timer = setTimeout(() => void look(), 1000);
+      return () => {
+        stopped = true;
+        clearTimeout(timer);
+      };
+    },
+  );
 
   /** Leaves the finished payment, for home or its receipt. */
   function leave(receiptId?: string) {

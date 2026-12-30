@@ -91,7 +91,9 @@ export async function signOutEverywhere(): Promise<void> {
   }
   try {
     sessionStorage.removeItem('hie-unlocked');
-    localStorage.removeItem('hie-me');
+    for (const key of ['hie-me', 'hie-balance', 'hie-activity', 'hie-kyc']) {
+      localStorage.removeItem(key);
+    }
   } catch {
     /* private browsing */
   }

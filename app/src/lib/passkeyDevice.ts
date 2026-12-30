@@ -25,3 +25,38 @@ export function markLocalPasskey() {
     // Private browsing — the signal still covers this session.
   }
 }
+
+type Account = { user_id?: string; username?: string | null; email?: string | null };
+
+/** What the passkey picker shows, so two accounts can be told apart. */
+export function passkeyLabel(account: Account | undefined) {
+  const tag = account?.username ? `@${account.username}` : undefined;
+  const name = account?.email ?? tag;
+  return name ? { name, displayName: tag ?? name } : undefined;
+}
+
+/**
+ * Renames this account's passkeys already saved on the device. They were all
+ * created as "Hie account". Browsers without this feature ignore it.
+ */
+export function labelPasskeys(account: Account): void {
+  const label = passkeyLabel(account);
+  if (!label || !account.user_id || typeof PublicKeyCredential === 'undefined') return;
+  const api = PublicKeyCredential as unknown as {
+    signalCurrentUserDetails?: (details: {
+      rpId: string;
+      userId: string;
+      name: string;
+      displayName: string;
+    }) => Promise<void>;
+  };
+  // The passkey's user id is the 16 bytes of the account's UUID.
+  const bytes = account.user_id.replaceAll('-', '').match(/../g) ?? [];
+  const userId = btoa(String.fromCharCode(...bytes.map((byte) => parseInt(byte, 16))))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+  void api
+    .signalCurrentUserDetails?.({ rpId: window.location.hostname, userId, ...label })
+    .catch(() => {});
+}

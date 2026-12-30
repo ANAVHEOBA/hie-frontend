@@ -1,4 +1,5 @@
 import { createSignal } from 'solid-js';
+import { labelPasskeys } from './passkeyDevice';
 
 // Cache-first profile, the way OPay's app does it: render instantly from the
 // last /auth/me response, revalidate in the background. The network only
@@ -37,6 +38,26 @@ export const [me, setMe] = createSignal<Me | undefined>(cached);
 /** OPay greets with the first name; we fall back to the username. */
 export const displayName = () => me()?.username ?? me()?.first_name ?? '';
 
+// Whose money and history the caches below belong to.
+const OWNER_KEY = 'hie-account';
+const ACCOUNT_CACHES = ['hie-balance', 'hie-activity', 'hie-kyc'];
+
+/**
+ * Drops what was saved for another account on this device. Returns true when
+ * something was, because the page may already be showing it.
+ */
+function switchAccount(userId: string): boolean {
+  try {
+    if (localStorage.getItem(OWNER_KEY) === userId) return false;
+    const stale = ACCOUNT_CACHES.some((key) => localStorage.getItem(key) !== null);
+    for (const key of ACCOUNT_CACHES) localStorage.removeItem(key);
+    localStorage.setItem(OWNER_KEY, userId);
+    return stale;
+  } catch {
+    return false; // private browsing: nothing was saved
+  }
+}
+
 let refreshing = false;
 
 /**
@@ -59,8 +80,13 @@ export function refreshMe() {
       if (response.ok) {
         const fresh: Me = await response.json();
         localStorage.setItem(ME_CACHE_KEY, JSON.stringify(fresh));
+        if (fresh.user_id && switchAccount(fresh.user_id)) {
+          window.location.reload();
+          return;
+        }
         setMe(fresh);
         setSignedIn(true);
+        labelPasskeys(fresh);
       } else if (response.status !== 401) {
         throw new Error('Server unavailable');
       } else {

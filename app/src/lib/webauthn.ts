@@ -3,7 +3,8 @@ import { createSignal } from 'solid-js';
 // backend's offramp authorize/create pair). Same base64url<->buffer
 // conventions as the login page's lib.
 
-import { markLocalPasskey } from './passkeyDevice';
+import { me } from './me';
+import { markLocalPasskey, passkeyLabel } from './passkeyDevice';
 
 function toBuffer(base64url: string): ArrayBuffer {
   const base64 = base64url.replace(/-/g, '+').replace(/_/g, '/');
@@ -115,7 +116,7 @@ export async function addDevicePasskey(): Promise<void> {
       publicKey: {
         ...publicKey,
         challenge: toBuffer(publicKey.challenge),
-        user: { ...publicKey.user, id: toBuffer(publicKey.user.id) },
+        user: { ...publicKey.user, ...passkeyLabel(me()), id: toBuffer(publicKey.user.id) },
         excludeCredentials: publicKey.excludeCredentials?.map((entry) => ({
           ...entry,
           type: 'public-key' as const,
@@ -171,12 +172,18 @@ export async function addDevicePasskey(): Promise<void> {
 }
 
 /**
- * Unlock the lock screen with a passkey: a discoverable passkey login,
- * same ceremony the landing page uses — it re-establishes the session
- * and proves the person at the glass is the account holder.
+ * Unlock the lock screen with a passkey: a passkey login for the account
+ * that is locked. Naming the account matters: an open-ended login accepts any
+ * Hie passkey on the device, and would silently switch to its account.
  */
 export async function unlockWithPasskey(): Promise<void> {
-  const start = await fetch('/auth/passkeys/login/start-discoverable', { method: 'POST' });
+  const email = me()?.email;
+  if (!email) throw new Error('This account can only be unlocked with its PIN.');
+  const start = await fetch('/auth/passkeys/login/start', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email }),
+  });
   if (!start.ok) throw new Error('Could not start the passkey check.');
   const { challenge_id, publicKey } = (await start.json()) as {
     challenge_id: string;
@@ -209,7 +216,7 @@ export async function unlockWithPasskey(): Promise<void> {
   if (credential.authenticatorAttachment === 'platform') markLocalPasskey();
 
   const response = credential.response as AuthenticatorAssertionResponse;
-  const finish = await fetch('/auth/passkeys/login/finish-discoverable', {
+  const finish = await fetch('/auth/passkeys/login/finish', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
