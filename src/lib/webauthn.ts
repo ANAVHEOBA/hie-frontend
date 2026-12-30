@@ -171,6 +171,63 @@ export async function signInWithDiscoverablePasskey(): Promise<void> {
   markUnlocked();
 }
 
+/**
+ * Register the account's OTHER passkey (e.g. a phone) as an on-chain wallet
+ * signer, so it can authorize payments. The browser must hold the passkey that
+ * ALREADY controls the wallet — that key signs the on-chain `add_signer`. The
+ * new key's private material is never touched here, only its public key, which
+ * the server already has. Returns the submitted transaction hash.
+ */
+export async function addSignerForOtherDevice(): Promise<{ txHash: string }> {
+  const start = await post('/wallet/signers/prepare');
+  if (!start.ok) {
+    throw new WebauthnError(
+      start.status === 409
+        ? 'No other device to add — this account has only one passkey.'
+        : `Could not prepare the signer (${start.status}).`,
+    );
+  }
+  const { auth_entry_xdr, public_key } = await start.json();
+
+  let credential: PublicKeyCredential | null;
+  try {
+    credential = (await navigator.credentials.get({
+      publicKey: {
+        ...public_key,
+        challenge: toBuffer(public_key.challenge),
+        allowCredentials: public_key.allowCredentials?.map(
+          (entry: { id: string }) => ({ ...entry, id: toBuffer(entry.id) }),
+        ),
+      },
+    })) as PublicKeyCredential | null;
+  } catch (error) {
+    throw asWebauthnError(error);
+  }
+  if (!credential) throw new WebauthnError('No passkey was provided.');
+
+  const response = credential.response as AuthenticatorAssertionResponse;
+  const finish = await post('/wallet/signers', {
+    auth_entry_xdr,
+    credential: {
+      id: credential.id,
+      rawId: toBase64Url(credential.rawId),
+      type: 'public-key',
+      extensions: {},
+      response: {
+        authenticatorData: toBase64Url(response.authenticatorData),
+        clientDataJSON: toBase64Url(response.clientDataJSON),
+        signature: toBase64Url(response.signature),
+        userHandle: response.userHandle ? toBase64Url(response.userHandle) : null,
+      },
+    },
+  });
+  if (!finish.ok) {
+    throw new WebauthnError(`Adding the signer failed (${finish.status}).`);
+  }
+  const { tx_hash } = await finish.json();
+  return { txHash: tx_hash };
+}
+
 /** Signs in with an existing passkey; the email identifies the account. */
 export async function signInWithPasskey(email: string): Promise<void> {
   const start = await post('/auth/passkeys/login/start', { email });
