@@ -40,7 +40,7 @@ export const displayName = () => me()?.username ?? me()?.first_name ?? '';
 
 // Whose money and history the caches below belong to.
 const OWNER_KEY = 'hie-account';
-export const ACCOUNT_CACHES = ['hie-balance', 'hie-activity', 'hie-kyc', 'hie-family'];
+export const ACCOUNT_CACHES = ['hie-balance', 'hie-activity', 'hie-kyc', 'hie-family', 'hie-earn'];
 
 /**
  * Drops what was saved for another account on this device. Returns true when

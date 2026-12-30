@@ -9,7 +9,7 @@ import { withBase } from '../lib/base';
 const TABS: { path: string; label: string; icon: IconName }[] = [
   { path: '/', label: 'Home', icon: 'house' },
   { path: '/activity', label: 'Activity', icon: 'receipt' },
-  { path: '/map', label: 'Map', icon: 'map-pin' },
+  { path: '/savings', label: 'Earn', icon: 'chart-line-up' },
   { path: '/me', label: 'Me', icon: 'user' },
 ];
 

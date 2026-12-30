@@ -1,0 +1,103 @@
+/* Earn. Cards, inputs and buttons are the Family pages' (family.css). */
+
+.earn__title {
+  margin: 16px 4px 14px;
+  font: 800 28px/34px var(--ob-font);
+}
+.earn__card {
+  padding: 18px 16px 16px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #0c4a3b, #0a2a23);
+  box-shadow: var(--ring);
+  color: #fff;
+}
+.earn__card--wait {
+  height: 172px;
+  opacity: 0.5;
+}
+.earn__label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  color: rgb(255 255 255 / 75%);
+  font: 550 14px/20px var(--ob-font);
+}
+.earn__rate {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+  font: 650 12px/16px var(--ob-font);
+}
+.earn__balance {
+  margin: 10px 0 0;
+  font: 800 40px/46px var(--ob-font);
+  font-variant-numeric: tabular-nums;
+}
+.earn__balance small {
+  color: rgb(255 255 255 / 50%);
+  font-size: 20px;
+  font-weight: 700;
+}
+.earn__gain {
+  margin: 4px 0 0;
+  color: rgb(255 255 255 / 75%);
+  font: 500 14px/20px var(--ob-font);
+  font-variant-numeric: tabular-nums;
+}
+.earn__gain b {
+  color: #4fe3b8;
+}
+.earn__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 18px;
+}
+.earn__btn {
+  padding: 12px;
+  border-radius: 24px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 700 15px/20px var(--ob-font);
+  text-align: center;
+  text-decoration: none;
+}
+.earn__btn--quiet {
+  background: rgb(255 255 255 / 14%);
+  color: #fff;
+}
+.earn__hero {
+  padding: 4px 8px 20px;
+  text-align: center;
+}
+.earn__would {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #0c4a3b, #0a2a23);
+  color: rgb(255 255 255 / 80%);
+  font: 550 14px/20px var(--ob-font);
+}
+.earn__would b {
+  color: #fff;
+  font: 800 24px/30px var(--ob-font);
+  font-variant-numeric: tabular-nums;
+}
+.fam__points.earn__facts {
+  margin-top: 0;
+}
+.earn__facts li {
+  align-items: flex-start;
+}
+/* Doubled up, because the card's own styles may load after this file. */
+.tx-group-card.earn__moves {
+  margin-right: 0;
+  margin-left: 0;
+}

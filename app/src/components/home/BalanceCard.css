@@ -143,3 +143,14 @@
     font-size: 56px;
   }
 }
+
+.balance__earn {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgb(26 192 151 / 16%);
+  color: var(--positive);
+  font: 650 13px/18px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  text-decoration: none;
+}

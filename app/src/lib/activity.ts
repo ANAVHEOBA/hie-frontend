@@ -1,21 +1,23 @@
 // Unified transaction feed — Spenda's grammar: one row model for every money
-// event, whatever rail it rode. Merges four backend lists client-side:
+// event, whatever rail it rode. Merges five backend lists client-side:
 //   GET /onramp/orders    — naira -> USDC bank deposits
 //   GET /offramp/orders   — USDC -> naira withdrawals
 //   GET /wallet/deposits  — CCTP crypto deposits (22 chains)
 //   GET /transfers        — Hie tag payments, both directions
+//   GET /earn/moves       — money put into Earn and taken out
 // Cache-first like balance.ts; refreshActivity() after any money event
 // (Spenda's refreshPostTransactionHomeData move).
 
 import { createSignal } from 'solid-js';
 import { badgeOf, tagBadge } from './receipt';
+import type { EarnMove } from './earn';
 import { transferName, type TagTransfer } from './transfers';
 
 export type TxState = 'pending' | 'done' | 'failed';
 
 export type Tx = {
   id: string;
-  kind: 'bank-deposit' | 'crypto-deposit' | 'withdrawal' | 'tag';
+  kind: 'bank-deposit' | 'crypto-deposit' | 'withdrawal' | 'tag' | 'earn';
   /** Row title, e.g. "Bank deposit", "Deposit · Base", "Withdrawal · GTBank". */
   title: string;
   /** OPay's trick: the status line lives under the title. */
@@ -154,6 +156,21 @@ function fromTransfer(transfer: TagTransfer): Tx {
   };
 }
 
+function fromEarn(move: EarnMove): Tx {
+  const added = move.kind === 'deposit';
+  return {
+    id: `earn-${move.id}`,
+    kind: 'earn',
+    title: added ? 'Added to Earn' : 'Taken out of Earn',
+    sub: move.state === 'done' ? 'Successful' : 'Processing',
+    state: move.state === 'done' ? 'done' : 'pending',
+    sign: added ? '-' : '+',
+    usdc: num(move.amount_usdc),
+    timeUnix: move.created_at_unix,
+    meta: move.tx_hash ? [{ label: 'On-chain', value: short(move.tx_hash) }] : [],
+  };
+}
+
 async function list(path: string): Promise<unknown> {
   const response = await fetch(path);
   if (!response.ok) throw new Error(String(response.status));
@@ -166,19 +183,21 @@ export function refreshActivity(): Promise<void> {
   if (inflight) return inflight;
   inflight = (async () => {
     try {
-      const [onramp, offramp, cctp, tags] = await Promise.allSettled([
+      const [onramp, offramp, cctp, tags, earn] = await Promise.allSettled([
         list('/onramp/orders'),
         list('/offramp/orders'),
         list('/wallet/deposits'),
         list('/transfers'),
+        list('/earn/moves'),
       ]);
       // Signed out (all rejected): keep whatever is cached.
-      if ([onramp, offramp, cctp, tags].every((result) => result.status !== 'fulfilled')) return;
+      if ([onramp, offramp, cctp, tags, earn].every((result) => result.status !== 'fulfilled')) return;
       const txs: Tx[] = [
         ...(onramp.status === 'fulfilled' ? (onramp.value as any[]).map(fromOnramp) : []),
         ...(offramp.status === 'fulfilled' ? (offramp.value as any[]).filter(wasSent).map(fromOfframp) : []),
         ...(cctp.status === 'fulfilled' ? ((cctp.value as any).deposits as any[]).map(fromCctp) : []),
         ...(tags.status === 'fulfilled' ? (tags.value as TagTransfer[]).map(fromTransfer) : []),
+        ...(earn.status === 'fulfilled' ? (earn.value as EarnMove[]).map(fromEarn) : []),
       ].sort((a, b) => b.timeUnix - a.timeUnix);
       setActivity(txs);
       localStorage.setItem(CACHE_KEY, JSON.stringify(txs));

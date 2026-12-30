@@ -4,12 +4,14 @@ import { PERIODS, inNaira } from '../../lib/family';
 
 // How much, and how often it comes back.
 
-const CHIPS = ['10', '20', '50', '100', '200'];
+const CHIPS = ['10', '20', '50', '100', '200'].map((amount) => ({ label: `$${amount}`, amount }));
 
 export default function LimitPicker(props: {
   /** The question, and the field's name, when it isn't a family limit. */
   label?: string;
   name?: string;
+  /** Quick amounts, when the usual ones don't fit. */
+  chips?: { label: string; amount: string }[];
   amount: string;
   onAmount: (amount: string) => void;
   /** Left out when it can't change. */
@@ -36,14 +38,14 @@ export default function LimitPicker(props: {
       </div>
       <p class="tg__naira">{inNaira(Number(props.amount))}</p>
       <div class="ob__chips tg__chips">
-        <For each={CHIPS}>
+        <For each={props.chips ?? CHIPS}>
           {(chip) => (
             <button
-              class={{ ob__chip: true, 'fam__chip--on': props.amount === chip }}
+              class={{ ob__chip: true, 'fam__chip--on': props.amount === chip.amount }}
               type="button"
-              onClick={() => props.onAmount(chip)}
+              onClick={() => props.onAmount(chip.amount)}
             >
-              ${chip}
+              {chip.label}
             </button>
           )}
         </For>

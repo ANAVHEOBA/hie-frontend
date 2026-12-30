@@ -16,6 +16,7 @@ const ICONS: Record<Tx['kind'], IconName> = {
   'crypto-deposit': 'plus',
   withdrawal: 'hand-coins',
   tag: 'user',
+  earn: 'chart-line-up',
 };
 
 const CHIP: Record<Tx['kind'], string> = {
@@ -23,6 +24,7 @@ const CHIP: Record<Tx['kind'], string> = {
   'crypto-deposit': 'Crypto deposit',
   withdrawal: 'Withdrawal',
   tag: 'Hie tag',
+  earn: 'Earn',
 };
 
 const amount = (tx: Tx) =>

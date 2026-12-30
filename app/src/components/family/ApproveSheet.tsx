@@ -7,7 +7,7 @@ import '../../routes/send/bank.css';
 import '../../routes/send/tag.css';
 import './family.css';
 
-// Every change to who can take my money, family or a split link, ends here: what will happen, in one
+// Every change to who can take my money, and every move in and out of Earn, ends here: what will happen, in one
 // sentence, then one passkey tap, then how it went.
 
 export type Approval = {
@@ -19,6 +19,8 @@ export type Approval = {
   danger?: boolean;
   prepare: () => Promise<Ready>;
   doing: string;
+  /** What is happening meanwhile. */
+  doingText?: string;
   done: { title: string; text: string };
   /** One more thing to offer once it is done. */
   next?: { label: string; run: () => void };
@@ -139,7 +141,8 @@ export default function ApproveSheet(props: {
                       ? `${reason()} Nothing changed.`
                       : step().kind === 'checking'
                         ? "The network hasn't answered yet. It will show here when it does."
-                        : 'Saving this on your wallet. It usually takes 5 to 10 seconds.'}
+                        : (approval().doingText ??
+                          'Saving this on your wallet. It usually takes 5 to 10 seconds.')}
                 </p>
                 <Show when={step().kind !== 'doing'}>
                   <div class="ob__outcome-actions">

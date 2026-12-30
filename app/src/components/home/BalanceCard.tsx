@@ -4,6 +4,8 @@ import { ASSETS } from './AssetsSection';
 import './BalanceCard.css';
 import { withBase } from '../../lib/base';
 import { refreshBalance, usdcAmount } from '../../lib/balance';
+import { EARN_PAGE, hasSavings, refreshEarn, savedNow } from '../../lib/earn';
+import { usd } from '../../lib/family';
 
 // Balance hero — Revolut placement: account label, eye toggle, headline
 // number. The number is a door: tapping it opens the per-chain balances
@@ -43,7 +45,10 @@ export default function BalanceCard() {
     requestAnimationFrame(tick);
   }
 
-  if (typeof window !== 'undefined') void refreshBalance();
+  if (typeof window !== 'undefined') {
+    void refreshBalance();
+    void refreshEarn();
+  }
 
   // Count up whenever the live amount changes (cache paint, then the fresh
   // fetch landing). Two-function effect: track the amount, animate in apply.
@@ -84,6 +89,12 @@ export default function BalanceCard() {
             <Chevron />
           </Show>
         </button>
+        {/* Money in Earn has left the number above; show where it went. */}
+        <Show when={hasSavings()}>
+          <a class="balance__earn" href={withBase(EARN_PAGE)}>
+            + {hideBalance() ? '****' : usd(savedNow())} in Earn ›
+          </a>
+        </Show>
       </div>
 
       {/* Balances sheet — the multi-chain story behind the number. */}
