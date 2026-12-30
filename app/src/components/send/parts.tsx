@@ -103,3 +103,9 @@ export function OutcomeMark(props: { kind: 'sent' | 'checking' | 'failed' }) {
     </svg>
   );
 }
+
+export const QrIcon = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" class="tg__line" aria-hidden="true">
+    <path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7.5 7.5h3v3h-3zM13.5 7.5h3v3h-3zM7.5 13.5h3v3h-3zM13.5 13.5h1M16.5 13.5v3h-3" />
+  </svg>
+);

@@ -2,7 +2,7 @@
 // Nothing is uploaded: the image is drawn here and handed to the share sheet.
 
 import type { OfframpOrder } from './offramp';
-import type { TagTransfer } from './transfers';
+import { transferName, type TagTransfer } from './transfers';
 
 export type Badge = { text: string; tone: 'pending' | 'done' | 'neutral' };
 
@@ -116,9 +116,14 @@ export const tagBadge = (transfer: TagTransfer) => TAG_BADGES[transfer.state];
 
 export function tagTicket(transfer: TagTransfer): Ticket {
   const sent = transfer.direction === 'sent';
-  const who = transfer.tag ? `@${transfer.tag}` : 'a Hie user';
+  const who = transferName(transfer);
   const rows = [
-    { label: 'Hie Tag', value: who },
+    ...(transfer.address
+      ? [
+          { label: 'Wallet', value: `${transfer.address.slice(0, 8)}…${transfer.address.slice(-8)}` },
+          { label: 'Network', value: 'Stellar' },
+        ]
+      : [{ label: 'Hie Tag', value: who }]),
     { label: 'Fee', value: 'Free' },
     ...(transfer.note ? [{ label: 'Remark', value: transfer.note }] : []),
     { label: 'Reference ID', value: transfer.id.replaceAll('-', '').slice(0, 16).toUpperCase() },
@@ -132,7 +137,11 @@ export function tagTicket(transfer: TagTransfer): Ticket {
       : []),
   ];
   const notes: Record<TagTransfer['state'], string> = {
-    sent: sent ? `The money is in ${who}'s wallet.` : 'The money is in your wallet.',
+    sent: !sent
+      ? 'The money is in your wallet.'
+      : transfer.address
+        ? 'The money has arrived in this wallet.'
+        : `The money is in ${who}'s wallet.`,
     sending: 'Confirming with the network. This page updates by itself.',
     unsent: 'No money left your wallet for this transfer.',
   };

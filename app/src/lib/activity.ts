@@ -9,7 +9,7 @@
 
 import { createSignal } from 'solid-js';
 import { badgeOf, tagBadge } from './receipt';
-import type { TagTransfer } from './transfers';
+import { transferName, type TagTransfer } from './transfers';
 
 export type TxState = 'pending' | 'done' | 'failed';
 
@@ -143,7 +143,7 @@ function fromTransfer(transfer: TagTransfer): Tx {
     id: `tag-${transfer.id}`,
     kind: 'tag',
     receiptId: `t-${transfer.id}`,
-    title: `${sent ? 'To' : 'From'} ${transfer.tag ? `@${transfer.tag}` : 'a Hie user'}`,
+    title: `${sent ? 'To' : 'From'} ${transferName(transfer)}`,
     sub: badge.text,
     state: badge.tone === 'done' ? 'done' : 'pending',
     sign: sent ? '-' : '+',

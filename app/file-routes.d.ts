@@ -101,6 +101,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/send/wallet";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/send/wallet"), Extract<"default", keyof typeof import("./src/routes/send/wallet")>>>;
+      $$route?: undefined;
+    },
+    {
       path: "/stocks";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/stocks"), Extract<"default", keyof typeof import("./src/routes/stocks")>>>;
@@ -204,6 +210,14 @@ declare module "virtual:file-routes" {
       id: "/receipt/:id";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/receipt/[id]"), Extract<"default", keyof typeof import("./src/routes/receipt/[id]")>>>;
+      $$route?: undefined;
+      children?: undefined;
+    },
+    {
+      path: "/send/wallet";
+      id: "/send/wallet";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/send/wallet"), Extract<"default", keyof typeof import("./src/routes/send/wallet")>>>;
       $$route?: undefined;
       children?: undefined;
     }

@@ -1,50 +1,33 @@
 import { Title } from '@solidjs/meta';
-import { createSignal } from 'solid-js';
-import { useNavigate } from '@solidjs/router';
 import { PhIcon } from '../../components/home/icons';
-import SendSheet, { type SendScope } from '../../components/send/SendSheet';
 import { withBase } from '../../lib/base';
 import './send.css';
 
-// The Send page — Spenda's Transfer screen verbatim: back arrow, centered
-// title, three big outlined rail cards (icon circle · title + pill badge ·
-// subtitle · chevron). Tapping a card drops into that rail's flow.
+// Who are you paying? Each way of sending is its own page.
 const RAILS: {
-  scope: SendScope;
+  href: string;
   title: string;
   badge?: { text: string; tone: 'free' | 'new' };
   sub: string;
-  icon: 'user' | 'bank';
-  usdc?: boolean;
+  icon?: 'user' | 'bank';
 }[] = [
   {
-    scope: 'user',
+    href: '/send/tag',
     title: 'Hie tag',
     badge: { text: 'No Fee', tone: 'free' },
     sub: 'Send funds to a Hie user',
     icon: 'user',
   },
+  { href: '/send/bank', title: 'Bank Account', sub: 'Transfer to bank account', icon: 'bank' },
   {
-    scope: 'bank',
-    title: 'Bank Account',
-    sub: 'Transfer to bank account',
-    icon: 'bank',
-  },
-  {
-    scope: 'address',
-    title: 'Stablecoins',
+    href: '/send/wallet',
+    title: 'Crypto wallet',
     badge: { text: 'New', tone: 'new' },
-    sub: 'Send USDC instantly',
-    icon: 'bank',
-    usdc: true,
+    sub: 'USDC to a Stellar address',
   },
 ];
 
 export default function Send() {
-  const navigate = useNavigate();
-  const [scope, setScope] = createSignal<SendScope>('user');
-  const [open, setOpen] = createSignal(false);
-
   return (
     <main class="send">
       <Title>Send · Hie</Title>
@@ -57,25 +40,12 @@ export default function Send() {
 
       <div class="send__rails">
         {RAILS.map((rail) => (
-          <button
-            class="send__card"
-            type="button"
-            onClick={() => {
-              // Bank and Hie tag are full pages (OPay's flow); stablecoins
-              // opens its rail sheet until its page lands.
-              if (rail.scope === 'bank') navigate(withBase('/send/bank'));
-              else if (rail.scope === 'user') navigate(withBase('/send/tag'));
-              else {
-                setScope(rail.scope);
-                setOpen(true);
-              }
-            }}
-          >
+          <a class="send__card" href={withBase(rail.href)}>
             <span class="send__icon">
-              {rail.usdc ? (
-                <img src={withBase('/icons/usdc.svg')} alt="" width="26" height="26" />
-              ) : (
+              {rail.icon ? (
                 <PhIcon name={rail.icon} size={20} />
+              ) : (
+                <img src={withBase('/icons/usdc.svg')} alt="" width="26" height="26" />
               )}
             </span>
             <span class="send__names">
@@ -90,11 +60,9 @@ export default function Send() {
               <span class="send__sub">{rail.sub}</span>
             </span>
             <span class="send__chevron">›</span>
-          </button>
+          </a>
         ))}
       </div>
-
-      <SendSheet open={open()} scope={scope()} onClose={() => setOpen(false)} />
     </main>
   );
 }

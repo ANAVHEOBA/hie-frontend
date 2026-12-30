@@ -2,6 +2,7 @@ import { Show, createEffect, createSignal } from 'solid-js';
 import { renderSVG } from 'uqr';
 import Sheet from '../Sheet';
 import { me } from '../../lib/me';
+import { readAddress } from '../../lib/crypto';
 import { readTag } from '../../lib/transfers';
 import { withBase } from '../../lib/base';
 
@@ -29,7 +30,10 @@ async function makeReader(): Promise<(video: HTMLVideoElement) => string | undef
 export default function ScanSheet(props: {
   open: boolean;
   onClose: () => void;
-  onTag: (tag: string) => void;
+  /** What the code held: a Hie tag, or an address when `wallet` is set. */
+  onRead: (found: string) => void;
+  /** Look for a wallet address instead of a Hie code. */
+  wallet?: boolean;
 }) {
   const [tab, setTab] = createSignal<'scan' | 'mine'>('scan');
   const [problem, setProblem] = createSignal('');
@@ -59,9 +63,9 @@ export default function ScanSheet(props: {
           const look = () => {
             if (stopped) return;
             const text = read(element);
-            const tag = text && readTag(text);
-            if (tag) {
-              props.onTag(tag);
+            const found = text && (props.wallet ? readAddress(text) : readTag(text));
+            if (found) {
+              props.onRead(found);
               return;
             }
             if (text) setProblem("That isn't a Hie code.");
@@ -69,7 +73,7 @@ export default function ScanSheet(props: {
           };
           look();
         } catch {
-          if (!stopped) setProblem('Allow camera access to scan a code, or type the tag instead.');
+          if (!stopped) setProblem('Allow camera access to scan a code, or type it instead.');
         }
       })();
       return () => {
@@ -90,22 +94,24 @@ export default function ScanSheet(props: {
   return (
     <Sheet open={props.open} onClose={() => props.onClose()}>
       <div class="tg__scan">
-        <div class="tg__scan-tabs">
-          <button
-            class={{ 'tg__scan-tab': true, 'tg__scan-tab--on': tab() === 'scan' }}
-            type="button"
-            onClick={() => setTab('scan')}
-          >
-            Scan
-          </button>
-          <button
-            class={{ 'tg__scan-tab': true, 'tg__scan-tab--on': tab() === 'mine' }}
-            type="button"
-            onClick={() => setTab('mine')}
-          >
-            My code
-          </button>
-        </div>
+        <Show when={!props.wallet}>
+          <div class="tg__scan-tabs">
+            <button
+              class={{ 'tg__scan-tab': true, 'tg__scan-tab--on': tab() === 'scan' }}
+              type="button"
+              onClick={() => setTab('scan')}
+            >
+              Scan
+            </button>
+            <button
+              class={{ 'tg__scan-tab': true, 'tg__scan-tab--on': tab() === 'mine' }}
+              type="button"
+              onClick={() => setTab('mine')}
+            >
+              My code
+            </button>
+          </div>
+        </Show>
         <Show
           when={tab() === 'scan'}
           fallback={
@@ -127,7 +133,10 @@ export default function ScanSheet(props: {
             <video ref={setVideo} muted playsinline />
           </div>
           <p class="tg__scan-text" role="status">
-            {problem() || "Point the camera at a friend's Hie code."}
+            {problem() ||
+              (props.wallet
+                ? "Point the camera at the wallet's QR code."
+                : "Point the camera at a friend's Hie code.")}
           </p>
         </Show>
       </div>

@@ -3,6 +3,21 @@
 
 export type Person = { tag: string };
 
+/** Someone to pay: a Hie user, or a wallet outside Hie. */
+export type Payee = { tag?: string; address?: string; label?: string };
+
+export const shortAddress = (address: string) => `${address.slice(0, 4)}…${address.slice(-4)}`;
+
+export const payeeName = (payee: Payee) =>
+  payee.tag ? `@${payee.tag}` : payee.label || shortAddress(payee.address ?? '');
+
+export const transferName = (transfer: { tag: string | null; address?: string | null }) =>
+  transfer.tag
+    ? `@${transfer.tag}`
+    : transfer.address
+      ? shortAddress(transfer.address)
+      : 'a Hie user';
+
 export type Contact = Person & {
   /** How many times the user has paid them. */
   sent_count: number;
@@ -13,8 +28,10 @@ export type TagTransfer = {
   id: string;
   direction: 'sent' | 'received';
   state: 'unsent' | 'sending' | 'sent';
-  /** The other person. */
+  /** The other person, when they are on Hie. */
   tag: string | null;
+  /** The wallet paid, when it is outside Hie. */
+  address?: string | null;
   amount_usdc: string;
   note: string | null;
   category: string | null;
@@ -33,6 +50,15 @@ const ERRORS: Record<string, string> = {
   amount_too_small: 'The smallest amount is 0.01 USDC.',
   insufficient_balance: "You don't have enough USDC for this.",
   note_too_long: 'Keep the remark under 60 characters.',
+  address_invalid: "This address isn't correct. Copy it again.",
+  address_not_stellar: "This isn't a Stellar address. Ask for their Stellar one.",
+  address_own: "That's your own wallet.",
+  address_not_active: "This wallet isn't active yet. Its owner has to set it up first.",
+  address_no_usdc: "This wallet can't receive USDC yet. Its owner has to add USDC first.",
+  address_has_memo: "This address needs a memo, like an exchange. Hie can't send to those yet.",
+  address_not_wallet: "This is a token's address, not a wallet.",
+  label_invalid: 'Use a name of 1 to 30 characters.',
+  too_many_saved: 'You have saved the most addresses you can.',
   sign_in_required: 'Your session expired. Log in again.',
   wallet_not_linked: 'Set up your wallet before you pay.',
   payment_authorization_required: 'Set up a passkey before you pay.',
@@ -52,14 +78,14 @@ export class TransferApiError extends Error {
   }
 }
 
-async function parse<T>(response: Response): Promise<T> {
+export async function parse<T>(response: Response): Promise<T> {
   if (response.ok) return (await response.json()) as T;
   const data = (await response.json().catch(() => undefined)) as { error?: string } | undefined;
   if (data?.error) throw new TransferApiError(data.error);
   throw new Error('Something went wrong. Try again.');
 }
 
-const post = (path: string, body: unknown, options?: RequestInit) =>
+export const post = (path: string, body: unknown, options?: RequestInit) =>
   fetch(path, {
     ...options,
     method: 'POST',
@@ -88,14 +114,14 @@ export async function getTransfer(id: string): Promise<TagTransfer> {
 
 /** Gets the exact transfer ready to approve. Moves no money. */
 export async function prepareTransfer(input: {
-  tag: string;
+  to: Payee;
   amountUsdc: string;
   note: string;
   category: string;
 }): Promise<PreparedTransfer> {
   return parse(
-    await post('/transfers/prepare', {
-      tag: input.tag,
+    await post(input.to.tag ? '/transfers/prepare' : '/crypto/intents', {
+      ...(input.to.tag ? { tag: input.to.tag } : { address: input.to.address }),
       amount_usdc: input.amountUsdc,
       note: input.note,
       category: input.category,

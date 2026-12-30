@@ -425,3 +425,67 @@
   color: var(--text-2);
   font: 450 14px/20px var(--ob-font);
 }
+
+/* ---- sending to a wallet address ---- */
+.tg__box {
+  position: relative;
+}
+.tg__paste {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  padding: 8px;
+  border: 0;
+  background: none;
+  font: 700 14px/18px 'Satoshi', system-ui, sans-serif;
+  color: #1dc78a;
+  cursor: pointer;
+}
+.tg__found {
+  margin-top: 14px;
+}
+.tg__go {
+  margin-left: auto;
+  font: 700 14px/18px 'Satoshi', system-ui, sans-serif;
+  color: var(--text);
+}
+.tg__check,
+.tg__warning {
+  margin: 12px 0 0;
+  font: 500 13px/19px 'Satoshi', system-ui, sans-serif;
+  color: var(--text-2);
+}
+.tg__check--bad {
+  color: #ff6b5e;
+}
+.tg__warning {
+  margin: 0 4px 16px;
+}
+.tg__saved {
+  display: flex;
+  align-items: center;
+}
+.tg__saved .tg__row {
+  flex: 1;
+  min-width: 0;
+}
+.tg__remove {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: none;
+  font-size: 20px;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.tg__address {
+  margin: 0 0 10px;
+  font: 500 13px/19px ui-monospace, Menlo, monospace;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.tg__card--list > .tg__heading {
+  padding: 18px 20px 6px;
+}
