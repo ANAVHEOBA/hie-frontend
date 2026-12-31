@@ -7,6 +7,7 @@ import {
   signInWithPasskey,
   WebauthnError,
 } from '../lib/webauthn';
+import { leaveIfPasskeysCantWork } from '../lib/address';
 import './login.css';
 
 // Page structure extracted from prediction-ui's auth page, restyled to Hie's
@@ -67,6 +68,7 @@ export default function LoginPage() {
   // two-argument; a one-shot side effect is just called directly.)
   if (typeof window !== 'undefined') {
     void (async () => {
+      if (await leaveIfPasskeysCantWork()) return;
       try {
         const response = await fetch('/auth/me');
         if (response.ok) {
@@ -92,7 +94,8 @@ export default function LoginPage() {
     if (busy()) return;
     setBusy(true);
     setMessage('');
-    window.location.href = '/auth/google/start';
+    // Google has to send us back to this same address: the cookies are here.
+    window.location.href = `/auth/google/start?from=${encodeURIComponent(window.location.origin)}`;
   }
 
   // Usernameless one-tap (the Ult shape): no email asked — the browser offers

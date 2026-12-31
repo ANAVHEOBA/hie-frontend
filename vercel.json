@@ -1,5 +1,8 @@
 {
   "outputDirectory": "dist/client",
+  "headers": [
+    { "source": "/.well-known/webauthn", "headers": [{ "key": "Content-Type", "value": "application/json" }] }
+  ],
   "rewrites": [
     { "source": "/auth/:path*", "destination": "https://hiebackend-production.up.railway.app/auth/:path*" },
     { "source": "/wallet/:path*", "destination": "https://hiebackend-production.up.railway.app/wallet/:path*" },
@@ -19,6 +22,6 @@
     { "source": "/earn/:path*", "destination": "https://hiebackend-production.up.railway.app/earn/:path*" },
     { "source": "/app", "destination": "/app/index.html" },
     { "source": "/app/((?!assets/).*)", "destination": "/app/index.html" },
-    { "source": "/((?!assets/|app/assets/).*)", "destination": "/index.html" }
+    { "source": "/((?!assets/|app/assets/|\\.well-known/).*)", "destination": "/index.html" }
   ]
 }

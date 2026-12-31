@@ -11,6 +11,10 @@ import { createSignal } from 'solid-js';
 
 const KEY = 'hie-device-passkey';
 
+/** The address the passkeys belong to; usehie.xyz borrows them. */
+const passkeyHost = () =>
+  window.location.hostname === 'usehie.xyz' ? 'hie-frontend-alpha.vercel.app' : window.location.hostname;
+
 const [flag, setFlag] = createSignal(
   typeof window !== 'undefined' && localStorage.getItem(KEY) === '1',
 );
@@ -57,6 +61,6 @@ export function labelPasskeys(account: Account): void {
     .replace(/\//g, '_')
     .replace(/=+$/, '');
   void api
-    .signalCurrentUserDetails?.({ rpId: window.location.hostname, userId, ...label })
+    .signalCurrentUserDetails?.({ rpId: passkeyHost(), userId, ...label })
     .catch(() => {});
 }
