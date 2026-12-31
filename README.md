@@ -8,7 +8,7 @@ Mum can take up to $50 a week with her own passkey, and the wallet itself refuse
 
 ![A family member tries to take $51 from a $50 limit and the wallet refuses. Then $50 goes through.](docs/the-51st-dollar.gif)
 
-**For judges:** it is live on Stellar mainnet with real USDC. The [backend README](https://github.com/ANAVHEOBA/HieBackend#for-judges) explains how the limit works on Stellar and has [transactions you can open](https://github.com/ANAVHEOBA/HieBackend#check-it-yourself).
+**For judges:** it is live on Stellar mainnet with real USDC. Start with the [backend README](https://github.com/ANAVHEOBA/HieBackend#for-judges): it lists where to check each thing you score, has [transactions you can open](https://github.com/ANAVHEOBA/HieBackend#check-it-yourself), and one command that runs the features on Stellar with no keys.
 
 ## The problem
 
@@ -70,6 +70,7 @@ app/src/        the wallet, served at /app/
   components/   shared pieces, such as the approval sheet
   lib/          API calls, passkeys, balances
 public/app/     the built wallet, copied from app/dist/client
+tests/          browser tests of the built wallet
 vercel.json     sends API paths to the backend
 ```
 
@@ -102,8 +103,12 @@ pnpm build
 ### Checks
 
 ```bash
-pnpm test --run
+pnpm build && pnpm test
 ```
+
+It takes about four minutes. This opens the built wallet in your Chrome and goes through Family, Split Pay, Earn, tags, bank and crypto payments, against a stand-in backend. It checks what people see when things go right, and when they go wrong: a refused limit, a slow network, a passkey that was cancelled. If Chrome isn't found, set `CHROME` to its path.
+
+The money rules themselves are tested in the [backend](https://github.com/ANAVHEOBA/HieBackend#test-it), also on Stellar's test network.
 
 ## Good to know
 

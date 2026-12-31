@@ -1,5 +1,5 @@
 {
-  "name": "example-basic",
+  "name": "hie-wallet",
   "version": "0.0.0",
   "description": "",
   "type": "module",
@@ -7,7 +7,6 @@
     "dev": "vite",
     "build": "vite build",
     "serve": "vite preview",
-    "test": "vitest",
     "lint": "oxlint src"
   },
   "license": "MIT",
