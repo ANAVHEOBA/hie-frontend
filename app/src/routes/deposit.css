@@ -30,7 +30,7 @@
 
 .deposit__title {
   margin: 0;
-  font: 700 18px/24px 'Satoshi', system-ui, sans-serif;
+  font: 600 18px/24px 'Inter', system-ui, sans-serif;
   color: var(--text);
 }
 
@@ -50,7 +50,7 @@
 }
 
 .deposit__network-label {
-  font: 500 13px/18px 'Satoshi', system-ui, sans-serif;
+  font: 500 13px/18px 'Inter', system-ui, sans-serif;
   color: var(--text-2);
 }
 
@@ -58,7 +58,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font: 700 14px/20px 'Satoshi', system-ui, sans-serif;
+  font: 600 14px/20px 'Inter', system-ui, sans-serif;
   color: var(--text);
 }
 
@@ -114,7 +114,7 @@
 /* AddressDisplay: centered caption + address/copy row. */
 .deposit__caption {
   margin: 24px 0 0;
-  font: 500 13px/18px 'Satoshi', system-ui, sans-serif;
+  font: 500 13px/18px 'Inter', system-ui, sans-serif;
   color: var(--text-2);
   text-align: center;
 }
@@ -154,7 +154,7 @@
   justify-content: center;
   gap: 6px;
   margin: 28px 0 0;
-  font: 500 13px/18px 'Satoshi', system-ui, sans-serif;
+  font: 500 13px/18px 'Inter', system-ui, sans-serif;
   color: var(--text-2);
   text-align: center;
 }
@@ -173,7 +173,7 @@
   border: 0;
   border-radius: 24px;
   background: var(--accent);
-  font: 700 15px/48px 'Satoshi', system-ui, sans-serif;
+  font: 600 15px/48px 'Inter', system-ui, sans-serif;
   color: var(--on-accent);
   cursor: pointer;
 }
@@ -198,7 +198,7 @@
 
 .deposit__empty-text {
   margin: 0;
-  font: 500 13px/20px 'Satoshi', system-ui, sans-serif;
+  font: 500 13px/20px 'Inter', system-ui, sans-serif;
   color: var(--text-2);
   text-align: center;
 }
@@ -215,8 +215,8 @@
   z-index: 50;
   padding: 10px 18px;
   border-radius: 20px;
-  background: var(--surface-press);
-  font: 500 13px/18px 'Satoshi', system-ui, sans-serif;
+  background: var(--popover);
+  font: 500 13px/18px 'Inter', system-ui, sans-serif;
   color: var(--text);
   transform: translateX(-50%);
   animation: toast-in 0.16s cubic-bezier(0.2, 0.7, 0.2, 1);

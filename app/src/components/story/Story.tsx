@@ -13,7 +13,7 @@ type Slide = { tone: string; title: string; text: string; scene: () => JSX.Eleme
 const STORIES = {
   family: [
     {
-      tone: 'green',
+      tone: 'slate',
       title: 'Share your wallet',
       text: 'Let family take money when they need it.',
       scene: () => (
@@ -66,7 +66,7 @@ const STORIES = {
       scene: () => <Coin face="usdc" />,
     },
     {
-      tone: 'green',
+      tone: 'slate',
       title: 'Spend naira',
       text: 'Send it to a Nigerian bank when you need it.',
       scene: () => <Coin face="naira" />,

@@ -34,19 +34,21 @@ const amount = (tx: Tx) =>
 /** Someone's face, or what kind of payment it was. */
 function Mark(props: { tx: Tx; size: number }) {
   return (
-    <Show
-      when={props.tx.who}
-      fallback={
-        <span
-          class={`tx__icon tx__icon--${props.tx.sign === '+' ? 'in' : 'out'}`}
-          style={{ width: `${props.size}px`, height: `${props.size}px` }}
-        >
-          <PhIcon name={ICONS[props.tx.kind]} size={props.size / 2} />
-        </span>
-      }
-    >
-      {(who) => <Avatar name={who()} seed={who()} size={props.size} />}
-    </Show>
+    <span class="tx__mark">
+      <Show
+        when={props.tx.who}
+        fallback={
+          <span class="tx__icon" style={{ width: `${props.size}px`, height: `${props.size}px` }}>
+            <PhIcon name={ICONS[props.tx.kind]} size={props.size / 2} />
+          </span>
+        }
+      >
+        {(who) => <Avatar name={who()} seed={who()} size={props.size} />}
+      </Show>
+      <svg class="tx__way" viewBox="0 0 16 16" aria-hidden="true">
+        <path d={props.tx.sign === '+' ? 'M12 8H4.500M7.500 4.800 4.300 8l3.200 3.200' : 'M4 8h7.500M8.500 4.800 11.700 8l-3.200 3.200'} />
+      </svg>
+    </span>
   );
 }
 
@@ -81,9 +83,12 @@ export function TxRow(props: { tx: Tx }) {
             {when(props.tx.timeUnix)}
           </span>
         </span>
-        <span class={{ tx__amount: true, 'tx__amount--in': props.tx.sign === '+',
+        <span class={{
+            tx__amount: true,
+            'tx__amount--in': props.tx.sign === '+',
             'tx__amount--off': props.tx.state === 'failed',
-          }}>
+          }}
+        >
           {amount(props.tx)}
         </span>
       </button>

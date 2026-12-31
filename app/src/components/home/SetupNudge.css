@@ -34,7 +34,7 @@
 
 .nudge__text {
   min-width: 0;
-  font: 500 13px/18px 'Satoshi', system-ui, sans-serif;
+  font: 500 13px/18px 'Inter', system-ui, sans-serif;
   color: var(--text);
 }
 
@@ -45,8 +45,7 @@
 }
 
 .nudge--live {
-  background: rgb(26 192 151 / 10%);
-  box-shadow: inset 0 0 0 1px rgb(26 192 151 / 25%);
+  background: var(--surface);
 }
 
 .nudge__check {
@@ -58,7 +57,7 @@
   border-radius: 50%;
   background: var(--positive);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: #06231b;
 }
 
@@ -93,7 +92,7 @@
   border-radius: 999px;
   background: var(--accent);
   color: var(--on-accent);
-  font: 650 13px/18px 'Satoshi', system-ui, sans-serif;
+  font: 600 13px/18px 'Inter', system-ui, sans-serif;
   cursor: pointer;
 }
 .nudge__btn:disabled {

@@ -47,7 +47,7 @@
 }
 
 .tx__title {
-  font: 700 15px/20px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  font: 500 16px/21px 'Inter', 'Roboto', system-ui, sans-serif;
   color: var(--text);
   white-space: nowrap;
   overflow: hidden;
@@ -57,7 +57,7 @@
 /* OPay: the status line lives under the title, colored by state. */
 .tx__sub {
   color: var(--text-2);
-  font: 500 13px/18px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  font: 400 13px/18px 'Inter', 'Roboto', system-ui, sans-serif;
 }
 
 .tx__sub--done {
@@ -65,7 +65,7 @@
 }
 
 .tx__sub--pending {
-  color: #f5a623;
+  color: var(--warning);
 }
 
 .tx__sub--failed {
@@ -82,7 +82,7 @@
 
 .tx__amount {
   flex: none;
-  font: 700 16px/20px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  font: 500 16px/21px 'Inter', 'Roboto', system-ui, sans-serif;
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
@@ -98,7 +98,7 @@
 }
 
 .tx__time {
-  font: 500 11px/14px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  font: 500 11px/14px 'Inter', 'Roboto', system-ui, sans-serif;
   color: var(--text-3);
 }
 
@@ -154,13 +154,13 @@ span.tx__icon.tx--pulse {
 
 .tx-empty__text {
   margin: 12px 0 0;
-  font: 700 14px/20px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  font: 600 14px/20px 'Inter', 'Roboto', system-ui, sans-serif;
   color: var(--text);
 }
 
 .tx-empty__hint {
   margin: 2px 0 0;
-  font: 500 12px/18px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  font: 500 12px/18px 'Inter', 'Roboto', system-ui, sans-serif;
   color: var(--text-2);
 }
 
@@ -179,13 +179,13 @@ span.tx__icon.tx--pulse {
 
 .txd__chip {
   margin: 10px 0 0;
-  font: 500 12px/16px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  font: 500 12px/16px 'Inter', 'Roboto', system-ui, sans-serif;
   color: var(--text-2);
 }
 
 .txd__amount {
   margin: 4px 0 0;
-  font: 700 28px/34px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  font: 600 28px/34px 'Inter', 'Roboto', system-ui, sans-serif;
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
@@ -214,13 +214,13 @@ span.tx__icon.tx--pulse {
 }
 
 .txd__label {
-  font: 500 13px/18px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  font: 400 13px/18px 'Inter', 'Roboto', system-ui, sans-serif;
   color: var(--text-2);
   flex: none;
 }
 
 .txd__value {
-  font: 700 13px/18px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  font: 600 13px/18px 'Inter', 'Roboto', system-ui, sans-serif;
   color: var(--text);
   text-align: right;
   overflow-wrap: anywhere;
@@ -234,14 +234,14 @@ span.tx__icon.tx--pulse {
   border-radius: 999px;
   background: var(--accent);
   color: var(--on-accent);
-  font: 700 15px/20px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  font: 500 16px/21px 'Inter', 'Roboto', system-ui, sans-serif;
   cursor: pointer;
 }
 
 /* Date group headers on the full Activity screen (OPay grouping). */
 .tx-group {
   margin: 18px 16px 6px;
-  font: 700 12px/16px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  font: 600 12px/16px 'Inter', 'Roboto', system-ui, sans-serif;
   color: var(--text-2);
 }
 
@@ -258,4 +258,25 @@ span.tx__icon.tx--pulse {
   .tx-group-card {
     margin-inline: max(32px, calc((100% - 1040px) / 2));
   }
+}
+
+/* Which way the money went. */
+.tx__mark {
+  position: relative;
+  flex: none;
+}
+.tx__way {
+  position: absolute;
+  right: -4px;
+  bottom: -2px;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #1a1c22;
+  border-radius: 50%;
+  background: #fff;
+  fill: none;
+  stroke: #000;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }

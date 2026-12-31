@@ -2,36 +2,42 @@ import { createSignal, onCleanup, Show } from 'solid-js';
 import { displayName, me, refreshMe, signedIn } from '../../lib/me';
 import { kyc, refreshKyc } from '../../lib/kyc';
 import Avatar from '../Avatar';
+import { PhIcon } from './icons';
 import './HomeHeader.css';
 import { withBase } from '../../lib/base';
 import { usdcAmount } from '../../lib/balance';
 import { newMoney } from '../../lib/activity';
 import { balanceHidden } from '../../lib/privacy';
 
-// Action row on the theme header: generated avatar, greeting, qr + bell.
+// Action row on the theme header: your face, find someone to pay, qr + bell.
 // Revolut's scroll collapse: past the balance the bar turns to glass and
-// the greeting swaps for a mini balance, so the number never leaves.
+// the search swaps for a mini balance, so the number never leaves.
 
 export default function HomeHeader() {
   refreshMe();
   void refreshKyc();
 
   const [scrolled, setScrolled] = createSignal(false);
+  // Glass as soon as anything slides under the bar; the balance joins it later.
+  const [glass, setGlass] = createSignal(false);
 
   if (typeof window !== 'undefined') {
-    const onScroll = () => setScrolled(window.scrollY > 150);
+    const onScroll = () => {
+      setGlass(window.scrollY > 24);
+      setScrolled(window.scrollY > 110);
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
     onCleanup(() => window.removeEventListener('scroll', onScroll));
   }
 
   return (
-    <header class={['home__action', { 'home__action--scrolled': scrolled() }]}>
+    <header class={['home__action', { 'home__action--scrolled': glass() }]}>
       <a class="home__avatar" href={withBase('/me')} aria-label="Profile">
         <Show
           when={signedIn()}
           fallback={<img src={withBase('/logo-mark.svg')} width="32" height="32" alt="" />}
         >
-          <Avatar name={displayName()} seed={me()?.user_id} size={32} />
+          <Avatar name={displayName()} seed={me()?.user_id} size={44} />
         </Show>
         {/* OPay's tier medal on the avatar — shown once verified. */}
         <Show when={kyc()?.verified}>
@@ -43,12 +49,10 @@ export default function HomeHeader() {
         when={!scrolled()}
         fallback={<p class="home__hi home__hi--mini">{balanceHidden() ? '****' : usdcAmount().toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</p>}
       >
-        <Show
-          when={signedIn() !== undefined}
-          fallback={<span class="home__hi-skeleton shimmer" />}
-        >
-          <h1 class="home__hi">Hi{displayName() ? `, ${displayName()}` : ''}</h1>
-        </Show>
+        <a class="home__search" href={withBase('/send/tag')}>
+          <PhIcon name="search" size={18} />
+          Pay anyone
+        </a>
       </Show>
 
       <Show when={signedIn() === false}>

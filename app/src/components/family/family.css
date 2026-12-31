@@ -45,13 +45,13 @@
 .fam__name {
   overflow: hidden;
   color: var(--text);
-  font: 700 15px/20px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  font: 600 15px/20px 'Inter', 'Roboto', system-ui, sans-serif;
   text-overflow: ellipsis;
 }
 .fam__sub {
   margin: 0;
   color: var(--text-2);
-  font: 500 13px/18px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  font: 500 13px/18px 'Inter', 'Roboto', system-ui, sans-serif;
 }
 .fam__chev {
   color: var(--text-3);
@@ -63,7 +63,7 @@
   border-radius: 999px;
   background: rgb(255 145 0 / 14%);
   color: #ff9100;
-  font: 650 12px/16px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  font: 600 12px/16px 'Inter', 'Roboto', system-ui, sans-serif;
 }
 
 /* What is left: full at first, emptying as they take. */
@@ -78,7 +78,7 @@
   display: block;
   height: 100%;
   border-radius: 3px;
-  background: var(--positive);
+  background: var(--link);
   transition: width 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .fam__bar--off > span {
@@ -89,7 +89,7 @@
 .fam-take {
   padding: 14px;
   border-radius: 16px;
-  background: linear-gradient(135deg, #0c4a3b, #0a2a23);
+  background: var(--surface);
   box-shadow: var(--ring);
 }
 .fam-take + .fam-take {
@@ -104,7 +104,7 @@
   gap: 8px;
   margin: 0 0 10px;
   color: var(--text);
-  font: 600 13px/18px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  font: 600 13px/18px 'Inter', 'Roboto', system-ui, sans-serif;
 }
 .fam-take__main {
   display: flex;
@@ -116,7 +116,7 @@
 }
 .fam-take__amount {
   color: var(--text);
-  font: 800 30px/36px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  font: 700 30px/36px 'Inter', 'Roboto', system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 .fam-take__amount small {
@@ -130,7 +130,7 @@
   border-radius: 24px;
   background: var(--accent);
   color: var(--on-accent);
-  font: 700 15px/20px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  font: 600 15px/20px 'Inter', 'Roboto', system-ui, sans-serif;
   text-decoration: none;
 }
 .fam-take__btn--off {
@@ -145,7 +145,7 @@
   gap: 14px;
   padding: 16px 14px;
   border-radius: 16px;
-  background: linear-gradient(135deg, #0c4a3b, #0a2a23);
+  background: var(--surface);
   box-shadow: var(--ring);
   color: var(--text);
   text-decoration: none;
@@ -174,11 +174,11 @@
   height: 88px;
   margin: 0 auto 20px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #0c4a3b, #0a2a23);
+  background: var(--surface-3);
 }
 .fam__hero-title {
   margin: 0;
-  font: 800 24px/30px var(--ob-font);
+  font: 700 24px/30px var(--ob-font);
 }
 .fam__hero-text {
   margin: 8px auto 0;
@@ -224,12 +224,12 @@
 }
 .fam__caption {
   margin: 24px 0 10px;
-  font: 700 14px/20px var(--ob-font);
+  font: 600 14px/20px var(--ob-font);
 }
 .fam__foot {
   margin: 20px 8px 0;
   color: var(--text-2);
-  font: 450 13px/19px var(--ob-font);
+  font: 400 13px/19px var(--ob-font);
   text-align: center;
 }
 .fam__foot a {
@@ -239,7 +239,7 @@
   margin: 0;
   padding: 24px 16px;
   color: var(--text-2);
-  font: 450 14px/20px var(--ob-font);
+  font: 400 14px/20px var(--ob-font);
   text-align: center;
 }
 
@@ -280,7 +280,7 @@
 .fam__allow {
   margin: 14px 4px 0;
   color: var(--text-2);
-  font: 550 14px/20px var(--ob-font);
+  font: 500 14px/20px var(--ob-font);
   text-align: center;
 }
 .fam__allow--over {
@@ -314,7 +314,7 @@
   stroke-width: 12;
 }
 .fam__ring .fam__ring-on {
-  stroke: var(--positive);
+  stroke: var(--link);
   stroke-linecap: round;
   transition: stroke-dasharray 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
@@ -331,7 +331,7 @@
   gap: 4px;
 }
 .fam__ring-amount {
-  font: 800 32px/38px var(--ob-font);
+  font: 700 32px/38px var(--ob-font);
   font-variant-numeric: tabular-nums;
 }
 .fam__rename {
@@ -376,7 +376,7 @@
   background: var(--surface-2);
   box-shadow: var(--ring);
   color: var(--text);
-  font: 650 15px/20px var(--ob-font);
+  font: 600 15px/20px var(--ob-font);
   cursor: pointer;
 }
 .fam__controls button:disabled {
@@ -391,7 +391,7 @@
   border: 0;
   background: none;
   color: var(--negative);
-  font: 650 15px/20px var(--ob-font);
+  font: 600 15px/20px var(--ob-font);
   cursor: pointer;
 }
 
@@ -424,7 +424,7 @@
   padding: 0 16px;
   border: 0;
   background: none;
-  color: var(--positive);
-  font: 700 15px/20px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  color: var(--text);
+  font: 600 15px/20px 'Inter', 'Roboto', system-ui, sans-serif;
   cursor: pointer;
 }

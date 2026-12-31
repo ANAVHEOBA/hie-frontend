@@ -13,7 +13,7 @@
   display: flex;
   justify-content: center;
   overflow-y: auto;
-  font-family: 'Satoshi', system-ui, sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
 }
 .gate__inner {
   width: 100%;
@@ -37,12 +37,12 @@
   background: transparent;
   padding: 10px 0;
   color: #000;
-  font: 500 16px/24px 'Satoshi', system-ui, sans-serif;
+  font: 500 16px/24px 'Inter', system-ui, sans-serif;
   cursor: pointer;
 }
 .gate__brand {
   margin: calc(80 * var(--u)) 0 0;
-  font: 700 22px/28px 'Satoshi', system-ui, sans-serif;
+  font: 600 22px/28px 'Inter', system-ui, sans-serif;
   text-align: center;
 }
 .gate__avatar {
@@ -59,12 +59,12 @@
 }
 .gate .pinpad__title {
   margin-top: calc(17 * var(--u));
-  font: 700 28px/36px 'Satoshi', system-ui, sans-serif;
+  font: 600 28px/36px 'Inter', system-ui, sans-serif;
   color: #000;
 }
 .gate .pinpad__caption {
   margin: 5px auto 0;
-  font: 400 14px/20px 'Satoshi', system-ui, sans-serif;
+  font: 400 14px/20px 'Inter', system-ui, sans-serif;
   color: #555;
 }
 .gate .pinpad__dots {
@@ -86,7 +86,7 @@
   height: 0;
   margin: 0;
   overflow: visible;
-  font: 500 13px/18px 'Satoshi', system-ui, sans-serif;
+  font: 500 13px/18px 'Inter', system-ui, sans-serif;
   transform: translateY(calc(12 * var(--u)));
 }
 .gate .pinpad__error {
@@ -106,7 +106,7 @@
   padding: 0;
   background: transparent;
   color: #000;
-  font: 500 20px/25px 'Satoshi', system-ui, sans-serif;
+  font: 500 20px/25px 'Inter', system-ui, sans-serif;
   touch-action: manipulation;
 }
 .gate .pinpad__key:active {
@@ -121,26 +121,26 @@
   border: 0;
   background: transparent;
   color: #000;
-  font: 500 16px/24px 'Satoshi', system-ui, sans-serif;
+  font: 500 16px/24px 'Inter', system-ui, sans-serif;
   cursor: pointer;
 }
 
 .gate__title {
   margin: calc(180 * var(--u)) 0 0;
-  font: 700 28px/36px 'Satoshi', system-ui, sans-serif;
+  font: 600 28px/36px 'Inter', system-ui, sans-serif;
   text-align: center;
 }
 .gate__caption {
   margin: 5px auto 0;
   max-width: 300px;
-  font: 400 14px/20px 'Satoshi', system-ui, sans-serif;
+  font: 400 14px/20px 'Inter', system-ui, sans-serif;
   color: #555;
   text-align: center;
 }
 .gate__error {
   min-height: 18px;
   margin: 16px 0 0;
-  font: 500 13px/18px 'Satoshi', system-ui, sans-serif;
+  font: 500 13px/18px 'Inter', system-ui, sans-serif;
   color: #d92d3a;
   text-align: center;
 }
@@ -151,7 +151,7 @@
   border-radius: 25px;
   background: #000;
   color: #fff;
-  font: 700 16px/22px 'Satoshi', system-ui, sans-serif;
+  font: 600 16px/22px 'Inter', system-ui, sans-serif;
   cursor: pointer;
 }
 .gate__cta:disabled {
@@ -162,6 +162,6 @@
   border: 0;
   background: transparent;
   color: #555;
-  font: 500 14px/20px 'Satoshi', system-ui, sans-serif;
+  font: 500 14px/20px 'Inter', system-ui, sans-serif;
   cursor: pointer;
 }

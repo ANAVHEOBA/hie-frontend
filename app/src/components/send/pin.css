@@ -7,12 +7,12 @@
 }
 .pinpad__title {
   margin: 0;
-  font: 650 18px/24px 'Satoshi', system-ui, sans-serif;
+  font: 600 18px/24px 'Inter', system-ui, sans-serif;
   color: var(--text);
 }
 .pinpad__caption {
   margin: 6px 0 0;
-  font: 450 13px/18px 'Satoshi', system-ui, sans-serif;
+  font: 400 13px/18px 'Inter', system-ui, sans-serif;
   color: var(--text-2);
 }
 .pinpad__dots {
@@ -35,12 +35,12 @@
 }
 .pinpad__error {
   margin: 10px 0 0;
-  font: 550 13px/18px 'Satoshi', system-ui, sans-serif;
+  font: 500 13px/18px 'Inter', system-ui, sans-serif;
   color: var(--negative);
 }
 .pinpad__busy {
   margin: 10px 0 0;
-  font: 550 13px/18px 'Satoshi', system-ui, sans-serif;
+  font: 500 13px/18px 'Inter', system-ui, sans-serif;
   color: var(--text-2);
 }
 .pinpad__keys {
@@ -55,7 +55,7 @@
   border-radius: 14px;
   background: var(--surface-2);
   color: var(--text);
-  font: 650 22px/28px 'Satoshi', system-ui, sans-serif;
+  font: 600 22px/28px 'Inter', system-ui, sans-serif;
   cursor: pointer;
 }
 .pinpad__key:active {

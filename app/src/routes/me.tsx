@@ -93,12 +93,16 @@ export default function Me() {
         <Show when={tag()}>
           <div class="me__quick">
             <button type="button" onClick={() => setCodeOpen(true)}>
-              <PhIcon name="squares-four" size={22} />
-              My code
+              <i><PhIcon name="squares-four" size={22} /></i>
+              <span>My code</span>
             </button>
             <button type="button" onClick={() => void share()}>
-              <PhIcon name="paper-plane-tilt" size={22} />
-              Share pay link
+              <i><PhIcon name="paper-plane-tilt" size={22} /></i>
+              <span>Share pay link</span>
+            </button>
+            <button type="button" onClick={() => setPinOpen(true)}>
+              <i><PhIcon name="shield" size={22} /></i>
+              <span>Change PIN</span>
             </button>
           </div>
         </Show>
@@ -142,12 +146,6 @@ export default function Me() {
               {hasLocalPasskey() ? 'On' : 'Not here'}
             </span>
           </Row>
-          <Row
-            icon="pencil-simple"
-            title="Change PIN"
-            sub="The 6 digits that open Hie"
-            onClick={() => setPinOpen(true)}
-          />
         </div>
 
         <Show when={wallet()}>

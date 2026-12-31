@@ -4,7 +4,7 @@ import FindPerson from '../../components/send/FindPerson';
 import TransferPage from '../../components/send/TransferPage';
 import { findPerson, readTag, type Person } from '../../lib/transfers';
 
-// Transfer To Hie Tag — OPay's "Transfer To OPay Account", screen for screen
+// Send to Hie tag — OPay's "Transfer To OPay Account", screen for screen
 // (opayflowusername/IMG_1181-1185), on Hie's tokens. This is the first half,
 // finding the person (FindPerson); TransferPage does the rest:
 //
@@ -40,7 +40,7 @@ export default function TransferToTag() {
 
   return (
     <TransferPage
-      title="Transfer To Hie Tag"
+      title="Send to Hie tag"
       payee={payee()}
       onChange={() => {
         setScan(false);

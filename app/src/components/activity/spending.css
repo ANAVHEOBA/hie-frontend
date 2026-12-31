@@ -2,7 +2,7 @@
   margin-top: 16px;
   padding: 20px;
   border-radius: 24px;
-  background: linear-gradient(150deg, #0f3b30, #0a1a16 70%);
+  background: var(--surface);
   box-shadow: var(--ring);
 }
 .spend__totals {
@@ -14,7 +14,7 @@
   align-items: center;
   gap: 6px;
   margin: 0;
-  font: 500 13px/18px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  font: 500 13px/18px 'Inter', 'Roboto', system-ui, sans-serif;
   color: rgb(255 255 255 / 72%);
 }
 .spend__label::before {
@@ -29,13 +29,13 @@
 }
 .spend__amount {
   margin: 4px 0 0;
-  font: 900 28px/34px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  font: 700 28px/34px 'Inter', 'Roboto', system-ui, sans-serif;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   color: #fff;
 }
 .spend__amount--in {
-  color: #3fe0b7;
+  color: var(--positive);
 }
 .spend__days {
   display: grid;
@@ -43,13 +43,13 @@
   margin-top: 20px;
 }
 .spend__day {
-  font: 500 12px/16px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  font: 500 12px/16px 'Inter', 'Roboto', system-ui, sans-serif;
   color: rgb(255 255 255 / 55%);
   text-align: center;
 }
 .spend__day--today {
   color: #fff;
-  font-weight: 700;
+  font-weight: 600;
 }
 .spend__bars {
   display: flex;
@@ -102,7 +102,7 @@
   border-radius: 18px;
   background: var(--surface-2);
   color: var(--text-2);
-  font: 700 13px/18px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  font: 600 13px/18px 'Inter', 'Roboto', system-ui, sans-serif;
   cursor: pointer;
   transition: background-color 0.15s, color 0.15s, transform 0.18s cubic-bezier(0.3, 1.7, 0.5, 1);
 }

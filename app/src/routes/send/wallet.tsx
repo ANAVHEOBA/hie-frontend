@@ -137,7 +137,7 @@ export default function SendToWallet() {
 
   return (
     <TransferPage
-      title="Send To Crypto Wallet"
+      title="Send to crypto wallet"
       payee={payee()}
       onChange={() => setPayee(undefined)}
       onApproved={(to) => {

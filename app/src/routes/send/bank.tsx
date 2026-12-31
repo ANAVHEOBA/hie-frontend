@@ -314,14 +314,14 @@ export default function TransferToBank() {
 
   return (
     <main class="ob">
-      <Title>Transfer to Bank · Hie</Title>
+      <Title>Send to bank · Hie</Title>
       <div class="ob__inner">
         <header class="ob__bar">
           <button class="ob__back" type="button" onClick={() => back()} aria-label="Back">
             ‹
           </button>
           <h1 class="ob__bar-title">
-            {step() === 'selectBank' ? 'Select Bank' : 'Transfer To Bank Account'}
+            {step() === 'selectBank' ? 'Select Bank' : 'Send to bank'}
           </h1>
           <Show when={step() === 'home'}>
             <a class="ob__history" href={withBase('/activity')}>

@@ -29,7 +29,7 @@
   border: 0;
   background: none;
   color: var(--text);
-  font: 800 24px/30px var(--ob-font);
+  font: 700 24px/30px var(--ob-font);
   text-align: center;
   outline: none;
 }
@@ -37,13 +37,13 @@
   margin: 12px 0 0;
   padding: 18px 16px;
   border-radius: 16px;
-  background: linear-gradient(135deg, #0c4a3b, #0a2a23);
+  background: var(--surface);
   text-align: center;
 }
 .spl__each-amount {
   margin: 2px 0 0;
   color: #fff;
-  font: 800 32px/38px var(--ob-font);
+  font: 700 32px/38px var(--ob-font);
   font-variant-numeric: tabular-nums;
 }
 .spl__each .fam__sub {
@@ -58,7 +58,7 @@
   border-radius: 999px;
   background: var(--surface-3);
   color: var(--text-2);
-  font: 650 12px/16px var(--ob-font);
+  font: 600 12px/16px var(--ob-font);
 }
 .spl__state--active,
 .spl__state--processing,
@@ -100,16 +100,16 @@
 .spl-join__who {
   margin: 16px 0 0;
   color: var(--text-2);
-  font: 550 16px/22px var(--ob-font);
+  font: 500 16px/22px var(--ob-font);
 }
 .spl-join__note {
   margin: 4px 0 0;
-  font: 700 18px/24px var(--ob-font);
+  font: 600 18px/24px var(--ob-font);
   overflow-wrap: anywhere;
 }
 .spl-join__amount {
   margin: 20px 0 0;
-  font: 800 64px/70px var(--ob-font);
+  font: 700 64px/70px var(--ob-font);
   font-variant-numeric: tabular-nums;
 }
 .spl-join__places {

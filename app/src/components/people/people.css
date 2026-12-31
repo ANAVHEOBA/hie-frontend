@@ -3,7 +3,7 @@
 }
 .people__title {
   margin: 0 16px 12px;
-  font: 700 16px/22px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  font: 600 18px/24px 'Inter', 'Roboto', system-ui, sans-serif;
   color: var(--text);
 }
 .people__row {
@@ -43,7 +43,7 @@
 .people__name {
   max-width: 68px;
   overflow: hidden;
-  font: 500 12px/16px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  font: 500 12px/16px 'Inter', 'Roboto', system-ui, sans-serif;
   color: var(--text-2);
   text-overflow: ellipsis;
   white-space: nowrap;

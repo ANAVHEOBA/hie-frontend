@@ -13,13 +13,7 @@ export default function ActivitySection() {
   const latest = () => activity()?.slice(0, 3);
 
   return (
-    <section class="activity" aria-label="Recent activity">
-      <div class="activity__head">
-        <h2 class="activity__title">Transactions</h2>
-        <a class="activity__all" href={withBase('/activity')}>
-          See all
-        </a>
-      </div>
+    <section class="activity" aria-label="Transactions">
       <div class="activity__card">
         <Show
           when={latest()}
@@ -36,6 +30,9 @@ export default function ActivitySection() {
               fallback={<TxEmpty hint="Add money and it will show up here." />}
             >
               <For each={txs()}>{(tx) => <TxRow tx={tx} />}</For>
+              <a class="activity__all" href={withBase('/activity')}>
+                See all
+              </a>
             </Show>
           )}
         </Show>

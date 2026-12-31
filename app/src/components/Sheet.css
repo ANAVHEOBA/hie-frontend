@@ -23,8 +23,8 @@
 .sheet__panel {
   width: 100%;
   padding: 8px 8px calc(16px + env(safe-area-inset-bottom, 0));
-  border-radius: 20px 20px 0 0;
-  background: var(--surface-3);
+  border-radius: 28px 28px 0 0;
+  background: var(--popover);
   animation: sheet-up 0.42s cubic-bezier(0.16, 1, 0.3, 1);
   /* Dragging the sheet is ours; don't let the browser scroll instead. */
   touch-action: none;

@@ -43,3 +43,15 @@
   --rev-shimmer: rgb(25 28 31 / 6%);   /* dark: rgb(255 255 255 / 20%) */
   --rev-on-shimmer: rgb(255 255 255 / 50%);
 }
+
+/* Their glass set ("Transparent/*", dark), which Hie's own tokens in
+   src/App.css follow: white laid over a slate page. */
+:root {
+  --rev-glass-widget: rgb(255 255 255 / 7%);
+  --rev-glass-control: rgb(255 255 255 / 10%);
+  --rev-glass-segment-active: rgb(255 255 255 / 20%);
+  --rev-glass-divider: rgb(255 255 255 / 14%);
+  --rev-glass-text-2: rgb(255 255 255 / 70%);
+  --rev-glass-text-3: rgb(255 255 255 / 38%);
+  --rev-glass-link: #6fa0ff;
+}

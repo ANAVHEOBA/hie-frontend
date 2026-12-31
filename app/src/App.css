@@ -71,26 +71,32 @@
   box-sizing: border-box;
 }
 
-/* Hie dark ladder — Revolut's extracted surface system (see
-   design/revolut-tokens.css): black page, ash surfaces that lighten as
-   they stack, white text ramp, dark-tuned status inks. Monochrome
-   accent: white on black. */
+/* Hie's glass, on the values Revolut's own dark theme uses (their
+   "Transparent" colour set; see design/revolut-tokens.css): a slate page,
+   cards that are a little white laid over it, white text at three
+   strengths. Green only says money came in or something worked. Anything
+   that floats over other content sits on --popover, which is solid. */
 :root {
   color-scheme: dark;
-  --bg: #000;
-  --surface: #161618; /* widgetBackground */
-  --surface-2: #1c1c1e; /* grouped/search */
-  --surface-3: #242426; /* elevated widget / popover */
-  --surface-press: #2c2c2e;
-  --text: #f4f4f4;
-  --text-2: #8f8f92;
-  --text-3: rgb(255 255 255 / 40%);
-  --divider: rgb(255 255 255 / 8%);
-  --ring: inset 0 0 0 1px rgb(255 255 255 / 8%);
+  --bg: #04080f;
+  --page: #191c25;
+  --popover: #262a33;
+  --surface: rgb(255 255 255 / 7%);
+  --surface-2: rgb(255 255 255 / 7%);
+  --surface-3: rgb(255 255 255 / 10%);
+  --surface-press: rgb(255 255 255 / 14%);
+  --glass: rgb(255 255 255 / 16%);
+  --text: #fff;
+  --text-2: rgb(255 255 255 / 70%);
+  --text-3: rgb(255 255 255 / 38%);
+  --divider: rgb(255 255 255 / 10%);
+  --ring: inset 0 0 0 0 transparent;
   --positive: #1ac097;
   --negative: #ff5363;
+  --warning: #ff9f0a;
+  --link: #6fa0ff;
   --accent: #fff;
-  --on-accent: #090909;
+  --on-accent: #000;
 }
 
 body {

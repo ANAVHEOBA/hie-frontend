@@ -12,17 +12,6 @@ import { balanceHidden, hideBalance } from '../../lib/privacy';
 // number. The number is a door: tapping it opens what is behind it. It also counts up into place (their AnimatedBalanceKit move).
 // The amount is the smart wallet's live USDC (≈ USD), from /wallet/balance.
 
-const Chevron = (props: { size?: number }) => (
-  <svg
-    width={props.size ?? 16}
-    height={props.size ?? 16}
-    viewBox="0 0 24 24"
-    aria-hidden="true"
-  >
-    <path fill="currentColor" d="M10,6L8.59,7.41 13.17,12l-4.58,4.59L10,18l6,-6z" />
-  </svg>
-);
-
 const money = (n: number) =>
   n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 
@@ -82,17 +71,19 @@ export default function BalanceCard() {
           onClick={() => setSheetOpen(true)}
         >
           {balanceHidden() ? '****' : money(shown())}
-          <Show when={!balanceHidden()}>
-            <Chevron />
-          </Show>
         </button>
         <p class="balance__naira">{balanceHidden() ? '' : inNaira(usdcAmount())}</p>
+        <div class="balance__pills">
+          <button class="balance__pill" type="button" onClick={() => setSheetOpen(true)}>
+            Accounts
+          </button>
         {/* Money in Earn has left the number above; show where it went. */}
         <Show when={hasSavings()}>
-          <a class="balance__earn" href={withBase(EARN_PAGE)}>
-            + {balanceHidden() ? '****' : usd(savedNow())} in Earn ›
+          <a class="balance__pill balance__earn" href={withBase(EARN_PAGE)}>
+            + {balanceHidden() ? '****' : usd(savedNow())} in Earn
           </a>
         </Show>
+        </div>
       </div>
 
       {/* Where the money behind the number is. */}

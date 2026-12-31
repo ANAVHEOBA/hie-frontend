@@ -1,15 +1,9 @@
-/* What every page shares: the light behind it, the back button, section
+/* What every page shares: the back button, section
    titles and how a button looks before it can be pressed. Doubled class
-   names, because each page's own styles load after this file. */
+   names, because each page's own styles load after this file.
 
-.app-shell .ob,
-.app-shell .send,
-.app-shell .stub,
-.app-shell .deposit {
-  background:
-    radial-gradient(130% 360px at 50% -90px, rgb(18 96 74 / 62%), transparent) no-repeat,
-    var(--bg);
-}
+   The page behind the glass is Revolut's: slate, lighter at the top on
+   the main pages. */
 
 .app-shell .ob__back,
 .app-shell .send__back,
@@ -21,7 +15,8 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: rgb(255 255 255 / 9%);
+  background: var(--surface-3);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%);
   font-size: 0;
   line-height: 0;
   transition: transform 0.18s cubic-bezier(0.3, 1.7, 0.5, 1);
@@ -32,14 +27,10 @@
 .app-shell .deposit__back::before {
   content: '';
   position: absolute;
-  top: calc(50% - 6px);
-  left: calc(50% - 4px);
-  width: 12px;
-  height: 12px;
-  border: solid currentColor;
-  border-width: 0 0 2.5px 2.5px;
-  border-radius: 1px;
-  rotate: 45deg;
+  inset: 0;
+  background: currentColor;
+  -webkit-mask: var(--arrow) center / 22px no-repeat;
+  mask: var(--arrow) center / 22px no-repeat;
 }
 .app-shell .ob__back:active,
 .app-shell .send__back:active,
@@ -48,7 +39,6 @@
   transform: scale(0.88);
 }
 
-.app-shell .activity__title,
 .app-shell .fam__caption {
   font-size: 16px;
   line-height: 22px;
@@ -70,7 +60,7 @@
 }
 .app-shell .ob__amount-input,
 .app-shell .ob__amount-input::placeholder {
-  font-weight: 900;
+  font-weight: 700;
   font-size: 48px;
   line-height: 56px;
   letter-spacing: -0.03em;
@@ -116,4 +106,50 @@
   .send > *:nth-child(n + 5) {
     animation-delay: 0.15s;
   }
+}
+
+/* ---- the page behind the glass ---- */
+:root {
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5.500M11 6l-6 6 6 6'/%3E%3C/svg%3E");
+}
+.app-shell .ob,
+.app-shell .send,
+.app-shell .deposit {
+  background: var(--page);
+}
+.app-shell .stub,
+.app-shell .ob:has(.earn__title),
+.app-shell .rc,
+.app-shell .ob:has(.fam__ring-card) {
+  background: linear-gradient(#4c515c, #39404c 120px, #272c37 260px, #1b1f29 420px, var(--page) 520px) no-repeat var(--page);
+}
+.app-shell .rc {
+  max-width: none;
+  padding-inline: max(16px, calc((100% - 480px) / 2));
+}
+
+/* ---- back on its own line, then a big title ---- */
+.app-shell .ob__bar,
+.app-shell .send__head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  height: auto;
+  margin-bottom: 20px;
+  row-gap: 18px;
+}
+.app-shell .send__back {
+  position: relative;
+}
+.app-shell .ob__bar-title,
+.app-shell .send__title {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  font: 700 30px/36px 'Inter', system-ui, sans-serif;
+  letter-spacing: -0.025em;
+  text-align: left;
+}
+.app-shell .ob__history {
+  color: var(--link);
+  font-size: 15px;
 }

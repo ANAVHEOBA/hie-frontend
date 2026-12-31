@@ -4,7 +4,7 @@
      neutralSubtext/placeholder #9E9E9D (neutral400) · neutralBg #010100
      dividers neutral800 #272726 · buttonCard neutral800 · error500 #E41C11
      success600 #5D9126 · warningDarkSurface #7A3400
-   GT Walsheim / Darker Grotesque are licensed; Satoshi stands in. */
+   GT Walsheim / Darker Grotesque are licensed; Inter stands in. */
 
 .bt {
   --sp-primary: #3c91e6;
@@ -30,13 +30,13 @@
 
 .bt__title {
   margin: 0;
-  font: 700 20px/26px 'Satoshi', system-ui, sans-serif;
+  font: 600 20px/26px 'Inter', system-ui, sans-serif;
   color: var(--sp-header);
 }
 
 .bt__sub {
   margin: 0;
-  font: 500 13px/18px 'Satoshi', system-ui, sans-serif;
+  font: 500 13px/18px 'Inter', system-ui, sans-serif;
   color: var(--sp-subtext);
   font-variant-numeric: tabular-nums;
 }
@@ -52,7 +52,7 @@
 }
 
 .bt__naira {
-  font: 700 28px/1 'Satoshi', system-ui, sans-serif;
+  font: 600 28px/1 'Inter', system-ui, sans-serif;
   color: var(--sp-subtext);
 }
 
@@ -60,7 +60,7 @@
   width: 60%;
   border: 0;
   background: none;
-  font: 700 44px/1.1 'Satoshi', system-ui, sans-serif;
+  font: 600 44px/1.1 'Inter', system-ui, sans-serif;
   color: var(--sp-header);
   font-variant-numeric: tabular-nums;
   caret-color: var(--sp-primary);
@@ -77,7 +77,7 @@
 .bt__quote {
   margin: 0;
   text-align: center;
-  font: 500 13px/18px 'Satoshi', system-ui, sans-serif;
+  font: 500 13px/18px 'Inter', system-ui, sans-serif;
   color: var(--sp-subtext);
   font-variant-numeric: tabular-nums;
 }
@@ -101,14 +101,14 @@
   height: 96px;
   border-radius: 50%;
   background: rgb(60 145 230 / 12%);
-  font: 700 44px/1 Georgia, serif;
+  font: 600 44px/1 Georgia, serif;
   font-style: italic;
   color: var(--sp-primary);
 }
 
 .bt__desc {
   margin: 0;
-  font: 500 14px/20px 'Satoshi', system-ui, sans-serif;
+  font: 500 14px/20px 'Inter', system-ui, sans-serif;
   color: var(--sp-subtext);
 }
 
@@ -116,7 +116,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font: 500 13px/18px 'Satoshi', system-ui, sans-serif;
+  font: 500 13px/18px 'Inter', system-ui, sans-serif;
   color: var(--sp-header);
   cursor: pointer;
 }
@@ -161,14 +161,14 @@ button.bt__row {
 
 .bt__label {
   /* Spenda: Typography title/sm/bold. */
-  font: 700 13px/18px 'Satoshi', system-ui, sans-serif;
+  font: 600 13px/18px 'Inter', system-ui, sans-serif;
   color: var(--sp-subtext);
 }
 
 .bt__value {
   /* Spenda: Typography title/md/bold, right-aligned. */
   margin-left: auto;
-  font: 700 15px/20px 'Satoshi', system-ui, sans-serif;
+  font: 600 15px/20px 'Inter', system-ui, sans-serif;
   color: var(--sp-header);
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -190,7 +190,7 @@ button.bt__row {
   padding: 10px 12px;
   border-radius: 12px;
   background: rgb(122 52 0 / 45%); /* warningDarkSurface */
-  font: 500 12px/16px 'Satoshi', system-ui, sans-serif;
+  font: 500 12px/16px 'Inter', system-ui, sans-serif;
   color: #ffd1b0; /* warning100 */
 }
 
@@ -201,7 +201,7 @@ button.bt__row {
   border: 0;
   border-radius: 999px;
   background: var(--sp-primary);
-  font: 700 15px/20px 'Satoshi', system-ui, sans-serif;
+  font: 600 15px/20px 'Inter', system-ui, sans-serif;
   color: #fefefe;
   cursor: pointer;
 }
@@ -215,7 +215,7 @@ button.bt__row {
   padding: 6px;
   border: 0;
   background: none;
-  font: 500 13px/18px 'Satoshi', system-ui, sans-serif;
+  font: 500 13px/18px 'Inter', system-ui, sans-serif;
   color: var(--sp-subtext);
   cursor: pointer;
 }
@@ -254,13 +254,13 @@ button.bt__row {
   border-radius: 50%;
   background: var(--sp-success);
   font-size: 26px;
-  font-weight: 700;
+  font-weight: 600;
   color: #fefefe;
 }
 
 .bt__error {
   margin: 0;
-  font: 500 13px/18px 'Satoshi', system-ui, sans-serif;
+  font: 500 13px/18px 'Inter', system-ui, sans-serif;
   color: var(--sp-error);
 }
 
@@ -275,7 +275,7 @@ button.bt__row {
   padding: 6px 14px;
   border-radius: 999px;
   background: #272726;
-  font: 600 12px/16px 'Satoshi', system-ui, sans-serif;
+  font: 600 12px/16px 'Inter', system-ui, sans-serif;
   color: #fefefe;
   white-space: nowrap;
 }

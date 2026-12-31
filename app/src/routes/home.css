@@ -15,25 +15,36 @@
   background: var(--bg);
 }
 
-/* Theme header art — Revolut's People theme pattern: a human portrait
-   caged in the header zone under a scrim, dissolving into the black
-   page before body content. The photo itself is shot on black, so the
-   blend is seamless. */
+@media (max-width: 899px) {
+  /* Money first, then who shares it, then who to pay again. */
+  .home {
+    display: flex;
+    flex-direction: column;
+  }
+  .home .fam-card {
+    order: 2;
+  }
+  .home .people {
+    order: 3;
+  }
+}
+
+/* The slate light at the top, fading to the page (measured off Revolut's
+   home screen). */
 .home::before {
   content: '';
   position: absolute;
   z-index: -1;
   inset: 0 0 auto 0;
-  height: 310px;
+  height: 560px;
   pointer-events: none;
   background:
-    linear-gradient(to bottom, rgb(0 0 0 / 15%), rgb(0 0 0 / 50%) 48%, #000 88%),
-    url('/themes/noir.jpg') center 24% / cover no-repeat;
+    linear-gradient(#606877, #555d6c 16%, #495160 30%, #3a4251 43%, #1e2330 63%, #121722 73%, #0c0f18 83%, var(--bg));
 }
 
 @media (min-width: 900px) {
   .home::before {
-    height: 380px;
+    height: 480px;
   }
 }
 

@@ -1,15 +1,16 @@
 /* Balance hero — Revolut placement: no box, a label and a headline
-   number straight on the theme header. Satoshi for money. */
+   number straight on the theme header. Inter for money. */
 
 .balance {
-  margin: 24px 16px 0;
+  margin: 34px 16px 0;
 }
 
 .balance__card {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: 4px;
+  text-align: center;
   color: var(--text);
 }
 
@@ -22,7 +23,7 @@
   padding: 0;
   border: 0;
   background: none;
-  font: 500 13px/20px 'Satoshi', system-ui, sans-serif;
+  font: 500 15px/20px 'Inter', system-ui, sans-serif;
   color: rgb(255 255 255 / 72%);
   cursor: pointer;
 }
@@ -52,12 +53,11 @@
   padding: 0;
   border: 0;
   background: none;
-  font: 700 44px/1.1 'Satoshi', system-ui, sans-serif;
-  letter-spacing: -0.5px;
+  font: 600 50px/1.15 'Inter', system-ui, sans-serif;
+  letter-spacing: -0.03em;
   color: var(--text);
   cursor: pointer;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 2px 16px rgb(0 0 0 / 45%);
 }
 
 /* Entrance: the number rises into place. */
@@ -82,13 +82,13 @@
 
 .balance-sheet__title {
   margin: 0;
-  font: 700 16px/22px 'Satoshi', system-ui, sans-serif;
+  font: 600 16px/22px 'Inter', system-ui, sans-serif;
   color: var(--text);
 }
 
 .balance-sheet__total {
   margin: 0;
-  font: 700 16px/22px 'Satoshi', system-ui, sans-serif;
+  font: 600 16px/22px 'Inter', system-ui, sans-serif;
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
@@ -115,7 +115,7 @@
 
 .balance-sheet__amount {
   margin-left: auto;
-  font: 700 14px/18px 'Satoshi', system-ui, sans-serif;
+  font: 600 14px/18px 'Inter', system-ui, sans-serif;
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
@@ -123,7 +123,7 @@
 .balance-sheet__all {
   display: block;
   padding: 12px;
-  font: 500 13px/18px 'Satoshi', system-ui, sans-serif;
+  font: 500 13px/18px 'Inter', system-ui, sans-serif;
   color: var(--text-2);
   text-align: center;
   text-decoration: none;
@@ -144,21 +144,28 @@
   }
 }
 
-.balance__earn {
-  display: inline-block;
-  margin-top: 8px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: rgb(26 192 151 / 16%);
-  color: var(--positive);
-  font: 650 13px/18px 'Satoshi', 'Roboto', system-ui, sans-serif;
-  text-decoration: none;
-}
 
 .balance__naira {
   min-height: 20px;
   margin: 2px 0 0;
   color: rgb(255 255 255 / 72%);
-  font: 500 15px/20px 'Satoshi', system-ui, sans-serif;
+  font: 500 15px/20px 'Inter', system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
+}
+
+.balance__pills {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.balance__pill {
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--glass);
+  color: #fff;
+  font: 500 14px/36px 'Inter', system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
 }
