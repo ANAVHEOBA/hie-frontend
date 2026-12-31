@@ -4,7 +4,7 @@
 
 Mum can take up to $50 a week with her own passkey, and the wallet itself refuses the 51st dollar. No seed phrase and no shared password.
 
-**[Open the app: usehie.xyz](https://usehie.xyz)** · [Watch the 41-second video](docs/hie-launch.mp4) · [Backend code](https://github.com/ANAVHEOBA/HieBackend)
+**[Open the app: usehie.xyz](https://usehie.xyz)** · **[Watch the demo (1:33)](https://youtu.be/W5U40W7bHBE)** · [Launch video (0:41)](docs/hie-launch.mp4) · [Backend code](https://github.com/ANAVHEOBA/HieBackend)
 
 ![A family member tries to take $51 from a $50 limit and the wallet refuses. Then $50 goes through.](docs/the-51st-dollar.gif)
 
