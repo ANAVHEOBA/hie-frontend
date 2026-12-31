@@ -1,0 +1,1 @@
+import{R as e}from"./dist-qG--Evot.js";import{t}from"./MoveMoney-Db7jz4DS.js";function n(){return e(t,{kind:`deposit`})}export{n as default};
