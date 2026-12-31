@@ -4,7 +4,11 @@
 
 Mum can take up to $50 a week with her own passkey, and the wallet itself refuses the 51st dollar. No seed phrase and no shared password.
 
-**[Open the app](https://hie-frontend-alpha.vercel.app)** · [Backend code](https://github.com/ANAVHEOBA/HieBackend)
+**[Open the app: usehie.xyz](https://usehie.xyz)** · [Watch the 41-second video](docs/hie-launch.mp4) · [Backend code](https://github.com/ANAVHEOBA/HieBackend)
+
+![A family member tries to take $51 from a $50 limit and the wallet refuses. Then $50 goes through.](docs/the-51st-dollar.gif)
+
+**For judges:** it is live on Stellar mainnet with real USDC. The [backend README](https://github.com/ANAVHEOBA/HieBackend#for-judges) explains how the limit works on Stellar and has [transactions you can open](https://github.com/ANAVHEOBA/HieBackend#check-it-yourself).
 
 ## The problem
 
@@ -20,9 +24,23 @@ In many families one person holds the money and everyone else asks for it. Today
 
 Your passkey is your wallet: Face ID or a fingerprint approves each payment. Hie pays the network fees.
 
+### Family access, step by step
+
+| The owner sets a limit | Mum sees it at home | $51 is refused | $50 arrives |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/added.jpg" width="200" alt="Hie app: Mum can now take up to $50 a week from the owner's wallet"> | <img src="docs/mum-home.jpg" width="200" alt="Hie app on Mum's phone: @ada shares with you, $50 you can take, with a Take button"> | <img src="docs/take51.jpg" width="200" alt="Hie app: 51 dollars shown in red with the message That's too much. You can take $50 now"> | <img src="docs/taken.jpg" width="200" alt="Hie app: $50 is yours. It is in your Hie wallet, ready to use"> |
+
+### The rest of the app
+
+| Home | Send | Split Pay | Earn |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/home.jpg" width="200" alt="Hie app home: $52.60 balance, about 77,843 naira, with Add money, Send, Family and More"> | <img src="docs/send.jpg" width="200" alt="Hie app: send to a Hie tag, a bank account or a crypto wallet"> | <img src="docs/split.jpg" width="200" alt="Hie app: Split Pay, $50 for 10 people, each person gets $5"> | <img src="docs/earn.jpg" width="200" alt="Hie app: savings of $25.12 at about 4.6% a year, with Take out and Add money"> |
+
+<sub>Real app screens with sample names and amounts. Earn rates change.</sub>
+
 ## Try it
 
-1. Open [the app](https://hie-frontend-alpha.vercel.app) and continue with Google.
+1. Open [the app](https://usehie.xyz) and continue with Google.
 2. Make a passkey. This creates your smart wallet on Stellar mainnet.
 3. Pick your `@username`.
 4. Add a little USDC with **Add money**.
@@ -92,4 +110,4 @@ pnpm test --run
 - **It opens fast.** Balances and activity show at once from the last visit, then update.
 - **Every approval looks the same.** One sentence says what will happen, then one passkey tap, then the result. If the network is slow, the app says so and never claims a payment failed when it isn't sure.
 - **Earn is not a bank account.** The rate moves, the money is not insured, and the app says so before you add any.
-- **Coming next:** airtime, data and TV.
+- **Coming next:** alerts when someone takes money, a way to ask for more, then airtime, data and TV. A [post-quantum backup key](https://github.com/ANAVHEOBA/HieBackend#post-quantum-backup-key-experimental) is being tested on Stellar's test network and is not in the app.
