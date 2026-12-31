@@ -15,15 +15,10 @@
   margin-bottom: 16px;
 }
 
-.send__back {
+.app-shell .send__back {
   position: absolute;
   left: 0;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
   color: var(--text);
-  font-size: 22px;
   text-decoration: none;
 }
 
@@ -33,10 +28,20 @@
   color: var(--text);
 }
 
+.send .people {
+  margin-inline: -16px;
+}
+.send__label {
+  margin: 28px 0 12px;
+  font: 700 16px/22px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  color: var(--text);
+}
 .send__rails {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  display: grid;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: var(--ring);
 }
 
 /* The big outlined rail card. */
@@ -46,11 +51,10 @@
   align-items: center;
   gap: 14px;
   width: 100%;
-  padding: 22px 16px;
+  min-height: 88px;
+  padding: 16px;
   border: 0;
-  border-radius: 16px;
-  background: var(--surface);
-  box-shadow: var(--ring);
+  transition: background-color 0.12s;
   text-align: left;
   cursor: pointer;
   color: inherit;
@@ -68,6 +72,18 @@
   color: var(--text);
 }
 
+.send__icon--green {
+  background: linear-gradient(135deg, #1ac097, #0a7a5e);
+}
+.send__icon--violet {
+  background: linear-gradient(135deg, #8f7bff, #5a3fd6);
+}
+.send__icon--blue {
+  background: none;
+}
+.send__card:active {
+  background: var(--surface-press);
+}
 .send__names {
   display: flex;
   flex-direction: column;
@@ -80,7 +96,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font: 700 18px/24px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  font: 700 17px/22px 'Satoshi', 'Roboto', system-ui, sans-serif;
   color: var(--text);
 }
 
@@ -107,13 +123,55 @@
 
 .send__chevron {
   flex: none;
-  color: var(--text-2);
-  font-size: 22px;
-  line-height: 1;
+  width: 9px;
+  height: 9px;
+  margin-right: 4px;
+  border: solid var(--text-3);
+  border-width: 2px 2px 0 0;
+  rotate: 45deg;
 }
 
 @media (min-width: 900px) {
   .send {
-    padding-inline: max(32px, calc((100% - 720px) / 2));
+    padding-inline: max(98px, calc((100% - 720px) / 2));
   }
+  .send .people {
+    margin-inline: 0;
+  }
+}
+
+/* ---- your money ---- */
+.assets__total {
+  margin: 28px 0 0;
+  font: 900 52px/58px 'Satoshi', system-ui, sans-serif;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.assets__total-label {
+  margin: 4px 0 28px;
+  color: var(--text-2);
+  font: 500 14px/20px 'Satoshi', system-ui, sans-serif;
+  text-align: center;
+}
+
+.assets__moves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+.assets__moves a {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  border-radius: 28px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 700 16px/22px 'Satoshi', system-ui, sans-serif;
+  text-decoration: none;
+}
+.assets__moves a + a {
+  background: var(--surface-3);
+  color: var(--text);
 }

@@ -34,8 +34,10 @@ export default function ScanSheet(props: {
   onRead: (found: string) => void;
   /** Look for a wallet address instead of a Hie code. */
   wallet?: boolean;
+  /** Open on my own code instead of the camera. */
+  mine?: boolean;
 }) {
-  const [tab, setTab] = createSignal<'scan' | 'mine'>('scan');
+  const [tab, setTab] = createSignal<'scan' | 'mine'>(() => (props.mine ? 'mine' : 'scan'));
   const [problem, setProblem] = createSignal('');
   const [video, setVideo] = createSignal<HTMLVideoElement | undefined>(undefined);
 

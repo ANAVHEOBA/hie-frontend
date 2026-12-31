@@ -1,11 +1,20 @@
 import { Title } from '@solidjs/meta';
-import { For, Show } from 'solid-js';
-import { activity, refreshActivity, type Tx } from '../lib/activity';
+import { For, Show, createSignal, onSettled } from 'solid-js';
+import { activity, markActivitySeen, refreshActivity, type Tx } from '../lib/activity';
 import { TxEmpty, TxRow, TxShimmer } from '../components/activity/TxRow';
+import Spending from '../components/activity/Spending';
 import './stub.css';
 
-// Full history — OPay's grouping: sections per day ("Today", "Yesterday",
-// then dates), each a card of unified transaction rows.
+// Full history: the week at a glance, filters, then OPay's grouping by day
+// ("Today", "Yesterday", then dates).
+
+const FILTERS: { label: string; keep: (tx: Tx) => boolean }[] = [
+  { label: 'All', keep: () => true },
+  { label: 'Money in', keep: (tx) => tx.sign === '+' },
+  { label: 'Money out', keep: (tx) => tx.sign === '-' },
+  { label: 'Family', keep: (tx) => tx.family === true },
+  { label: 'Bank', keep: (tx) => tx.kind === 'withdrawal' || tx.kind === 'bank-deposit' },
+];
 
 function dayLabel(unix: number): string {
   const date = new Date(unix * 1000);
@@ -36,10 +45,14 @@ function grouped(txs: Tx[]): { label: string; txs: Tx[] }[] {
 }
 
 export default function Activity() {
-  if (typeof window !== 'undefined') void refreshActivity();
+  const [filter, setFilter] = createSignal(0);
+  onSettled(() => {
+    void refreshActivity().then(markActivitySeen);
+  });
+  const shown = () => (activity() ?? []).filter(FILTERS[filter()].keep);
 
   return (
-    <main class="stub">
+    <main class="stub act">
       <Title>Activity · Hie</Title>
       <h1 class="stub__title">Activity</h1>
       <Show
@@ -57,7 +70,22 @@ export default function Activity() {
             when={txs().length > 0}
             fallback={<TxEmpty hint="Your full payment history will live here." />}
           >
-            <For each={grouped(txs())}>
+            <Spending txs={txs()} />
+            <div class="act__chips" role="group" aria-label="Show">
+              <For each={FILTERS}>
+                {(item, i) => (
+                  <button
+                    class={{ act__chip: true, 'act__chip--on': filter() === i() }}
+                    type="button"
+                    aria-pressed={filter() === i() ? 'true' : 'false'}
+                    onClick={() => setFilter(i())}
+                  >
+                    {item.label}
+                  </button>
+                )}
+              </For>
+            </div>
+            <For each={grouped(shown())} fallback={<TxEmpty hint="Nothing here. Try another filter." />}>
               {(group) => (
                 <>
                   <p class="tx-group">{group.label}</p>

@@ -2,13 +2,14 @@
 
 .stub {
   min-height: 100vh;
-  padding: 24px 16px 96px;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(112px + env(safe-area-inset-bottom, 0px));
   background: var(--bg);
 }
 
 .stub__title {
   margin: 8px 0 0;
-  font: 700 20px/28px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  font: 900 34px/40px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  letter-spacing: -0.025em;
   color: var(--text);
 }
 

@@ -1,8 +1,9 @@
 /* Earn. Cards, inputs and buttons are the Family pages' (family.css). */
 
 .earn__title {
-  margin: 16px 4px 14px;
-  font: 800 28px/34px var(--ob-font);
+  margin: 12px 0 14px;
+  font: 900 34px/40px var(--ob-font);
+  letter-spacing: -0.025em;
 }
 .earn__card {
   padding: 18px 16px 16px;

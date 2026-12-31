@@ -1,6 +1,7 @@
 import { For, Show, createSignal } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
 import Sheet from '../Sheet';
+import Avatar from '../Avatar';
 import { withBase } from '../../lib/base';
 import { PhIcon, type IconName } from '../home/icons';
 import type { Tx } from '../../lib/activity';
@@ -28,10 +29,26 @@ const CHIP: Record<Tx['kind'], string> = {
 };
 
 const amount = (tx: Tx) =>
-  `${tx.sign}${tx.usdc.toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })} USDC`;
+  `${tx.sign}${tx.usdc.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}`;
+
+/** Someone's face, or what kind of payment it was. */
+function Mark(props: { tx: Tx; size: number }) {
+  return (
+    <Show
+      when={props.tx.who}
+      fallback={
+        <span
+          class={`tx__icon tx__icon--${props.tx.sign === '+' ? 'in' : 'out'}`}
+          style={{ width: `${props.size}px`, height: `${props.size}px` }}
+        >
+          <PhIcon name={ICONS[props.tx.kind]} size={props.size / 2} />
+        </span>
+      }
+    >
+      {(who) => <Avatar name={who()} seed={who()} size={props.size} />}
+    </Show>
+  );
+}
 
 const when = (unix: number) =>
   new Date(unix * 1000).toLocaleString('en-US', {
@@ -53,26 +70,27 @@ export function TxRow(props: { tx: Tx }) {
   return (
     <>
       <button class="tx" type="button" onClick={() => show()}>
-        <span class={`tx__icon tx__icon--${props.tx.sign === '+' ? 'in' : 'out'}`}>
-          <PhIcon name={ICONS[props.tx.kind]} size={18} />
-        </span>
+        <Mark tx={props.tx} size={44} />
         <span class="tx__names">
           <span class="tx__title">{props.tx.title}</span>
-          <span class={`tx__sub tx__sub--${props.tx.state}`}>{props.tx.sub}</span>
-        </span>
-        <span class="tx__amounts">
-          <span class={{ tx__amount: true, 'tx__amount--in': props.tx.sign === '+' }}>
-            {amount(props.tx)}
+          {/* A payment that worked needs no label; the others do. */}
+          <span class="tx__sub">
+            <Show when={props.tx.state !== 'done'}>
+              <span class={`tx__sub--${props.tx.state}`}>{props.tx.sub} · </span>
+            </Show>
+            {when(props.tx.timeUnix)}
           </span>
-          <span class="tx__time">{when(props.tx.timeUnix)}</span>
+        </span>
+        <span class={{ tx__amount: true, 'tx__amount--in': props.tx.sign === '+',
+            'tx__amount--off': props.tx.state === 'failed',
+          }}>
+          {amount(props.tx)}
         </span>
       </button>
 
       <Sheet open={open()} onClose={() => setOpen(false)}>
         <div class="txd">
-          <span class={`tx__icon tx__icon--${props.tx.sign === '+' ? 'in' : 'out'} txd__icon`}>
-            <PhIcon name={ICONS[props.tx.kind]} size={22} />
-          </span>
+          <Mark tx={props.tx} size={56} />
           <p class="txd__chip">{CHIP[props.tx.kind]}</p>
           <p class="txd__amount">{amount(props.tx)}</p>
           <p class={`tx__sub tx__sub--${props.tx.state} txd__status`}>{props.tx.sub}</p>

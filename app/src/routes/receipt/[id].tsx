@@ -57,7 +57,11 @@ export default function Receipt() {
           if (next.final) return;
         } catch (error) {
           if (stopped) return;
-          if (!last) setProblem(error instanceof Error ? error.message : 'Could not load this receipt.');
+          if (!last) {
+            // A crash in our own code has a message, but not one for people.
+            const ours = !(error instanceof Error) || error instanceof TypeError;
+            setProblem(ours ? 'Could not load this receipt. Try again soon.' : error.message);
+          };
         }
         timer = setTimeout(() => void poll(), POLL_MS);
       };

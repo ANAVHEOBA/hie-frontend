@@ -5,7 +5,7 @@ import QuickActions from '../components/home/QuickActions';
 import FamilyCard from '../components/family/FamilyCard';
 import SetupNudge from '../components/home/SetupNudge';
 import KycSheet from '../components/kyc/KycSheet';
-import AssetsSection from '../components/home/AssetsSection';
+import PeopleRow from '../components/people/PeopleRow';
 import ActivitySection from '../components/home/ActivitySection';
 import './home.css';
 
@@ -28,7 +28,7 @@ export default function Home() {
           <FamilyCard />
         </div>
         <aside class="home__side">
-          <AssetsSection limit={3} />
+          <PeopleRow title="Send again" />
           <ActivitySection />
         </aside>
       </div>

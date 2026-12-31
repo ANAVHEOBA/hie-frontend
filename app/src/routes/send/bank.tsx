@@ -550,11 +550,12 @@ export default function TransferToBank() {
                 <span class="ob__magnitude">{magnitude(usdc())}</span>
               </Show>
               <div class="ob__amount-input-wrap">
-                <span class="ob__amount-prefix">USDC</span>
+                <span class="ob__amount-prefix">$</span>
                 <input
                   class="ob__amount-input"
                   inputmode="decimal"
-                  placeholder={`0.00-${usdcAmount().toFixed(2)}`}
+                  aria-label="Amount in USDC"
+                  placeholder="0"
                   value={usdcInput()}
                   onInput={(e) => setUsdcInput(e.currentTarget.value.replace(/[^0-9.]/g, ''))}
                 />

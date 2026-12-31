@@ -13,6 +13,9 @@ const TABS: { path: string; label: string; icon: IconName }[] = [
   { path: '/me', label: 'Me', icon: 'user' },
 ];
 
+/** The app's address for a page, without a slash at the end. */
+const plain = (path: string) => path.replace(/\/+$/, '');
+
 const RAIL_KEY = 'hie-rail-open';
 
 export default function TabBar() {
@@ -21,6 +24,10 @@ export default function TabBar() {
     typeof window !== 'undefined' && localStorage.getItem(RAIL_KEY) === '1',
   );
 
+  const isHere = (path: string) => plain(location.pathname) === plain(withBase(path));
+  // Phones: only under the main pages. While paying, the whole screen is the payment.
+  const onTab = () => TABS.some((tab) => isHere(tab.path));
+
   const toggle = () => {
     const next = !open();
     setOpen(next);
@@ -28,7 +35,7 @@ export default function TabBar() {
   };
 
   return (
-    <nav class={['tab-bar', { 'tab-bar--open': open() }]} aria-label="Main">
+    <nav class={['tab-bar', { 'tab-bar--open': open(), 'tab-bar--away': !onTab() }]} aria-label="Main">
       <button
         class="tab-bar__toggle"
         type="button"
@@ -50,7 +57,7 @@ export default function TabBar() {
         <a
           class={[
             'tab-bar__item',
-            { 'tab-bar__item--active': location.pathname === withBase(tab.path) },
+            { 'tab-bar__item--active': isHere(tab.path) },
           ]}
           href={withBase(tab.path)}
         >

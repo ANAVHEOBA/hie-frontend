@@ -1,0 +1,133 @@
+.spend {
+  margin-top: 16px;
+  padding: 20px;
+  border-radius: 24px;
+  background: linear-gradient(150deg, #0f3b30, #0a1a16 70%);
+  box-shadow: var(--ring);
+}
+.spend__totals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.spend__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font: 500 13px/18px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  color: rgb(255 255 255 / 72%);
+}
+.spend__label::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+}
+.spend__label--in::before {
+  background: var(--positive);
+}
+.spend__amount {
+  margin: 4px 0 0;
+  font: 900 28px/34px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+.spend__amount--in {
+  color: #3fe0b7;
+}
+.spend__days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-top: 20px;
+}
+.spend__day {
+  font: 500 12px/16px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  color: rgb(255 255 255 / 55%);
+  text-align: center;
+}
+.spend__day--today {
+  color: #fff;
+  font-weight: 700;
+}
+.spend__bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  height: 76px;
+  margin-bottom: 8px;
+}
+.spend__bars span {
+  width: 9px;
+  border-radius: 5px;
+  background: rgb(255 255 255 / 88%);
+  transform-origin: bottom;
+}
+.spend__bars .spend__in {
+  background: var(--positive);
+}
+.spend__bars span[style*='4px'] {
+  background: rgb(255 255 255 / 16%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spend__bars span {
+    animation: bar-grow 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+}
+@keyframes bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* ---- filters ---- */
+.act__chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 16px -16px 0;
+  padding: 0 16px;
+  scrollbar-width: none;
+}
+.act__chips::-webkit-scrollbar {
+  display: none;
+}
+.act__chip {
+  flex: none;
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font: 700 13px/18px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, transform 0.18s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.act__chip:active {
+  transform: scale(0.92);
+}
+.act__chip--on {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.stub .tx-group {
+  margin: 22px 0 8px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.stub .tx-group-card {
+  margin: 0;
+  border-radius: 20px;
+}
+@media (min-width: 900px) {
+  .app-shell .act {
+    padding-inline: max(98px, calc((100% - 720px) / 2));
+  }
+  .act__chips {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}

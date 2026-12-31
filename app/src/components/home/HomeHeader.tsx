@@ -4,6 +4,9 @@ import { kyc, refreshKyc } from '../../lib/kyc';
 import Avatar from '../Avatar';
 import './HomeHeader.css';
 import { withBase } from '../../lib/base';
+import { usdcAmount } from '../../lib/balance';
+import { newMoney } from '../../lib/activity';
+import { balanceHidden } from '../../lib/privacy';
 
 // Action row on the theme header: generated avatar, greeting, qr + bell.
 // Revolut's scroll collapse: past the balance the bar turns to glass and
@@ -38,7 +41,7 @@ export default function HomeHeader() {
 
       <Show
         when={!scrolled()}
-        fallback={<p class="home__hi home__hi--mini">$0.00</p>}
+        fallback={<p class="home__hi home__hi--mini">{balanceHidden() ? '****' : usdcAmount().toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</p>}
       >
         <Show
           when={signedIn() !== undefined}
@@ -62,9 +65,13 @@ export default function HomeHeader() {
 
       <div class="home__icons">
         <a class="home__icon home__icon--qr" href={withBase('/send/tag?scan=1')} aria-label="Scan to pay" />
-        <button class="home__icon home__icon--bell" type="button" aria-label="Notifications" />
-        <Show when={signedIn()}>
-          <span class="home__bell-dot">1</span>
+        <a
+          class="home__icon home__icon--bell"
+          href={withBase('/activity')}
+          aria-label={newMoney() ? `${newMoney()} new payments` : 'Activity'}
+        />
+        <Show when={signedIn() && newMoney() > 0}>
+          <span class="home__bell-dot">{Math.min(newMoney(), 9)}</span>
         </Show>
       </div>
     </header>

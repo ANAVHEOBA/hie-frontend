@@ -154,3 +154,11 @@
   font: 650 13px/18px 'Satoshi', 'Roboto', system-ui, sans-serif;
   text-decoration: none;
 }
+
+.balance__naira {
+  min-height: 20px;
+  margin: 2px 0 0;
+  color: rgb(255 255 255 / 72%);
+  font: 500 15px/20px 'Satoshi', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}

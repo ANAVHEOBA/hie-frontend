@@ -1,73 +1,49 @@
+import { Show, onSettled } from 'solid-js';
 import './AssetsSection.css';
 import { withBase } from '../../lib/base';
 import { refreshBalance, usdcAmount } from '../../lib/balance';
+import { EARN_PAGE, hasSavings, percent, rateNow, refreshEarn, savedNow } from '../../lib/earn';
+import { inNaira, loadRate } from '../../lib/family';
 
-// "Your assets" — one row per chain, selling the multi-chain story at a
-// glance. Custody lands on Stellar (its row shows the live smart-wallet
-// USDC from /wallet/balance); the other chains are deposit rails, so they
-// read zero. Colored chain logos from the TrustWallet assets repo; the
-// three live chains (Stellar, Base, Solana) lead the list.
-export const ASSETS = [
-  { key: 'stellar', chain: 'Stellar' },
-  { key: 'base', chain: 'Base' },
-  { key: 'solana', chain: 'Solana' },
-  { key: 'ethereum', chain: 'Ethereum' },
-  { key: 'polygon', chain: 'Polygon' },
-  { key: 'arbitrum', chain: 'Arbitrum' },
-  { key: 'optimism', chain: 'Optimism' },
-  { key: 'avalanchec', chain: 'Avalanche' },
-  { key: 'smartchain', chain: 'BNB Chain' },
-  { key: 'tron', chain: 'Tron' },
-];
+// Where the money is: the wallet, and Earn. Only places that hold some.
 
-// Revolut widget grammar: on home it's a teaser (first `limit` rows +
-// "All assets →"); the full list lives on /assets.
-const fiat = (n: number) =>
-  n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
-const qty = (n: number) =>
-  `${n.toLocaleString('en-US', { maximumFractionDigits: 7 })} USDC`;
+const fiat = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 
-export default function AssetsSection(props: { limit?: number }) {
-  const shown = () => (props.limit ? ASSETS.slice(0, props.limit) : ASSETS);
-  if (typeof window !== 'undefined') void refreshBalance();
+export default function AssetsSection() {
+  onSettled(() => {
+    void refreshBalance();
+    void refreshEarn();
+    loadRate();
+  });
 
   return (
-    <section class="assets" aria-label="Your assets">
-      <div class="assets__head">
-        <h2 class="assets__title">Your assets</h2>
+    <div class="assets__card">
+      <div class="assets__row">
+        <img class="assets__mark" src={withBase('/icons/usdc.svg')} alt="" />
+        <span class="assets__names">
+          <span class="assets__symbol">In your wallet</span>
+          <span class="assets__chain">USDC on Stellar</span>
+        </span>
+        <span class="assets__amounts">
+          <span class="assets__fiat">{fiat(usdcAmount())}</span>
+          <span class="assets__qty">{inNaira(usdcAmount())}</span>
+        </span>
       </div>
-      <div class="assets__card">
-        {shown().map((asset) => (
-          <button class="assets__row" type="button">
-            <span class="assets__mark">
-              <img src={withBase(`/chains/${asset.key}.png`)} width="36" height="36" alt="" />
+      <Show when={hasSavings()}>
+        <a class="assets__row" href={withBase(EARN_PAGE)}>
+          <img class="assets__mark" src={withBase('/chains/stellar.png')} alt="" />
+          <span class="assets__names">
+            <span class="assets__symbol">In Earn</span>
+            <span class="assets__chain">
+              {rateNow() ? `About ${percent()} a year` : 'Earning interest'}
             </span>
-            <span class="assets__names">
-              <span class="assets__symbol">USDC</span>
-              <span class="assets__chain">{asset.chain}</span>
-            </span>
-            <span class="assets__amounts">
-              <span class="assets__fiat">
-                {asset.key === 'stellar' ? fiat(usdcAmount()) : '$0.00'}
-              </span>
-              <span class="assets__qty">
-                {asset.key === 'stellar' ? qty(usdcAmount()) : '0 USDC'}
-              </span>
-            </span>
-          </button>
-        ))}
-        {props.limit && (
-          <a class="assets__all" href={withBase('/assets')}>
-            All assets
-            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                fill="currentColor"
-                d="M10,6L8.59,7.41 13.17,12l-4.58,4.59L10,18l6,-6z"
-              />
-            </svg>
-          </a>
-        )}
-      </div>
-    </section>
+          </span>
+          <span class="assets__amounts">
+            <span class="assets__fiat">{fiat(savedNow())}</span>
+            <span class="assets__qty">{inNaira(savedNow())}</span>
+          </span>
+        </a>
+      </Show>
+    </div>
   );
 }

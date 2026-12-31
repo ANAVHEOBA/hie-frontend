@@ -31,6 +31,10 @@ export type Tx = {
   meta: { label: string; value: string }[];
   /** Withdrawals and tag payments open their live receipt instead of the details sheet. */
   receiptId?: string;
+  /** The Hie tag on the other side, for their face on the row. */
+  who?: string;
+  /** Money moved under Family access. */
+  family?: boolean;
 };
 
 const CACHE_KEY = 'hie-activity';
@@ -47,6 +51,32 @@ function cached(): Tx[] | undefined {
 
 const [activity, setActivity] = createSignal<Tx[] | undefined>(cached());
 export { activity };
+
+/* ---- the bell ---- */
+
+const SEEN_KEY = 'hie-activity-seen';
+
+const [seenAt, setSeenAt] = createSignal(
+  typeof window === 'undefined' ? 0 : Number(localStorage.getItem(SEEN_KEY)) || 0,
+);
+
+/** Money that came in since Activity was last open. None before the first visit. */
+export const newMoney = () =>
+  seenAt()
+    ? (activity() ?? []).filter(
+        (tx) => tx.sign === '+' && tx.state === 'done' && tx.kind !== 'earn' && tx.timeUnix > seenAt(),
+      ).length
+    : 0;
+
+export function markActivitySeen() {
+  const now = Math.floor(Date.now() / 1000);
+  setSeenAt(now);
+  try {
+    localStorage.setItem(SEEN_KEY, String(now));
+  } catch {
+    /* private browsing */
+  }
+}
 
 const num = (v: unknown) => Number(v ?? 0) || 0;
 const title = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
@@ -145,6 +175,8 @@ function fromTransfer(transfer: TagTransfer): Tx {
     id: `tag-${transfer.id}`,
     kind: 'tag',
     receiptId: `t-${transfer.id}`,
+    who: transfer.tag ?? undefined,
+    family: Boolean(transfer.family),
     title: `${transfer.split ? 'Split · ' : transfer.family ? 'Family · ' : sent ? 'To ' : 'From '}${transferName(transfer)}`,
     sub: badge.text,
     state:

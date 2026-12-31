@@ -76,4 +76,8 @@
     margin: 24px 0 0;
     padding-inline: 0;
   }
+  .home__main > .nudge,
+  .home__side > .people {
+    padding-inline: 16px;
+  }
 }

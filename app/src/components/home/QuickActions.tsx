@@ -17,18 +17,17 @@ const ACTIONS: { key: string; label: string; icon: IconName }[] = [
   { key: 'more', label: 'More', icon: 'dots-three' },
 ];
 
-// Behind More. The ones without a page are on their way: they need Linq's
-// bill payments.
-const SERVICES: { label: string; hint: string; icon: IconName; page?: string }[] = [
+// Behind More. Only what works today.
+const SERVICES: { label: string; hint: string; icon: IconName; page: string }[] = [
   {
     label: 'Split Pay',
     hint: 'One link, everyone who joins gets a share',
     icon: 'arrows-split',
     page: '/split',
   },
-  { label: 'Airtime', hint: 'Coming soon', icon: 'phone-call' },
-  { label: 'Data', hint: 'Coming soon', icon: 'wifi-high' },
-  { label: 'TV', hint: 'Coming soon', icon: 'television-simple' },
+  { label: 'Earn', hint: 'Let your dollars grow', icon: 'chart-line-up', page: '/savings' },
+  { label: 'Receive', hint: 'Show your wallet code', icon: 'hand-coins', page: '/deposit' },
+  { label: 'Your money', hint: 'Everything you have in Hie', icon: 'squares-four', page: '/assets' },
 ];
 
 export default function QuickActions() {
@@ -65,8 +64,7 @@ export default function QuickActions() {
       </div>
 
       {/* Add money — method picker. Deposit works today (the wallet is
-          a USDC address on every chain, and USDC is Circle-issued);
-          card and bank ramps arrive on Circle rails later. */}
+          a USDC address on every chain), and so does naira by bank. */}
       <Sheet open={addOpen()} onClose={() => setAddOpen(false)}>
         <button
           class="sheet__row"
@@ -82,15 +80,6 @@ export default function QuickActions() {
           <span class="sheet__names">
             <span class="sheet__label">Deposit USDC</span>
             <span class="sheet__hint">Send USDC from any chain or wallet</span>
-          </span>
-        </button>
-        <button class="sheet__row sheet__row--soon" type="button">
-          <span class="sheet__tile">
-            <PhIcon name="credit-card" />
-          </span>
-          <span class="sheet__names">
-            <span class="sheet__label">Buy with card</span>
-            <span class="sheet__hint">Powered by Circle · coming soon</span>
           </span>
         </button>
         <button
@@ -114,12 +103,11 @@ export default function QuickActions() {
       <Sheet open={sheetOpen()} onClose={close}>
         {SERVICES.map((service) => (
           <button
-            class={{ sheet__row: true, 'sheet__row--soon': !service.page }}
+            class="sheet__row"
             type="button"
-            disabled={!service.page}
             onClick={() => {
               close();
-              if (service.page) navigate(withBase(service.page));
+              navigate(withBase(service.page));
             }}
           >
             <span class="sheet__tile">

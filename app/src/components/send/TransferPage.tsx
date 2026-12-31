@@ -286,12 +286,12 @@ export default function TransferPage(props: {
                 <span class="ob__magnitude tg__magnitude">{magnitude(usdc())}</span>
               </Show>
               <div class={{ 'ob__amount-input-wrap': true, 'tg__amount--on': padOpen() }}>
-                <span class="ob__amount-prefix">USDC</span>
+                <span class="ob__amount-prefix">$</span>
                 <input
                   class="ob__amount-input"
                   aria-label="Amount in USDC"
                   inputmode={touch() ? 'none' : 'decimal'}
-                  placeholder={`${MIN_USDC}-${spendable()}`}
+                  placeholder="0"
                   value={amount()}
                   onFocus={() => setPadOpen(touch())}
                   onInput={(event) => {
@@ -301,7 +301,7 @@ export default function TransferPage(props: {
                   }}
                 />
               </div>
-              <p class="tg__naira">{inNaira()}</p>
+              <p class="tg__naira">{inNaira() || `You have $${spendable()}`}</p>
               <div class="ob__chips tg__chips">
                 <For each={CHIPS}>
                   {(chip) => (

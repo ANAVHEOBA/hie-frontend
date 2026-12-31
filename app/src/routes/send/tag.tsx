@@ -2,7 +2,7 @@ import { createSignal, onSettled } from 'solid-js';
 import { useSearchParams } from '@solidjs/router';
 import FindPerson from '../../components/send/FindPerson';
 import TransferPage from '../../components/send/TransferPage';
-import { readTag, type Person } from '../../lib/transfers';
+import { findPerson, readTag, type Person } from '../../lib/transfers';
 
 // Transfer To Hie Tag — OPay's "Transfer To OPay Account", screen for screen
 // (opayflowusername/IMG_1181-1185), on Hie's tokens. This is the first half,
@@ -25,7 +25,17 @@ export default function TransferToTag() {
     const to = readTag(String(query.to ?? ''));
     if (to) setTyped(to);
     if (query.scan) setScan(true);
-    if (query.to || query.scan) setQuery({ to: undefined, scan: undefined }, { replace: true });
+    // Someone picked from a list of people: straight to the amount.
+    const pay = readTag(String(query.pay ?? ''));
+    if (pay) {
+      void findPerson(pay).then(
+        (person) => (person ? setPayee(person) : setTyped(pay)),
+        () => setTyped(pay),
+      );
+    }
+    if (query.to || query.scan || query.pay) {
+      setQuery({ to: undefined, scan: undefined, pay: undefined }, { replace: true });
+    }
   });
 
   return (

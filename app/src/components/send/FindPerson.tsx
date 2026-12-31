@@ -5,11 +5,10 @@ import { QrIcon } from './parts';
 import {
   TransferApiError,
   findPerson,
-  listPeople,
   readTag,
-  type Contact,
   type Person,
 } from '../../lib/transfers';
+import { people, refreshPeople } from '../../lib/people';
 import '../../routes/send/tag.css';
 
 // Finding someone on Hie (OPay's IMG_1181/1182): a tag box with a QR
@@ -18,9 +17,6 @@ import '../../routes/send/tag.css';
 
 const LOOKUP_DELAY_MS = 300;
 const RECENTS = 10;
-
-// Kept between visits, so coming back to the list doesn't start empty.
-const [people, setPeople] = createSignal<Contact[]>([]);
 
 export default function FindPerson(props: {
   heading: string;
@@ -41,7 +37,7 @@ export default function FindPerson(props: {
   const [lookupNote, setLookupNote] = createSignal('');
 
   onSettled(() => {
-    void listPeople().then(setPeople, () => {});
+    void refreshPeople();
   });
   createEffect(
     () => props.scan,

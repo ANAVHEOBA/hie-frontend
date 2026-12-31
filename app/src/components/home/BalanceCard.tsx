@@ -1,15 +1,15 @@
 import { createEffect, createSignal, Show } from 'solid-js';
 import Sheet from '../Sheet';
-import { ASSETS } from './AssetsSection';
+import AssetsSection from './AssetsSection';
 import './BalanceCard.css';
 import { withBase } from '../../lib/base';
 import { refreshBalance, usdcAmount } from '../../lib/balance';
 import { EARN_PAGE, hasSavings, refreshEarn, savedNow } from '../../lib/earn';
-import { usd } from '../../lib/family';
+import { inNaira, loadRate, usd } from '../../lib/family';
+import { balanceHidden, hideBalance } from '../../lib/privacy';
 
 // Balance hero — Revolut placement: account label, eye toggle, headline
-// number. The number is a door: tapping it opens the per-chain balances
-// sheet. It also counts up into place (their AnimatedBalanceKit move).
+// number. The number is a door: tapping it opens what is behind it. It also counts up into place (their AnimatedBalanceKit move).
 // The amount is the smart wallet's live USDC (≈ USD), from /wallet/balance.
 
 const Chevron = (props: { size?: number }) => (
@@ -27,9 +27,6 @@ const money = (n: number) =>
   n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 
 export default function BalanceCard() {
-  const [hideBalance, setHideBalance] = createSignal(
-    typeof window !== 'undefined' && localStorage.getItem('hie-hide-balance') === '1',
-  );
   const [sheetOpen, setSheetOpen] = createSignal(false);
   const [shown, setShown] = createSignal(0);
 
@@ -48,6 +45,7 @@ export default function BalanceCard() {
   if (typeof window !== 'undefined') {
     void refreshBalance();
     void refreshEarn();
+    loadRate();
   }
 
   // Count up whenever the live amount changes (cache paint, then the fresh
@@ -55,14 +53,13 @@ export default function BalanceCard() {
   createEffect(
     () => usdcAmount(),
     (amount) => {
-      if (typeof window !== 'undefined' && !hideBalance()) countUp(amount);
+      if (typeof window !== 'undefined' && !balanceHidden()) countUp(amount);
     },
   );
 
   function toggleBalance() {
-    const next = !hideBalance();
-    setHideBalance(next);
-    localStorage.setItem('hie-hide-balance', next ? '1' : '');
+    const next = !balanceHidden();
+    hideBalance(next);
     if (!next) countUp(usdcAmount());
   }
 
@@ -75,7 +72,7 @@ export default function BalanceCard() {
           <span
             class={[
               'balance__glyph',
-              hideBalance() ? 'balance__glyph--hide' : 'balance__glyph--show',
+              balanceHidden() ? 'balance__glyph--hide' : 'balance__glyph--show',
             ]}
           />
         </button>
@@ -84,49 +81,29 @@ export default function BalanceCard() {
           type="button"
           onClick={() => setSheetOpen(true)}
         >
-          {hideBalance() ? '****' : money(shown())}
-          <Show when={!hideBalance()}>
+          {balanceHidden() ? '****' : money(shown())}
+          <Show when={!balanceHidden()}>
             <Chevron />
           </Show>
         </button>
+        <p class="balance__naira">{balanceHidden() ? '' : inNaira(usdcAmount())}</p>
         {/* Money in Earn has left the number above; show where it went. */}
         <Show when={hasSavings()}>
           <a class="balance__earn" href={withBase(EARN_PAGE)}>
-            + {hideBalance() ? '****' : usd(savedNow())} in Earn ›
+            + {balanceHidden() ? '****' : usd(savedNow())} in Earn ›
           </a>
         </Show>
       </div>
 
-      {/* Balances sheet — the multi-chain story behind the number. */}
+      {/* Where the money behind the number is. */}
       <Sheet open={sheetOpen()} onClose={() => setSheetOpen(false)}>
         <div class="balance-sheet__head">
           <p class="balance-sheet__title">Balances</p>
-          <p class="balance-sheet__total">{money(usdcAmount())}</p>
+          <p class="balance-sheet__total">{money(usdcAmount() + (hasSavings() ? savedNow() : 0))}</p>
         </div>
-        {ASSETS.slice(0, 5).map((asset) => (
-          <div class="sheet__row">
-            <span class="balance-sheet__mark">
-              <img src={withBase('/icons/usdc.svg')} width="36" height="36" alt="" />
-              <img
-                class="balance-sheet__chain"
-                src={withBase(`/chains/${asset.key}.png`)}
-                width="16"
-                height="16"
-                alt=""
-              />
-            </span>
-            <span class="sheet__names">
-              <span class="sheet__label">USDC</span>
-              <span class="sheet__hint">{asset.chain}</span>
-            </span>
-            <span class="balance-sheet__amount">
-              {/* Custody lands on Stellar; other chains are deposit rails. */}
-              {asset.key === 'stellar' ? money(usdcAmount()) : '$0.00'}
-            </span>
-          </div>
-        ))}
+        <AssetsSection />
         <a class="balance-sheet__all" href={withBase('/assets')}>
-          All chains
+          See your money
         </a>
       </Sheet>
     </section>
