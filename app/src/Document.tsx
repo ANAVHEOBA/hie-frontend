@@ -51,7 +51,22 @@ export default function Document(props: ParentProps) {
         <meta charset="utf-8" />
         <script innerHTML={OPEN_AGAIN} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {/* What WhatsApp, X and others show for a shared link. */}
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Hie" />
+        <meta property="og:title" content="Share your wallet, not your keys" />
+        <meta
+          property="og:description"
+          content="A dollar wallet for Nigeria on Stellar. Let family take from it, up to a limit you set."
+        />
+        <meta property="og:image" content="https://usehie.xyz/share.jpg" />
+        <meta property="og:image:type" content="image/jpeg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="A family on a sofa smiling at a phone. Mum: $50 a week, your wallet keeps the limit." />
+        <meta name="twitter:card" content="summary_large_image" />
         <link rel="icon" href="/favicon.ico" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <title>Hie</title>
         <HydrationScript />
       </head>
