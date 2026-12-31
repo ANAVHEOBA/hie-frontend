@@ -1,1 +1,0 @@
-import{B as e}from"./dist-BW3NaDuh.js";import{t}from"./MoveMoney-D-xF8SqJ.js";function n(){return e(t,{kind:`deposit`})}export{n as default};
