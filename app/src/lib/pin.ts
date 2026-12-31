@@ -98,5 +98,5 @@ export async function signOutEverywhere(): Promise<void> {
   } catch {
     /* private browsing */
   }
-  window.location.assign('/');
+  window.location.assign(import.meta.env.DEV ? 'http://localhost:3005/login' : '/login');
 }

@@ -332,3 +332,13 @@
                 line-height: 25.2px
             }
 }
+/* One word on the button, no store icons beside it. */
+.global-cta.global-cta .global-cta__button {
+  justify-content: center;
+  padding-inline: 24px;
+}
+
+.global-cta.global-cta a.global-cta__receive,
+.global-cta.global-cta a.global-cta__receive:hover {
+  color: #fff;
+}

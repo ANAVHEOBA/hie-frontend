@@ -564,3 +564,29 @@
 .global-footer p {
     margin: 0;
 }
+
+/* Three short columns, no app-store or legal links. */
+.global-footer.global-footer--short .global-footer__inner {
+    display: block;
+    height: auto;
+    min-height: 0;
+    padding-bottom: 40px
+}
+
+.global-footer.global-footer--short .global-footer__top {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    min-height: 0;
+    margin-bottom: 0;
+    padding-bottom: 0
+}
+
+.global-footer.global-footer--short .global-footer__middle {
+    display: block;
+    margin-top: 48px
+}
+
+.global-footer.global-footer--short .global-footer__disclaimer {
+    margin-top: 32px;
+    margin-left: 0;
+    text-align: left
+}

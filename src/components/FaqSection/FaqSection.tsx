@@ -4,32 +4,28 @@ import './FaqSection.css';
 
 const FAQS = [
   {
-    q: 'How do I split a payment?',
-    a: 'Create a split, add up to 10 recipients and set each share. You get one claim link — send it anywhere, and everyone claims their own cut.',
+    q: 'How does Family access work?',
+    a: 'Pick someone by their @tag and set a limit for a day, a week or a month. They take money from your wallet with their own passkey. Your wallet on Stellar refuses anything over the limit, and you can stop it at any time.',
   },
   {
-    q: 'What do recipients need to claim?',
-    a: 'Just a passkey — Face ID or a fingerprint. No seed phrase, no app to download, no wallet setup.',
-  },
-  {
-    q: 'Which chains can they claim on?',
-    a: 'Stellar by default, or Base and Solana if they prefer. Same money, their choice of chain.',
+    q: 'How do I split money with a link?',
+    a: 'Choose an amount and how many people can join, then share the link. The first people to join each get an equal share. The money stays in your wallet until someone joins.',
   },
   {
     q: 'Can I withdraw to a Nigerian bank account?',
-    a: 'Yes. Withdraw naira to any Nigerian bank with no fixed fee, just one all-in rate shown before you confirm.',
+    a: 'Yes. You see the rate and the naira amount before you approve. Your first withdrawal asks for your NIN. Withdrawals are paid out by Linq, our naira partner.',
   },
   {
-    q: 'How much does it cost?',
-    a: 'Creating a split is free. Claims on Stellar are free; cross-chain claims show the bridge fee in the app before you confirm.',
+    q: 'Is Earn guaranteed?',
+    a: 'No. Earn lends your USDC through Blend, a lending app on Stellar. The rate changes, you could lose money, and nobody insures it. You can take money out whenever the pool has enough free.',
   },
   {
-    q: 'Can an AI agent really receive money?',
-    a: 'Yes. Add an agent as a recipient and it gets its own wallet. It claims its share and spends it on the tools it runs on — APIs, compute, subscriptions.',
+    q: 'What does it cost?',
+    a: 'Hie pays the Stellar network fee on your payments. For naira, the rate and the amount you get are shown before you approve.',
   },
   {
-    q: 'Is Hie free?',
-    a: 'Yes. The basic plan costs nothing: a passkey wallet, claim links, and naira withdrawals with no fixed fee.',
+    q: 'What if I lose my phone?',
+    a: 'Your passkey is your wallet. Most phones back up passkeys to your Apple or Google account, so signing in to that account on a new phone brings it back. Without the passkey, Hie can not open your wallet for you.',
   },
 ];
 

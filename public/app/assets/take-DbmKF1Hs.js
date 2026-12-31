@@ -1,0 +1,1 @@
+import{R as e}from"./dist-qG--Evot.js";import{t}from"./MoveMoney-BeUIuQuO.js";function n(){return e(t,{kind:`withdraw`})}export{n as default};

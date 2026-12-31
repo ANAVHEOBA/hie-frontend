@@ -661,3 +661,13 @@
                 height: 20px
             }
 }
+
+.hero-calc__code {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.hero-calc__actions .global-cta__button {
+  justify-content: center;
+  padding-inline: 24px;
+}

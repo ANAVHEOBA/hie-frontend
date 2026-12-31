@@ -14,209 +14,98 @@ function ProgressBars(props: { active: number }) {
   );
 }
 
-function HieBrand() {
+const PANEL_STYLE = '--money-background:#eeeeee;--money-crop:50%;--money-mobile-crop:50%';
+
+const FEATURES = [
+  {
+    badge: 'FAMILY',
+    title: 'Share your wallet, not your keys',
+    text: 'Mum can take up to $50 a week with her own Face ID. Your wallet itself refuses the 51st dollar.',
+    photo: '/images/money-split.webp',
+    amount: '50 a week',
+  },
+  {
+    badge: 'SPLIT',
+    title: 'One link, an equal share each',
+    text: 'Put $50 on a link for 10 people. The first 10 to join get $5 each, and it stays in your wallet until they do.',
+    photo: '/images/money-claim.webp',
+    amount: '10 × 5',
+  },
+  {
+    badge: 'WITHDRAW',
+    title: 'Dollars to your naira account',
+    text: 'Send to a Nigerian bank, an @tag or any Stellar wallet. You see what arrives before you approve.',
+    photo: '/images/money-receive.webp',
+    amount: '− 20.00',
+  },
+  {
+    badge: 'EARN',
+    title: 'Grow your dollars',
+    text: 'Lend USDC through Blend on Stellar and watch it grow. The rate changes, and it is not insured.',
+    photo: '/images/money-agent.webp',
+    amount: '+ 1.25',
+  },
+];
+
+type Feature = (typeof FEATURES)[number];
+
+function Picture(props: { feature: Feature }) {
   return (
-    <span class="global-money__brand global-money__brand--label">
-      <span class="global-money__brand-icon">
-        <img src="/logo-mark.svg" alt="" width="27" height="27" />
-      </span>
-      Hie
-    </span>
+    <div class="global-money__panel global-money__visual" data-placement="media" style={PANEL_STYLE}>
+      <picture class="global-money__photo">
+        <img src={props.feature.photo} alt="" loading="lazy" />
+      </picture>
+      <div class="global-money__amount-row" data-align="bottom" data-has-target="0" data-scale="compact">
+        <div class="global-money__amount-flow">
+          <span class="global-money__amount-pill">
+            <span class="global-money__amount-standard">{props.feature.amount}</span>
+            <span class="global-money__currency">
+              <img src="/flags/usdc.png" alt="" aria-hidden="true" />
+              <b>USDC</b>
+            </span>
+          </span>
+        </div>
+      </div>
+    </div>
   );
 }
 
-const PANEL_STYLE = '--money-background:#eeeeee;--money-crop:50%;--money-mobile-crop:50%';
+function Copy(props: { feature: Feature; step: number }) {
+  return (
+    <div class="global-money__panel global-money__copy" data-placement="text" style={PANEL_STYLE}>
+      <span class="global-money__badge"><span>{props.feature.badge}</span></span>
+      <ProgressBars active={props.step} />
+      <div class="global-money__copy-bottom">
+        <h3>{props.feature.title}</h3>
+        <p>{props.feature.text}</p>
+      </div>
+    </div>
+  );
+}
 
 export default function MoneySection() {
   return (
     <section id="features" class="ctsp-native-block global-money global-money--width-standard global-money--columns-one global-money--cta-dark global-money--cta-normal global-money--cta-center">
       <div class="global-money__intro">
-        <h2 class="global-money__title">Send once. Claim anywhere</h2>
+        <h2 class="global-money__title">Money your family can share</h2>
         <p class="global-money__description">
-          Split a payment between friends, family — even your AI agent. Everyone
-          claims their own share on the chain they want, with nothing but a
-          passkey.
+          You choose who can take from your wallet and how much. The limit is
+          kept by the wallet itself on Stellar, not by our server.
         </p>
       </div>
 
       <div class="global-money__features">
-        {/* 1 — RECEIVE: photo left, copy right */}
-        <div class="global-money__feature" data-mobile-size="normal" data-row-size="normal">
-          <div class="global-money__panel global-money__visual" data-placement="media" style={PANEL_STYLE}>
-            <picture class="global-money__photo">
-              <img src="/images/money-receive.webp" alt="" loading="lazy" />
-            </picture>
-            <picture class="global-money__phone">
-              <img src="/images/money-phone.webp" alt="" loading="lazy" />
-            </picture>
-            <div class="global-money__amount-row" data-align="bottom" data-has-target="0" data-scale="compact">
-              <picture>
-                <img
-                  class="global-money__flags"
-                  src="/images/money-flags.webp"
-                  alt=""
-                  width="144"
-                  height="48"
-                />
-              </picture>
-              <div class="global-money__amount-flow">
-                <span class="global-money__amount-pill">
-                  <span class="global-money__amount-standard">+ 1,250</span>
-                  <span class="global-money__currency">
-                    <img src="/images/money-us-flag.svg" alt="" aria-hidden="true" />
-                    <b>USD</b>
-                  </span>
-                </span>
-              </div>
-            </div>
+        {/* Photo and text swap sides on every other row. */}
+        {FEATURES.map((feature, index) => (
+          <div class="global-money__feature" data-mobile-size="normal" data-row-size="normal">
+            {index % 2 === 0 ? <Picture feature={feature} /> : <Copy feature={feature} step={index + 1} />}
+            {index % 2 === 0 ? <Copy feature={feature} step={index + 1} /> : <Picture feature={feature} />}
           </div>
-
-          <div class="global-money__panel global-money__copy" data-placement="text" style={PANEL_STYLE}>
-            <span class="global-money__badge"><span>RECEIVE</span></span>
-            <ProgressBars active={1} />
-            <div class="global-money__copy-bottom">
-              <h3>Get paid globally</h3>
-              <p>
-                Clients and family send dollars from anywhere — it lands straight
-                in your Stellar wallet. No bank account needed to receive.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* 2 — SPLIT: copy left, photo right */}
-        <div class="global-money__feature" data-mobile-size="normal" data-row-size="normal">
-          <div class="global-money__panel global-money__copy" data-placement="text" style={PANEL_STYLE}>
-            <span class="global-money__badge"><span>SPLIT</span></span>
-            <ProgressBars active={2} />
-            <div class="global-money__copy-bottom">
-              <h3>Split any payment</h3>
-              <p>
-                One claim link, ten people. Set each share, send the link —
-                everyone claims their own cut.
-              </p>
-            </div>
-          </div>
-
-          <div class="global-money__panel global-money__visual" data-placement="media" style={PANEL_STYLE}>
-            <picture class="global-money__photo">
-              <img src="/images/money-split.webp" alt="" loading="lazy" />
-            </picture>
-            <div class="global-money__amount-row" data-align="bottom" data-has-target="1" data-scale="large">
-              <HieBrand />
-              <span class="global-money__bank">10 people</span>
-              <div class="global-money__amount-flow">
-                <span class="global-money__amount-pill">
-                  <span class="global-money__amount-standard">600</span>
-                  <span class="global-money__amount-large">600</span>
-                  <span class="global-money__currency">
-                    <img src="/images/money-us-flag.svg" alt="" aria-hidden="true" />
-                    <b>USD</b>
-                  </span>
-                </span>
-                <svg aria-hidden="true" class="global-money__arrow" focusable="false" height="56" viewBox="0 0 56 56" width="56">
-                  <use href="#icon-money-send" />
-                </svg>
-                <span class="global-money__amount-pill">
-                  <span class="global-money__amount-standard">10 × 60</span>
-                  <span class="global-money__amount-large">10 × 60</span>
-                  <span class="global-money__currency">
-                    <img src="/images/money-us-flag.svg" alt="" aria-hidden="true" />
-                    <b>USD</b>
-                  </span>
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* 3 — CLAIM: photo left, copy right */}
-        <div class="global-money__feature" data-mobile-size="normal" data-row-size="normal">
-          <div class="global-money__panel global-money__visual" data-placement="media" style={PANEL_STYLE}>
-            <picture class="global-money__photo">
-              <img src="/images/money-claim.webp" alt="" loading="lazy" />
-            </picture>
-            <div class="global-money__amount-row" data-align="bottom" data-has-target="1" data-scale="large">
-              <HieBrand />
-              <span class="global-money__bank">Any chain</span>
-              <div class="global-money__amount-flow">
-                <span class="global-money__amount-pill">
-                  <span class="global-money__amount-standard">150</span>
-                  <span class="global-money__amount-large">150</span>
-                  <span class="global-money__currency">
-                    <img src="/flags/usdc.png" alt="" aria-hidden="true" />
-                    <b>USDC</b>
-                  </span>
-                </span>
-                <svg aria-hidden="true" class="global-money__arrow" focusable="false" height="56" viewBox="0 0 56 56" width="56">
-                  <use href="#icon-money-send" />
-                </svg>
-                <span class="global-money__amount-pill">
-                  <span class="global-money__amount-standard">150</span>
-                  <span class="global-money__amount-large">150</span>
-                  <span class="global-money__currency">
-                    <img src="/flags/usdc.png" alt="" aria-hidden="true" />
-                    <b>USDC</b>
-                  </span>
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div class="global-money__panel global-money__copy" data-placement="text" style={PANEL_STYLE}>
-            <span class="global-money__badge"><span>CLAIM</span></span>
-            <ProgressBars active={3} />
-            <div class="global-money__copy-bottom">
-              <h3>Claim on any chain</h3>
-              <p>
-                Recipients pick Stellar, Base or Solana and claim with just a
-                passkey. No seed phrase, no app to download.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* 4 — AGENT: copy left, photo right */}
-        <div class="global-money__feature" data-mobile-size="normal" data-row-size="normal">
-          <div class="global-money__panel global-money__copy" data-placement="text" style={PANEL_STYLE}>
-            <span class="global-money__badge"><span>AGENT</span></span>
-            <ProgressBars active={4} />
-            <div class="global-money__copy-bottom">
-              <h3>Your AI agent pays its own way</h3>
-              <p>
-                Add an AI agent as a recipient. It claims its share and spends it
-                on the tools it runs on — APIs, compute, subscriptions.
-              </p>
-            </div>
-          </div>
-
-          <div class="global-money__panel global-money__visual" data-placement="media" style={PANEL_STYLE}>
-            <picture class="global-money__photo">
-              <img src="/images/money-agent.webp" alt="" loading="lazy" />
-            </picture>
-            <div class="global-money__amount-row" data-align="bottom" data-has-target="0" data-scale="compact">
-              <div class="global-money__amount-flow">
-                <span class="global-money__amount-pill">
-                  <span class="global-money__amount-standard">− 20.00</span>
-                  <span class="global-money__currency">
-                    <img src="/flags/usdc.png" alt="" aria-hidden="true" />
-                    <b>USDC</b>
-                  </span>
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
+        ))}
       </div>
 
-      <a class="global-money__cta ctsp-cta ctsp-cta--inline-icons ctsp-native-primary-action" href="/">
-        <span>Send money</span>
-        <svg aria-hidden="true" focusable="false" height="24" viewBox="0 0 24 24" width="24">
-          <use href="#icon-apple" />
-        </svg>
-        <svg aria-hidden="true" focusable="false" height="24" viewBox="0 0 24 24" width="24">
-          <use href="#icon-play" />
-        </svg>
+      <a class="global-money__cta ctsp-cta ctsp-native-primary-action" href="/login">
+        <span>Open Hie</span>
       </a>
     </section>
   );

@@ -1902,3 +1902,8 @@
     display: block;
     border-radius: 9px;
 }
+
+.global-money.global-money a.global-money__cta {
+  justify-content: center;
+  padding-inline: 24px;
+}

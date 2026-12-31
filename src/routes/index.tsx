@@ -6,29 +6,19 @@ import CtaSection from '../components/CtaSection/CtaSection';
 import Footer from '../components/Footer/Footer';
 
 export default function Home() {
-  // Opening Hie behaves like opening OPay or Spenda: a live session goes
-  // straight into the app (the lock screen takes it from there), anyone
-  // else lands on sign-in. The marketing page never stands in the way.
+  // Signed in: straight into the app. Everyone else reads this page. People
+  // who used Hie on this device never get here: see SKIP_HOME in Document.
   if (typeof window !== 'undefined') {
-    void (async () => {
-      let signedOut = false;
-      let reached = false;
-      try {
-        const response = await fetch('/auth/me');
-        reached = response.ok;
-        signedOut = response.status === 401;
-      } catch {
-        // Unreachable: the device's cached profile decides below.
-      }
-      const known = localStorage.getItem('hie-me') !== null;
-      const app = import.meta.env.DEV ? 'http://localhost:3006/' : '/app/';
-      window.location.replace(!signedOut && (reached || known) ? app : '/login');
-    })();
+    void fetch('/auth/me')
+      .then((response) => {
+        if (response.ok) window.location.replace(import.meta.env.DEV ? 'http://localhost:3006/' : '/app/');
+      })
+      .catch(() => {});
   }
 
   return (
     <main>
-      <Title>Hie</Title>
+      <Title>Hie: a dollar wallet your family can share</Title>
       <section class="hero">
       <div class="hero__photo">
         <picture>
@@ -39,11 +29,11 @@ export default function Home() {
         <div class="hero__copy">
           <h1 class="hero__title">Get paid in dollars, withdraw in naira</h1>
           <div class="hero__badge">
-            Withdraw to any Nigerian bank with no fixed fee.
+            Let family take from your wallet, up to a limit you set.
           </div>
           <p class="hero__description">
-            Get paid from anywhere in the world, straight to your Stellar
-            wallet. No seed phrase, no waiting — just your passkey.
+            A dollar wallet for Nigeria on Stellar. No seed phrase to write
+            down. Your face or fingerprint approves every payment.
           </p>
         </div>
         <div class="hero__calculator">

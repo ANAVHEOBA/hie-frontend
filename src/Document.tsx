@@ -39,6 +39,12 @@ const OPEN_AGAIN = `(function () {
   addEventListener('vite:preloadError', function (event) { if (again()) event.preventDefault(); });
 })()`;
 
+// Someone who uses Hie on this device goes to the app before the home page is
+// drawn, so it never flashes by. The app asks them to log in if they need to.
+const SKIP_HOME = import.meta.env.DEV
+  ? ''
+  : `try { if (location.pathname === '/' && localStorage.getItem('hie-me')) location.replace('/app/'); } catch (error) {}`;
+
 // The document shell (the index.html replacement), picked up by the
 // src/Document.* convention; it must render the full <html> and ships no
 // client JS. <HydrationScript /> is stripped from the prerendered shell in
@@ -49,8 +55,13 @@ export default function Document(props: ParentProps) {
     <html lang="en">
       <head>
         <meta charset="utf-8" />
+        <script innerHTML={SKIP_HOME} />
         <script innerHTML={OPEN_AGAIN} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta
+          name="description"
+          content="A dollar wallet for Nigeria on Stellar. Share it with family up to a limit, split money with one link, and withdraw to a Nigerian bank."
+        />
         <link rel="icon" href="/favicon.ico" />
         <title>Hie</title>
         <HydrationScript />
