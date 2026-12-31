@@ -1,0 +1,1 @@
+import{K as e}from"./dist-BW3NaDuh.js";import{y as t}from"./virtual_solid-ssr-entry-client-BGyuYO-a.js";var[n,r]=e([]),i=()=>t().then(r,()=>{});export{i as n,n as t};

@@ -1,0 +1,1 @@
+import{B as e}from"./dist-BW3NaDuh.js";import{t}from"./MoveMoney-CF1bk0yY.js";function n(){return e(t,{kind:`withdraw`})}export{n as default};
