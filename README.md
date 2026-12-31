@@ -1,76 +1,95 @@
-## Solid `basic` template
+# Hie
 
-`bare` plus the app floors most projects want: `@solidjs/router` with file-system routes, per-page titles via `@solidjs/meta`, and a `vitest` test suite.
+**A dollar wallet for Nigeria on Stellar. Share your wallet with family, not your keys.**
 
-**Deployment contract:** still zero server dependencies — `vite build` emits a purely static site; deploy `dist/client` to any static host. There is no server and no `start` script: on platforms that build and then run `npm start` in a Node container (Firebase App Hosting, most buildpacks), pick the static product instead (on Firebase, that is Hosting), or flip on SSR (below) to get a real server.
+Mum can take up to $50 a week with her own passkey, and the wallet itself refuses the 51st dollar. No seed phrase and no shared password.
 
-## How it works
+**[Open the app](https://hie-frontend-alpha.vercel.app)** · [Backend code](https://github.com/ANAVHEOBA/HieBackend)
 
-There is no `index.html` and no mount file. `@solidjs/vite-plugin`'s turnkey mode (`start: true` in `vite.config.ts`) generates the entries around two conventions:
+## The problem
 
-- **`src/App.tsx`** — the app, router included. The `<Router>` wraps a shared nav and a `<Loading>` boundary; its routes come from the file system (below).
-- **`src/Document.tsx`** — the document shell, the new `index.html`. Site-wide head tags go here; it is compiled only into the prerendered static shell and adds **zero client-side JS**. Per-page head tags (`<Title>` from `@solidjs/meta`) live in the route modules.
+In many families one person holds the money and everyone else asks for it. Today that means handing over a card and PIN, or sending money again and again. Crypto wallets make it worse: whoever has the seed phrase has everything.
 
-## File-system routing
+## What Hie does
 
-The `fileRoutes()` plugin (from `filesystem-routing/vite`) scans `src/routes` and exposes the result as the `virtual:file-routes` module, which `@solidjs/router/fs` turns into router routes inside `src/App.tsx`. You edit files under `src/routes`; the route table follows:
+- **Family access.** Let someone take USDC from your wallet, up to a limit for a day, a week or a month. They use their own Face ID. The limit is kept by your wallet on Stellar, not by our server.
+- **Split Pay.** Put $50 on a link for 10 people, and the first 10 to join get $5 each. The money stays in your wallet until someone joins.
+- **Earn.** Lend USDC through Blend, watch it grow, and take it back whenever there is money free in the pool.
+- **Pay anyone.** Send to an `@tag`, any Stellar wallet, or a Nigerian bank account.
+- **Naira in and out.** Top up by bank transfer and cash out to your bank, through Linq.
 
-- `index.tsx` is `/`, `users/index.tsx` is `/users`, `users/[id].tsx` is `/users/:id`, `[...404].tsx` catches everything else.
-- Pairing `users.tsx` with the `users/` directory makes it a layout wrapping every page inside; `users/index.tsx` is what the layout shows at `/users` itself.
-- A module is a page when it has a **default export** (a file without one is not a route), and may export a `route` config object — `src/routes/users/[id].tsx` uses `preload` to start its data load as navigation begins.
+Your passkey is your wallet: Face ID or a fingerprint approves each payment. Hie pays the network fees.
 
-Every route is code-split automatically; navigating loads only that page's module.
+## Try it
 
-## Data loading
+1. Open [the app](https://hie-frontend-alpha.vercel.app) and continue with Google.
+2. Make a passkey. This creates your smart wallet on Stellar mainnet.
+3. Pick your `@username`.
+4. Add a little USDC with **Add money**.
+5. Open **Family**, add a friend's tag and set a $1 limit. On their phone, take $1. Then try to take more.
 
-`src/routes/users/[id].tsx` shows the data pattern: an async `query()` (from `@solidjs/router`) read through a memo. The surrounding `<Loading>` boundary in `App.tsx` shows its fallback until the promise settles, and `query()` caches by key so preload and render share one request. The data is a local JSON module (`src/data/users.json`); swap the query body for any API call. Two things to keep in mind once SSR is on: use absolute URLs, and don't `fetch` your own origin from the server — behind a proxy (most PaaS hosts) the incoming `Host` header rarely routes back to the container. Data that lives with the app belongs in a server function (the `fullstack` template shows this).
+> This is Stellar mainnet with real money. Start small.
 
-## Testing
+How the wallets, limits and contracts work, with their mainnet addresses, is in the [backend README](https://github.com/ANAVHEOBA/HieBackend#how-it-uses-stellar).
 
-`vitest` runs component tests in jsdom via `@solidjs/testing-library` — add `*.test.tsx` files next to what they test. See `src/components/Counter.test.tsx` for the pattern; note Solid 2.0 batches DOM updates, so tests call `flush()` after firing events before asserting on the DOM.
+## How it fits together
 
-## Usage
-
-Those templates dependencies are maintained via [pnpm](https://pnpm.io) via `pnpm up -Lri`.
-
-This is the reason you see a `pnpm-lock.yaml`. That being said, any package manager will work. This file can be safely be removed once you clone a template.
-
-```bash
-$ npm install # or pnpm install or yarn install
+```mermaid
+flowchart LR
+    U[Phone browser + passkey] --> V[Vercel: login site and /app]
+    V -->|same address, so cookies are safe| A[Hie API, Rust on Railway]
+    A --> D[(PostgreSQL)]
+    A --> S[Stellar: smart wallets, USDC, Blend]
+    A --> L[Linq: naira]
 ```
 
-### Learn more on the [Solid Website](https://solidjs.com) and come chat with us on our [Discord](https://discord.com/invite/solidjs)
+There are two small [Solid 2.0](https://v2.solidjs.com) sites in this repository:
 
-## Available Scripts
+```
+src/            the landing and login pages, served at /
+app/src/        the wallet, served at /app/
+  routes/       one file per screen
+  components/   shared pieces, such as the approval sheet
+  lib/          API calls, passkeys, balances
+public/app/     the built wallet, copied from app/dist/client
+vercel.json     sends API paths to the backend
+```
 
-In the project directory, you can run:
+## Run it
 
-### `npm run dev`
+You need Node 24, pnpm, and the [backend](https://github.com/ANAVHEOBA/HieBackend#run-it) running on port 8080 with `HIE_WEBAUTHN_ORIGIN=http://localhost:3005`.
 
-Runs the app in the development mode.<br>
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+```bash
+git clone https://github.com/ANAVHEOBA/hie-frontend && cd hie-frontend
+pnpm install
+pnpm build
+pnpm serve
+```
 
-The page will reload if you make edits.<br>
+Open `http://localhost:3005`. This runs the login site and the wallet together, as in production. For a backend somewhere else, set `HIE_API_URL`.
 
-### `npm run build`
+### After changing the wallet
 
-Builds the static production site to `dist/client`, routes code-split.
+`public/app` is a built copy, so build it again:
 
-### `npm run serve`
+```bash
+cd app
+pnpm install
+pnpm build
+cd ..
+rm -rf public/app && cp -R app/dist/client public/app
+pnpm build
+```
 
-Serves the production build locally.
+### Checks
 
-### `npm test`
+```bash
+pnpm test --run
+```
 
-Runs the test suite.
+## Good to know
 
-## The `ssr` flip
-
-Streaming SSR is one boolean: add `ssr: true` next to `start: true` in `vite.config.ts`. `src/App.tsx`, `src/Document.tsx`, and the routes carry over unchanged: `<HydrationScript />` is already in place in the Document (in client mode it is stripped from the static shell). The build then emits a request handler to `dist/server`; to run it on Node, use `start: { nodeServer: true }` so the build also emits a ready-to-run `dist/server/node.js` (`fullstack`'s README covers deployment).
-
-## Growing out of `basic`
-
-- **A server** (data loading via server functions, mutations, sessions, API routes) is the `fullstack` template — same structure, more floors.
-- Want less? The `bare` template is the same shape without the router.
-
-## This project was created with the [Solid CLI](https://github.com/solidjs-community/solid-cli)
+- **It opens fast.** Balances and activity show at once from the last visit, then update.
+- **Every approval looks the same.** One sentence says what will happen, then one passkey tap, then the result. If the network is slow, the app says so and never claims a payment failed when it isn't sure.
+- **Earn is not a bank account.** The rate moves, the money is not insured, and the app says so before you add any.
+- **Coming next:** airtime, data and TV.
