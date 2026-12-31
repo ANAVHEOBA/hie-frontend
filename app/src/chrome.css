@@ -118,7 +118,6 @@
   background: var(--page);
 }
 .app-shell .stub,
-.app-shell .ob:has(.earn__title),
 .app-shell .rc,
 .app-shell .ob:has(.fam__ring-card) {
   background: linear-gradient(#4c515c, #39404c 120px, #272c37 260px, #1b1f29 420px, var(--page) 520px) no-repeat var(--page);

@@ -1,61 +1,9 @@
 /* Earn. Cards, inputs and buttons are the Family pages' (family.css). */
 
-.earn__title {
-  margin: 12px 0 14px;
-  font: 700 34px/40px var(--ob-font);
-  letter-spacing: -0.025em;
-}
-.earn__card {
-  padding: 18px 16px 16px;
-  border-radius: 20px;
-  background: var(--surface);
-  box-shadow: var(--ring);
-  color: #fff;
-}
-.earn__card--wait {
-  height: 172px;
-  opacity: 0.5;
-}
-.earn__label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 0;
-  color: rgb(255 255 255 / 75%);
-  font: 500 14px/20px var(--ob-font);
-}
-.earn__rate {
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 12%);
-  color: #fff;
-  font: 600 12px/16px var(--ob-font);
-}
-.earn__balance {
-  margin: 10px 0 0;
-  font: 700 40px/46px var(--ob-font);
-  font-variant-numeric: tabular-nums;
-}
 .earn__balance small {
   color: rgb(255 255 255 / 50%);
   font-size: 20px;
   font-weight: 600;
-}
-.earn__gain {
-  margin: 4px 0 0;
-  color: rgb(255 255 255 / 75%);
-  font: 500 14px/20px var(--ob-font);
-  font-variant-numeric: tabular-nums;
-}
-.earn__gain b {
-  color: var(--positive);
-}
-.earn__actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 18px;
 }
 .earn__btn {
   padding: 12px;
@@ -69,10 +17,6 @@
 .earn__btn--quiet {
   background: rgb(255 255 255 / 14%);
   color: #fff;
-}
-.earn__hero {
-  padding: 4px 8px 20px;
-  text-align: center;
 }
 .earn__would {
   display: flex;
@@ -91,14 +35,177 @@
   font: 700 24px/30px var(--ob-font);
   font-variant-numeric: tabular-nums;
 }
-.fam__points.earn__facts {
-  margin-top: 0;
-}
-.earn__facts li {
-  align-items: flex-start;
-}
 /* Doubled up, because the card's own styles may load after this file. */
 .tx-group-card.earn__moves {
   margin-right: 0;
   margin-left: 0;
+}
+
+/* ---- the photo, and the glass over it ---- */
+.earn__stage {
+  position: relative;
+  isolation: isolate;
+  display: flow-root;
+  margin: -12px -16px 0;
+  padding: 0 16px 100px;
+}
+.earn__photo {
+  position: absolute;
+  z-index: -1;
+  top: 64px;
+  left: 0;
+  width: 100%;
+  height: 700px;
+  object-fit: cover;
+  object-position: 50% 0;
+  -webkit-mask-image: linear-gradient(transparent, #000 190px 62%, transparent);
+  mask-image: linear-gradient(transparent, #000 190px 62%, transparent);
+}
+/* Shade for the words at the top. */
+.earn__stage::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 764px;
+  background: linear-gradient(rgb(14 16 22 / 60%), rgb(14 16 22 / 48%) 20%, rgb(14 16 22 / 14%) 38%, rgb(14 16 22 / 34%) 62%, transparent);
+  pointer-events: none;
+}
+.earn__top {
+  height: clamp(340px, 49svh, 440px);
+  padding-top: calc(28px + env(safe-area-inset-top, 0px));
+  text-align: center;
+}
+.earn__headline {
+  max-width: 320px;
+  margin: 0 auto;
+  font: 500 40px/44px var(--ob-font);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.earn__label {
+  margin: 0;
+  color: rgb(255 255 255 / 80%);
+  font: 500 15px/20px var(--ob-font);
+}
+.earn__balance {
+  margin: 4px 0 8px;
+  font: 600 46px/54px var(--ob-font);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.earn__balance small {
+  color: rgb(255 255 255 / 60%);
+  font-size: 22px;
+  letter-spacing: 0;
+}
+.earn__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.earn .earn__btn {
+  padding: 16px;
+  border-radius: 28px;
+}
+.earn__glass,
+.earn .earn__btn--quiet {
+  background: rgb(22 24 31 / 66%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 14%);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+  backdrop-filter: blur(22px) saturate(1.3);
+}
+.earn__glass {
+  border-radius: 24px;
+}
+.earn__mark {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.earn__tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.earn__tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 116px;
+  padding: 16px;
+  color: var(--text-2);
+  font: 400 14px/19px var(--ob-font);
+}
+.earn__tile .earn__mark {
+  margin-bottom: auto;
+}
+.earn__tile b {
+  color: #fff;
+  font: 500 19px/25px var(--ob-font);
+  font-variant-numeric: tabular-nums;
+}
+.earn__term summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 0 18px;
+  color: #fff;
+  font: 500 16px/21px var(--ob-font);
+  list-style: none;
+  cursor: pointer;
+}
+.earn__term summary::-webkit-details-marker {
+  display: none;
+}
+.earn__term .earn__mark {
+  margin-right: 6px;
+}
+.earn__term b {
+  margin-left: auto;
+  font-weight: 600;
+}
+.earn__info {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border: 1.5px solid var(--text-2);
+  border-radius: 50%;
+  color: var(--text-2);
+  font: 600 11px/1 var(--ob-font);
+}
+.earn__term p {
+  margin: 0;
+  padding: 0 18px 16px 58px;
+  color: var(--text-2);
+  font: 400 14px/20px var(--ob-font);
+}
+.earn .earn__start {
+  width: 100%;
+  margin: 14px 0 24px;
+}
+.earn__small {
+  margin: 20px 12px 0;
+  color: rgb(255 255 255 / 60%);
+  font: 400 12px/17px var(--ob-font);
+  text-align: center;
+}
+@media (min-width: 900px) {
+  /* The same picture, as a card in the middle of the page. */
+  .earn__stage {
+    margin: 12px 0 40px;
+    padding: 0 24px 28px;
+    overflow: hidden;
+    border-radius: 36px;
+    background: var(--surface);
+  }
 }
