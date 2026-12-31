@@ -1,0 +1,1 @@
+import{B as e,j as t,t as n,v as r}from"./dist-BW3NaDuh.js";import{n as i}from"./AssetsSection-CKXLk_-b.js";/* empty css             */var a=t(`<main class=stub><h1 class=stub__title>Assets</h1><!>`);function o(){var t=a(),o=t.firstChild,s=o.nextSibling;return r(t,e(n,{children:`Assets · Hie`}),o),r(t,e(i,{}),s),t}export{o as default};

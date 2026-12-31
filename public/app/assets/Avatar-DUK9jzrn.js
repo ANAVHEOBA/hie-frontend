@@ -1,0 +1,3 @@
+import{O as e,j as t,u as n,v as r}from"./dist-BW3NaDuh.js";var i=t(`<span class=avatar>`);function a(e){let t=2166136261;for(let n=0;n<e.length;n++)t^=e.charCodeAt(n),t=Math.imul(t,16777619);return t>>>0}function o(t){let o=()=>t.size??32,s=()=>(t.name?.trim()[0]??`H`).toUpperCase(),c=()=>a(t.seed||t.name||`hie`)%360;var l=i();return r(l,s),n(()=>({e:`${o()}px`,t:`${o()}px`,a:`${Math.round(o()*.44)}px`,o:`linear-gradient(135deg,
+          hsl(${c()} 62% 52%),
+          hsl(${(c()+44)%360} 66% 38%))`}),({e:t,t:n,a:r,o:i},a)=>{t!==a?.e&&e(l,`width`,t),n!==a?.t&&e(l,`height`,n),r!==a?.a&&e(l,`font-size`,r),i!==a?.o&&e(l,`background`,i)}),l}export{o as t};
