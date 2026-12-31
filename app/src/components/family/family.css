@@ -417,3 +417,14 @@
   background: var(--negative);
   color: #fff;
 }
+
+.fam__how {
+  height: 44px;
+  margin: 8px auto 0;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--positive);
+  font: 700 15px/20px 'Satoshi', 'Roboto', system-ui, sans-serif;
+  cursor: pointer;
+}

@@ -1,8 +1,10 @@
-import { For, Show, onSettled } from 'solid-js';
+import { For, Show, createSignal, onSettled } from 'solid-js';
 import { Title } from '@solidjs/meta';
 import { PhIcon, type IconName } from '../../components/home/icons';
 import { GivingRow, ReceivingCard } from '../../components/family/rows';
 import { FAMILY_PAGE, family, loadRate, watchFamily } from '../../lib/family';
+import Story, { storySeen } from '../../components/story/Story';
+import { splashGone } from '../../lib/splash';
 import { withBase } from '../../lib/base';
 import '../send/bank.css';
 import '../../components/family/family.css';
@@ -20,8 +22,10 @@ const POINTS: { icon: IconName; title: string; text: string }[] = [
 ];
 
 export default function FamilyHome() {
+  const [story, setStory] = createSignal(false);
   onSettled(() => {
     loadRate();
+    if (!storySeen('family')) void splashGone().then(() => setStory(true));
     return watchFamily();
   });
   const giving = () => family()?.giving ?? [];
@@ -71,6 +75,9 @@ export default function FamilyHome() {
                   )}
                 </For>
               </ul>
+              <button class="fam__how" type="button" onClick={() => setStory(true)}>
+                ▶ See how it works
+              </button>
             </section>
           }
         >
@@ -91,6 +98,7 @@ export default function FamilyHome() {
           </a>
         </Show>
       </div>
+      <Story name="family" open={story()} onClose={() => setStory(false)} />
     </main>
   );
 }

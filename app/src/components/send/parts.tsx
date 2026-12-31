@@ -1,4 +1,4 @@
-import { For } from 'solid-js';
+import { For, createEffect } from 'solid-js';
 import Sheet from '../Sheet';
 import { PhIcon, type IconName } from '../home/icons';
 import '../../routes/send/bank.css';
@@ -86,21 +86,46 @@ export function CategorySheet(props: {
   );
 }
 
-/** Tick, clock or cross, drawn stroke by stroke. */
+const CONFETTI = Array.from({ length: 18 }, (_, i) => {
+  const angle = (i / 18) * 2 * Math.PI;
+  const reach = 74 + (i % 3) * 30;
+  return {
+    '--x': `${Math.round(Math.cos(angle) * reach)}px`,
+    '--y': `${Math.round(Math.sin(angle) * reach)}px`,
+    '--turn': `${(i % 2 ? 1 : -1) * (180 + i * 24)}deg`,
+    '--ink': ['#1ac097', '#fff', '#2f8bee', '#ffc53d'][i % 4],
+  };
+});
+
+/** Tick, clock or cross, drawn stroke by stroke. A tick also celebrates. */
 export function OutcomeMark(props: { kind: 'sent' | 'checking' | 'failed' }) {
+  createEffect(
+    () => props.kind,
+    (kind) => {
+      if (kind !== 'checking') navigator.vibrate?.(kind === 'sent' ? [18, 60, 32] : 90);
+    },
+  );
+  // A list of one: when the clock becomes a tick, the tick is drawn afresh.
   return (
-    <svg class={`ob__mark ob__mark--${props.kind}`} viewBox="0 0 72 72" aria-hidden="true">
-      <circle cx="36" cy="36" r="36" />
-      <path
-        d={
-          props.kind === 'sent'
-            ? 'M22 37.5 32 47 51 27'
-            : props.kind === 'failed'
-              ? 'M26 26 46 46M46 26 26 46'
-              : 'M36 22v15l10 6'
-        }
-      />
-    </svg>
+    <For each={[props.kind]}>
+      {(kind) => (
+        <span class={`burst burst--${kind}`} aria-hidden="true">
+          <For each={kind === 'sent' ? CONFETTI : []}>{(piece) => <i style={piece} />}</For>
+          <svg class={`ob__mark ob__mark--${kind}`} viewBox="0 0 72 72">
+            <circle cx="36" cy="36" r="36" />
+            <path
+              d={
+                kind === 'sent'
+                  ? 'M22 37.5 32 47 51 27'
+                  : kind === 'failed'
+                    ? 'M26 26 46 46M46 26 26 46'
+                    : 'M36 22v15l10 6'
+              }
+            />
+          </svg>
+        </span>
+      )}
+    </For>
   );
 }
 

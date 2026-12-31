@@ -3,6 +3,7 @@ import { useNavigate } from '@solidjs/router';
 import Sheet from '../Sheet';
 import TopUpSheet from './TopUpSheet';
 import BankTransferSheet from '../deposit/BankTransferSheet';
+import Story, { storySeen } from '../story/Story';
 import { PhIcon, type IconName } from './icons';
 import './actions.css';
 import { withBase } from '../../lib/base';
@@ -35,6 +36,7 @@ export default function QuickActions() {
   const [addOpen, setAddOpen] = createSignal(false);
   const [topUpOpen, setTopUpOpen] = createSignal(false);
   const [bankOpen, setBankOpen] = createSignal(false);
+  const [storyOpen, setStoryOpen] = createSignal(false);
   const navigate = useNavigate();
   const close = () => setSheetOpen(false);
 
@@ -71,7 +73,9 @@ export default function QuickActions() {
           type="button"
           onClick={() => {
             setAddOpen(false);
-            setTopUpOpen(true);
+            // The first time, a short story about dollars comes before it.
+            if (storySeen('dollars')) setTopUpOpen(true);
+            else setStoryOpen(true);
           }}
         >
           <img src={withBase('/icons/usdc.svg')} width="40" height="40" alt="" />
@@ -129,6 +133,14 @@ export default function QuickActions() {
         ))}
       </Sheet>
 
+      <Story
+        name="dollars"
+        open={storyOpen()}
+        onClose={() => {
+          setStoryOpen(false);
+          setTopUpOpen(true);
+        }}
+      />
       <TopUpSheet open={topUpOpen()} onClose={() => setTopUpOpen(false)} />
       <BankTransferSheet open={bankOpen()} onClose={() => setBankOpen(false)} />
     </section>

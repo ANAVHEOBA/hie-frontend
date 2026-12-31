@@ -11,6 +11,13 @@
   display: flex;
   align-items: flex-end;
   background: rgb(0 0 0 / 60%);
+  animation: sheet-dim 0.25s ease-out;
+}
+
+@keyframes sheet-dim {
+  from {
+    background: transparent;
+  }
 }
 
 .sheet__panel {
@@ -18,16 +25,15 @@
   padding: 8px 8px calc(16px + env(safe-area-inset-bottom, 0));
   border-radius: 20px 20px 0 0;
   background: var(--surface-3);
-  animation: sheet-up 0.16s cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation: sheet-up 0.42s cubic-bezier(0.16, 1, 0.3, 1);
   /* Dragging the sheet is ours; don't let the browser scroll instead. */
   touch-action: none;
-  transition: transform 0.16s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes sheet-up {
   from {
-    transform: translateY(24px);
-    opacity: 0;
+    transform: translateY(100%);
   }
 }
 
@@ -37,4 +43,11 @@
   margin: 4px auto 10px;
   border-radius: 2px;
   background: rgb(255 255 255 / 20%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheet__panel {
+    animation: none;
+  }
 }

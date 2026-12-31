@@ -6,6 +6,7 @@ import SecurityGate from './components/SecurityGate';
 import ResumeJoin from './components/split/ResumeJoin';
 import { recoverFromDeploys } from './lib/update';
 import './App.css';
+import './motion.css';
 
 recoverFromDeploys();
 

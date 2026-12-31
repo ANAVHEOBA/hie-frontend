@@ -10,6 +10,7 @@ import {
 import { hasLocalPasskey } from '../lib/passkeyDevice';
 import { PasskeyCancelled, addDevicePasskey, promptOpen, unlockWithPasskey } from '../lib/webauthn';
 import { isUpdating } from '../lib/update';
+import { splashGone } from '../lib/splash';
 import { onJoinPage } from '../lib/split';
 import PinPad from './send/PinPad';
 import './SecurityGate.css';
@@ -171,7 +172,7 @@ export default function SecurityGate() {
     (ready) => {
       if (ready && !autoTried && !isPhone()) {
         autoTried = true;
-        void whenFocused().then(() => {
+        void Promise.all([whenFocused(), splashGone()]).then(() => {
           if (!document.hidden) void unlock();
           else autoTried = false;
         });

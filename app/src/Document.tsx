@@ -1,5 +1,6 @@
 import type { ParentProps } from 'solid-js';
 import { HydrationScript } from '@solidjs/web';
+import { SPLASH } from './lib/splash';
 
 // Runs before anything else. When one of the page's own files doesn't arrive
 // (a weak connection, or a new version went out meanwhile), nothing on the page
@@ -50,6 +51,7 @@ export default function Document(props: ParentProps) {
       <head>
         <meta charset="utf-8" />
         <script innerHTML={OPEN_AGAIN} />
+        <script innerHTML={SPLASH} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         {/* What WhatsApp, X and others show for a shared link. */}
         <meta property="og:type" content="website" />

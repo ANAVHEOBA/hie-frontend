@@ -875,7 +875,7 @@
 .ob__mark circle {
   fill: var(--positive);
   transform-origin: center;
-  animation: ob-pop 0.34s cubic-bezier(0.2, 1.4, 0.4, 1);
+  animation: ob-mark-pop 0.34s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 .ob__mark--checking circle {
   fill: #f5a623;
@@ -892,7 +892,7 @@
   stroke-dasharray: 60;
   animation: ob-draw 0.36s 0.2s ease-out backwards;
 }
-@keyframes ob-pop {
+@keyframes ob-mark-pop {
   from {
     transform: scale(0.4);
   }

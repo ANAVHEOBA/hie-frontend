@@ -1,0 +1,174 @@
+/* How the whole app moves. One curve, short times, and nothing here ever
+   holds up a tap. Switched off for people who ask for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  /* A page builds itself from the top down. The number pad is pinned to the
+     screen, so it slides by itself instead of inside a moving parent. */
+  .home__main > section,
+  .home__side > section,
+  .ob__inner > *:not(.ob__bar, .tg__pad, .ob__scrim) {
+    animation: rise-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .home__main > section:nth-child(2),
+  .ob__inner > *:nth-child(3):not(.tg__pad, .ob__scrim) {
+    animation-delay: 0.05s;
+  }
+  .home__main > section:nth-child(n + 3),
+  .ob__inner > *:nth-child(4):not(.tg__pad, .ob__scrim) {
+    animation-delay: 0.1s;
+  }
+  .home__side > section,
+  .ob__inner > *:nth-child(n + 5):not(.tg__pad, .ob__scrim) {
+    animation-delay: 0.15s;
+  }
+  .tg__pad {
+    animation: pad-up 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Round buttons spring in one after another, and everything gives a
+     little under the thumb. */
+  .actions__card--bare .actions__item {
+    animation: spring-in 0.5s 0.08s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+  }
+  .actions__card--bare .actions__item:nth-child(2) {
+    animation-delay: 0.13s;
+  }
+  .actions__card--bare .actions__item:nth-child(3) {
+    animation-delay: 0.18s;
+  }
+  .actions__card--bare .actions__item:nth-child(4) {
+    animation-delay: 0.23s;
+  }
+  .ob__confirm,
+  .ob__continue,
+  .ob__recheck,
+  .ob__chip,
+  .tg__key,
+  .fam-take__btn,
+  .fam-card__intro,
+  .earn__btn,
+  .sheet__row,
+  .tab-bar__item svg {
+    transition: transform 0.18s cubic-bezier(0.3, 1.7, 0.5, 1), background-color 0.12s;
+  }
+  .ob__confirm:active:not(:disabled),
+  .ob__continue:active,
+  .ob__recheck:active,
+  .fam-take__btn:active,
+  .fam-card__intro:active,
+  .earn__btn:active,
+  .sheet__row:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+  .ob__chip:active:not(:disabled),
+  .tg__key:active:not(:disabled),
+  .tab-bar__item:active svg {
+    transform: scale(0.88);
+  }
+  .tab-bar__item--active svg {
+    animation: tab-hop 0.42s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  /* Over the limit: the wallet shakes its head. */
+  .fam__no {
+    animation: shake-no 0.42s linear !important;
+  }
+}
+
+.ob__amount-card.fam__no {
+  box-shadow: inset 0 0 0 1.5px var(--negative), 0 0 44px rgb(255 83 99 / 22%);
+}
+.ob__amount-card.fam__no .ob__amount-input {
+  color: var(--negative);
+}
+
+/* Money landed: a ring and a handful of confetti from behind the tick. */
+.burst {
+  position: relative;
+  display: inline-grid;
+}
+.burst > svg {
+  position: relative;
+}
+.burst > i {
+  position: absolute;
+  top: calc(50% - 5px);
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 11px;
+  border-radius: 2px;
+  background: var(--ink);
+  opacity: 0;
+}
+.burst::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .burst--sent > i {
+    animation: confetti 1.15s 0.16s cubic-bezier(0.12, 0.8, 0.3, 1);
+  }
+  .burst--sent::before {
+    box-shadow: 0 0 0 3px var(--positive);
+    animation: ring-out 0.8s 0.12s ease-out;
+  }
+}
+@keyframes confetti {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.4);
+  }
+  55% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--x), calc(var(--y) + 46px)) rotate(var(--turn));
+  }
+}
+@keyframes ring-out {
+  from {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.3);
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes spring-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.6);
+  }
+}
+@keyframes pad-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes tab-hop {
+  40% {
+    transform: translateY(-5px) scale(1.12);
+  }
+}
+@keyframes shake-no {
+  15%,
+  55% {
+    transform: translateX(-10px);
+  }
+  35%,
+  75% {
+    transform: translateX(10px);
+  }
+  90% {
+    transform: translateX(-4px);
+  }
+}

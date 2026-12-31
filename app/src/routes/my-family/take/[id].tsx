@@ -100,6 +100,13 @@ export default function TakeMoney() {
     },
   );
 
+  createEffect(
+    () => over(),
+    (tooMuch) => {
+      if (tooMuch) navigator.vibrate?.([40, 50, 40]);
+    },
+  );
+
   async function take() {
     if (!canTake()) return;
     const taking = usdc();
@@ -186,7 +193,7 @@ export default function TakeMoney() {
                 </span>
               </div>
 
-              <div class="ob__amount-card tg__amount-card">
+              <div class={{ 'ob__amount-card': true, 'tg__amount-card': true, fam__no: over() }}>
                 <span class="tg__free">No Transaction Fees</span>
                 <p class="ob__amount-label">Amount</p>
                 <div class={{ 'ob__amount-input-wrap': true, 'tg__amount--on': touch() }}>
